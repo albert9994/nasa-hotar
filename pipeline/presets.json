@@ -192,12 +192,14 @@
       "soybean": "mid April – early May",
       "sorghum": "late April – mid May",
       "pea": "March",
-      "millet": "May"
+      "millet": "May",
+      "rapeseed": "late August – mid September"
     },
     "cropPool": [
       "wheat",
       "maize",
       "sunflower",
+      "rapeseed",
       "barley",
       "sorghum",
       "pea",
@@ -221,7 +223,8 @@
       "pea": 590,
       "millet": 460,
       "fallow": 90,
-      "rye_cover": 105
+      "rye_cover": 105,
+      "rapeseed": 760
     },
     "prices": {
       "maize": 205,
@@ -232,7 +235,8 @@
       "soybean": 445,
       "pea": 295,
       "millet": 215,
-      "fallow": 0
+      "fallow": 0,
+      "rapeseed": 520
     },
     "calib": {},
     "sources": {
@@ -276,12 +280,14 @@
       "soybean": "late April – early May",
       "sorghum": "early May",
       "pea": "mid March – early April",
-      "millet": "May"
+      "millet": "May",
+      "rapeseed": "late August – mid September"
     },
     "cropPool": [
       "wheat",
       "maize",
       "sunflower",
+      "rapeseed",
       "barley",
       "pea",
       "sorghum",
@@ -305,7 +311,8 @@
       "pea": 560,
       "millet": 440,
       "fallow": 85,
-      "rye_cover": 100
+      "rye_cover": 100,
+      "rapeseed": 760
     },
     "prices": {
       "maize": 200,
@@ -316,7 +323,8 @@
       "soybean": 440,
       "pea": 290,
       "millet": 210,
-      "fallow": 0
+      "fallow": 0,
+      "rapeseed": 520
     },
     "calib": {},
     "sources": {
@@ -360,12 +368,14 @@
       "soybean": "mid April – early May",
       "sorghum": "late April – mid May",
       "pea": "March",
-      "millet": "May"
+      "millet": "May",
+      "rapeseed": "late August – mid September"
     },
     "cropPool": [
       "wheat",
       "maize",
       "sunflower",
+      "rapeseed",
       "barley",
       "sorghum",
       "pea",
@@ -389,7 +399,8 @@
       "pea": 590,
       "millet": 460,
       "fallow": 90,
-      "rye_cover": 105
+      "rye_cover": 105,
+      "rapeseed": 760
     },
     "prices": {
       "maize": 205,
@@ -400,7 +411,8 @@
       "soybean": 445,
       "pea": 295,
       "millet": 215,
-      "fallow": 0
+      "fallow": 0,
+      "rapeseed": 520
     },
     "calib": {},
     "sources": {
@@ -444,12 +456,14 @@
       "soybean": "mid April – early May",
       "sorghum": "late April – mid May",
       "pea": "March",
-      "millet": "May"
+      "millet": "May",
+      "rapeseed": "late August – mid September"
     },
     "cropPool": [
       "wheat",
       "maize",
       "sunflower",
+      "rapeseed",
       "barley",
       "sorghum",
       "pea",
@@ -473,7 +487,8 @@
       "pea": 590,
       "millet": 460,
       "fallow": 90,
-      "rye_cover": 105
+      "rye_cover": 105,
+      "rapeseed": 760
     },
     "prices": {
       "maize": 205,
@@ -484,7 +499,8 @@
       "soybean": 445,
       "pea": 295,
       "millet": 215,
-      "fallow": 0
+      "fallow": 0,
+      "rapeseed": 520
     },
     "calib": {},
     "sources": {

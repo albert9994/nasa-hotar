@@ -9,6 +9,7 @@
 //! freezes; inside them `hotar-core` parallelises frontier / optimize / quant on the rayon pool.
 
 use hotar_core::optimize::{PickResult, RankedRotation};
+use hotar_core::portfolio::{optimize_portfolio as core_optimize_portfolio, PortfolioConstraints};
 use hotar_core::quant::{QuantConfig, QuantModel};
 use hotar_core::score::LlmAdjustment;
 use hotar_core::stress::MarketShockParams;
@@ -178,6 +179,21 @@ pub fn dispatch(reg: &Registry, method: &str, p: Value) -> Result<Value, String>
             };
             to_json(&quant::quant_simulate(&f, &rots, &opts, &params, model.as_ref()).map_err(err)?)
         }
+        "optimize_portfolio" => {
+            let f = reg.get(handle(&p)?)?;
+            let pool: Vec<String> = opt(&p, "pool")?.unwrap_or_default();
+            let opts: SimOptions = req(&p, "opts")?;
+            let params: QuantConfig = req(&p, "p")?;
+            let constraints: PortfolioConstraints = opt(&p, "constraints")?.unwrap_or_default();
+            let model: Option<QuantModel> = match opt::<Value>(&p, "quantParams")? {
+                Some(v) => Some(QuantModel::from_json(&v.to_string()).map_err(err)?),
+                None => None,
+            };
+            to_json(
+                &core_optimize_portfolio(&f, &pool, &opts, &params, model.as_ref(), &constraints)
+                    .map_err(err)?,
+            )
+        }
         "fact_sheet" => {
             let f = reg.get(handle(&p)?)?;
             let rot: Vec<RotationStep> = req(&p, "rot")?;
@@ -249,6 +265,7 @@ engine_command!(
     margin_year,
     market_shock,
     quant_simulate,
+    optimize_portfolio,
     fact_sheet,
     validate,
     score,

@@ -95,6 +95,14 @@ export function createNativeEngine(invoke: Invoke, fallback?: () => Promise<Engi
         p: { ...p, paths: Math.max(p.paths, NATIVE_QUANT_PATHS) },
         quantParams: qp ?? (await loadQuantParams()),
       }), (e, fh) => e.quantSimulate(fh, rots, opts, p, qp)),
+    optimizePortfolio: (h, pool, opts, p, constraints, qp) =>
+      run(h, async () => call("optimize_portfolio", {
+        handle: Number(h), pool, opts, p, constraints: constraints ?? {},
+        quantParams: qp ?? (await loadQuantParams()),
+      }), async (e, fh) => {
+        if (!e.optimizePortfolio) throw new Error("optimizePortfolio not available");
+        return e.optimizePortfolio(fh, pool, opts, p, constraints, qp);
+      }),
     factSheet: (h, rot, opts, picks) =>
       run(h, () => call("fact_sheet", { handle: Number(h), rot, opts, picks }), (e, fh) => e.factSheet(fh, rot, opts, picks)),
     validate: (h, observed, opts) =>

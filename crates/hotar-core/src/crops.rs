@@ -275,7 +275,7 @@ impl CropLibrary {
 pub const COVER_CROP_COST_USD_HA: f64 = 65.0;
 
 /// Canonical crop ids understood by the engine.
-pub const CROP_IDS: [&str; 9] = [
+pub const CROP_IDS: [&str; 10] = [
     "maize",
     "soybean",
     "wheat",
@@ -285,6 +285,7 @@ pub const CROP_IDS: [&str; 9] = [
     "pea",
     "millet",
     "fallow",
+    "rapeseed",
 ];
 
 /// Maps common aliases to the canonical crop id. Unknown ids are an error (never silently maize).
@@ -299,6 +300,7 @@ pub fn canonical_id(raw: &str) -> Result<&'static str, EngineError> {
         "sunflower" => "sunflower",
         "pea" | "peas" | "field_pea" => "pea",
         "millet" | "proso_millet" | "pearl_millet" => "millet",
+        "rapeseed" | "canola" | "oilseed_rape" | "winter_rapeseed" | "rapita" => "rapeseed",
         "fallow" | "bare_fallow" => "fallow",
         _ => return Err(EngineError::UnknownCrop(raw.to_string())),
     };
@@ -309,6 +311,7 @@ pub fn canonical_id(raw: &str) -> Result<&'static str, EngineError> {
 pub fn display_name(id: &str) -> &str {
     match id {
         "wheat" => "winter wheat",
+        "rapeseed" => "winter rapeseed",
         other => other,
     }
 }
@@ -324,6 +327,7 @@ fn economics(id: &str) -> (f64, f64, &'static [&'static str]) {
         "sunflower" => (430.0, 540.0, &["row_planter", "sunflower_header"]),
         "pea" => (300.0, 500.0, &["grain_drill"]),
         "millet" => (260.0, 340.0, &["grain_drill"]),
+        "rapeseed" => (520.0, 760.0, &["grain_drill"]),
         _ => (0.0, 60.0, &[]),
     }
 }

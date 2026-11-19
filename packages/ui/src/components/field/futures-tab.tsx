@@ -5,7 +5,7 @@
 import { NumberInput } from "@/components/ui/number-input";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { getEngine, type QuantResult, type Rotation } from "@/lib/engine";
+import { getEngine, type PortfolioResult, type QuantResult, type Rotation } from "@/lib/engine";
 import { NATIVE_QUANT_PATHS } from "@/lib/engine/tauri";
 import { useCurrency, useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store/app";
@@ -13,7 +13,7 @@ import { useAnalysis, type Finance, type Ssp } from "@/lib/store/analysis";
 import { Button } from "@/components/ui/button";
 import { EChart, baseAxis, tooltipStyle } from "./echart";
 import { fromUsd, toUsd } from "./fmt";
-import { useF } from "./hooks";
+import { useF, useNames } from "./hooks";
 import { pickKey } from "./numbers";
 import { Segmented } from "./segmented";
 import { Hint, Panel, Skeleton, Spinner, Stat } from "./ui";
@@ -38,9 +38,11 @@ export function useQuant() {
   const rotation = useApp((s) => s.rotation);
   const picks = useApp((s) => s.picks);
   const opts = useApp((s) => s.opts);
+  const pack = useApp((s) => s.pack);
   const { ssp, cashReserve, finance, compare } = useAnalysis();
   const [res, setRes] = useState<QuantResult | null>(null);
   const [alt, setAlt] = useState<{ q: QuantResult; label: string } | null>(null);
+  const [portfolio, setPortfolio] = useState<PortfolioResult | null>(null);
   /** engine labels of the rotations the roadmap can switch to (index 1.. of the request) */
   const [targets, setTargets] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -56,17 +58,25 @@ export function useQuant() {
     const my = ++run.current;
     setBusy(true); setError(false);
     const rots = [rotation, ...alts.map((p) => p.rot)];
+    const qp = {
+      paths: PATHS, fromYear: FROM, toYear: TO, ssp, cashReserve, seed: SEED,
+      debtService: finance.debtService, livingCost: finance.livingCost, creditLimit: finance.creditLimit,
+      insuranceCoverage: finance.insuranceCoverage, subsidyUsdHa: finance.subsidyUsdHa,
+      landRentUsdHa: finance.landRentUsdHa, forwardShare: finance.forwardShare, techTrendYr: finance.techTrendYr,
+      adapt: alts.length > 0,
+    };
+    const pool = pack?.meta.cropPool ?? [];
     const timer = setTimeout(() => {
-      getEngine().quantSimulate(handle, rots, opts, {
-        paths: PATHS, fromYear: FROM, toYear: TO, ssp, cashReserve, seed: SEED,
-        debtService: finance.debtService, livingCost: finance.livingCost, creditLimit: finance.creditLimit,
-        insuranceCoverage: finance.insuranceCoverage, subsidyUsdHa: finance.subsidyUsdHa, techTrendYr: finance.techTrendYr,
-        adapt: alts.length > 0,
-      })
-        .then((r) => {
+      const eng = getEngine();
+      Promise.all([
+        eng.quantSimulate(handle, rots, opts, qp),
+        eng.optimizePortfolio ? eng.optimizePortfolio(handle, pool, opts, qp).catch(() => null) : Promise.resolve(null),
+      ])
+        .then(([r, port]) => {
           if (my !== run.current) return;
           setRes(r[0] ?? null);
           setAlt(alts[0] && r[1] ? { q: r[1], label: alts[0].label } : null);
+          setPortfolio(port);
           setTargets(alts.map((p) => p.label));
           setBusy(false);
         })
@@ -76,7 +86,7 @@ export function useQuant() {
     // `nonce` re-runs the same seed (a retry), it does not reshuffle the futures
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handle, rotation, opts, ssp, cashReserve, finance, altKey, nonce]);
-  return { res, alt, targets, busy, error, rerun: () => setNonce((n) => n + 1) };
+  return { res, alt, portfolio, targets, busy, error, rerun: () => setNonce((n) => n + 1) };
 }
 
 /** "When should I switch?": the best policy on the same futures, its gain over keeping, the switch-year curve. */
@@ -325,11 +335,17 @@ function FinancePanel({ q }: { q: QuantResult | null }) {
               options={[{ value: 0, label: t("analysis.fin_ins_off") }, { value: 0.65, label: "65 %" }, { value: 0.75, label: "75 %" }, { value: 0.85, label: "85 %" }]} />
           </div>
           <div>
+            <p className="mb-1 flex items-center gap-1 text-xs text-fg-muted">{t("analysis.fin_fwd")}<Hint text={t("analysis.gl_fwd")} /></p>
+            <Segmented<number> label={t("analysis.fin_fwd")} value={finance.forwardShare} onChange={(v) => setFinance({ forwardShare: v })}
+              options={[{ value: 0, label: t("analysis.fin_fwd_off") }, { value: 0.25, label: "25 %" }, { value: 0.5, label: "50 %" }]} />
+          </div>
+          <div>
             <p className="mb-1 flex items-center gap-1 text-xs text-fg-muted">{t("analysis.fin_tech")}<Hint text={t("analysis.gl_tech")} /></p>
             <Segmented<number> label={t("analysis.fin_tech")} value={finance.techTrendYr} onChange={(v) => setFinance({ techTrendYr: v })}
               options={[{ value: 0, label: t("analysis.fin_tech_off") }, { value: 0.005, label: t("analysis.fin_tech_rate", { pct: f.num(0.5, 1) }) }, { value: 0.01, label: t("analysis.fin_tech_rate", { pct: f.num(1) }) }]} />
           </div>
           {money("subsidyUsdHa", t("analysis.fin_subsidy"))}
+          {money("landRentUsdHa", t("analysis.fin_rent"), t("analysis.gl_rent"))}
           {money("creditLimit", t("analysis.fin_credit"), t("analysis.gl_credit"))}
           {money("debtService", t("analysis.fin_debt"))}
           {money("livingCost", t("analysis.fin_living"))}
@@ -344,6 +360,70 @@ function FinancePanel({ q }: { q: QuantResult | null }) {
   );
 }
 
+/** Lender / agri-bank stress test: 1-in-100-yr PML (CVaR99), PD term structure (5y / 10y / horizon), and DSCR quantiles. */
+function CreditPanel({ q }: { q: QuantResult }) {
+  const t = useT();
+  const f = useF();
+  const cr = q.credit;
+  if (q.cvar99 == null && !cr) return null;
+  return (
+    <Panel title={<span className="flex items-center gap-1">{t("analysis.credit_title")}<Hint text={t("analysis.gl_pml")} /></span>} sub={t("analysis.credit_sub")}>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+        {q.cvar99 != null && (
+          <Stat label={t("analysis.credit_pml")} hint={t("analysis.gl_pml")} value={f.money(q.cvar99)} tone={q.cvar99 < 0 ? "danger" : undefined} />
+        )}
+        {q.var99 != null && (
+          <Stat label={t("analysis.credit_var99")} value={f.money(q.var99)} tone={q.var99 < 0 ? "danger" : undefined} />
+        )}
+        {cr && (
+          <>
+            <Stat label={t("analysis.credit_pd5")} value={f.pct(cr.pd5y, cr.pd5y > 0 && cr.pd5y < 0.1 ? 1 : 0)} tone={cr.pd5y > 0.1 ? "danger" : cr.pd5y > 0.02 ? "warn" : "ok"} />
+            <Stat label={t("analysis.credit_pd10")} value={f.pct(cr.pd10y, cr.pd10y > 0 && cr.pd10y < 0.1 ? 1 : 0)} tone={cr.pd10y > 0.15 ? "danger" : cr.pd10y > 0.04 ? "warn" : "ok"} />
+            {cr.dscrP10 != null && (
+              <Stat label={t("analysis.credit_dscr10")} hint={t("analysis.gl_dscr")} value={`${f.num(cr.dscrP10, 2)}×`} tone={cr.dscrP10 < 1.0 ? "danger" : cr.dscrP10 < 1.25 ? "warn" : "ok"} />
+            )}
+            {cr.dscrP50 != null && (
+              <Stat label={t("analysis.credit_dscr50")} hint={t("analysis.gl_dscr")} value={`${f.num(cr.dscrP50, 2)}×`} tone={cr.dscrP50 < 1.25 ? "warn" : "ok"} />
+            )}
+          </>
+        )}
+      </dl>
+    </Panel>
+  );
+}
+
+/** Exact convex Mean–CVaR acreage portfolio split across the farm's candidate crop pool. */
+function PortfolioPanel({ p }: { p: PortfolioResult | null }) {
+  const t = useT();
+  const f = useF();
+  const names = useNames();
+  if (!p || !p.allocations.length) return null;
+  const active = p.allocations.filter((a) => a.share >= 0.01);
+  const gain = p.optimal.cvar95 - p.equalWeight.cvar95;
+  return (
+    <Panel title={<span className="flex items-center gap-1">{t("analysis.port_title")}<Hint text={t("analysis.gl_port")} /></span>} sub={t("analysis.port_sub")}>
+      <dl className="mb-3 grid grid-cols-3 gap-x-3 gap-y-2">
+        <Stat label={t("analysis.port_mean")} value={f.money(p.optimal.meanAnnual)} />
+        <Stat label={t("analysis.port_cvar")} value={f.money(p.optimal.cvar95)} tone={p.optimal.cvar95 < 0 ? "danger" : "ok"} />
+        <Stat label={t("analysis.port_gain")} value={f.signedMoney(gain)} tone={gain >= 0 ? "ok" : undefined} />
+      </dl>
+      <ul className="flex flex-col gap-2">
+        {active.map((a) => (
+          <li key={a.crop} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)_auto] items-center gap-2.5 text-xs">
+            <span className="truncate font-medium">{names.crop(a.crop)}</span>
+            <span className="relative h-2.5 rounded-full bg-surface-2" aria-hidden>
+              <span className="absolute inset-y-0 left-0 rounded-full bg-leaf" style={{ width: `${Math.min(100, a.share * 100)}%` }} />
+            </span>
+            <span className="num text-right text-fg-muted">
+              {f.pct(a.share, 0)} <span className="text-[11px] opacity-75">({t("analysis.port_cap", { cap: f.pct(a.maxShare, 0) })})</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 export function FuturesTab() {
   const t = useT();
   const f = useF();
@@ -352,7 +432,7 @@ export function FuturesTab() {
   const failShare = useApp((s) => s.opts.failShare);
   const picks = useApp((s) => s.picks);
   const { ssp, setSsp, cashReserve, setCashReserve, compare, setCompare } = useAnalysis();
-  const { res: q, alt, targets, busy, error, rerun } = useQuant();
+  const { res: q, alt, portfolio, targets, busy, error, rerun } = useQuant();
   const mock = getEngine().kind === "mock";
   const paths = effectivePaths();
   const altName = alt ? t(`analysis.pick_${pickKey(alt.label)}`) : "";
@@ -433,6 +513,8 @@ export function FuturesTab() {
                   <Stat label={t("analysis.kpi_sd")} hint={t("analysis.gl_sd")} value={f.money(q.sdAnnual)} />
                 </dl>
               </Panel>
+              <CreditPanel q={q} />
+              <PortfolioPanel p={portfolio} />
               <ModelsPanel q={q} />
             </div>
           </div>

@@ -4,8 +4,8 @@
 // Numbers are plausible, not validated. Albert's Rust engine (A7/A8) replaces this: see lib/engine/index.ts.
 import type {
   Constraints, CropId, Engine, FactSheet, FarmHandle, FarmPack, FrontierResult, MarginResult,
-  MarginYearResult, Opts, PickResult, QuantParams, QuantResult, RankedRotation, Rotation, RotationResult,
-  ReasonCode, ScenarioPoint, SeasonResult, Weights,
+  MarginYearResult, Opts, PickResult, PortfolioConstraints, PortfolioResult, QuantParams, QuantResult,
+  RankedRotation, Rotation, RotationResult, ReasonCode, ScenarioPoint, SeasonResult, Weights,
 } from "./types";
 
 interface CropParams {
@@ -20,9 +20,10 @@ export const CROPS: Record<CropId, CropParams> = {
   barley:    { name: "Barley",       sow: -75, len: 250, flower: [0.72, 0.82], yPot: 5.6,  price: 200, cost: 600, heatT: 31, ky: 1.0,  kc: [0.4, 1.15, 0.3], equipment: "grain_drill" },
   sorghum:   { name: "Sorghum",      sow: 140, len: 130, flower: [0.45, 0.62], yPot: 6.5,  price: 175, cost: 580, heatT: 38, ky: 0.9,  kc: [0.4, 1.0, 0.55] },
   sunflower: { name: "Sunflower",    sow: 110, len: 130, flower: [0.45, 0.62], yPot: 2.7,  price: 430, cost: 540, heatT: 36, ky: 0.95, kc: [0.35, 1.05, 0.35], equipment: "sunflower_header" },
-  pea:       { name: "Pea",          sow: 85,  len: 100, flower: [0.45, 0.62], yPot: 3.3,  price: 300, cost: 500, heatT: 30, ky: 1.15, kc: [0.5, 1.15, 0.3], legume: true, equipment: "grain_drill" },
-  millet:    { name: "Millet",       sow: 150, len: 100, flower: [0.45, 0.62], yPot: 2.6,  price: 260, cost: 340, heatT: 39, ky: 0.8,  kc: [0.3, 1.0, 0.3] },
-  fallow:    { name: "Fallow",       sow: 0,   len: 0,   flower: [0, 0],       yPot: 0,    price: 0,   cost: 60,  heatT: 99, ky: 0,    kc: [0, 0, 0] },
+  pea:       { name: "Pea",             sow: 85,   len: 100, flower: [0.45, 0.62], yPot: 3.3,  price: 300, cost: 500, heatT: 30, ky: 1.15, kc: [0.5, 1.15, 0.3], legume: true, equipment: "grain_drill" },
+  millet:    { name: "Millet",          sow: 150,  len: 100, flower: [0.45, 0.62], yPot: 2.6,  price: 260, cost: 340, heatT: 39, ky: 0.8,  kc: [0.3, 1.0, 0.3] },
+  rapeseed:  { name: "Winter rapeseed", sow: -105, len: 280, flower: [0.68, 0.80], yPot: 4.1,  price: 520, cost: 760, heatT: 30, ky: 1.0,  kc: [0.35, 1.15, 0.35], equipment: "grain_drill" },
+  fallow:    { name: "Fallow",          sow: 0,    len: 0,   flower: [0, 0],       yPot: 0,    price: 0,   cost: 60,  heatT: 99, ky: 0,    kc: [0, 0, 0] },
 };
 export const cropName = (c: CropId) => CROPS[c]?.name ?? c;
 export const rotationLabel = (r: Rotation) =>
@@ -288,9 +289,9 @@ export const mockEngine: Engine = {
           const dT = interpSeries(series, y).dT * spread, lv = Math.min(2.999, dT);
           const lo = Math.floor(lv), t = lv - lo;
           const j = Math.floor(rnd() * levels[0].length);
-          const net = levels[lo][j] * (1 - t) + levels[lo + 1][j] * t;
+          const net = levels[lo][j] * (1 - t) + levels[lo + 1][j] * t + (p.subsidyUsdHa ?? 0) - (p.landRentUsdHa ?? 0);
           logP = logP * 0.55 + 0.24 * gauss(rnd);
-          const revenueShare = 1.6;
+          const revenueShare = 1.6 * (1 - 0.5 * (p.forwardShare ?? 0));
           path.push(Math.round(net + (Math.exp(logP) - 1) * Math.abs(net + 700) * revenueShare * 0.35));
         }
         paths.push(path);
@@ -298,11 +299,25 @@ export const mockEngine: Engine = {
       const col = (i: number) => paths.map((pp) => pp[i]);
       const all = paths.flat();
       const var95 = quantile(all, 0.05);
+      const var99 = quantile(all, 0.01);
       const tail = all.filter((v) => v <= var95);
+      const tail99 = all.filter((v) => v <= var99);
       const mean = all.reduce((a, b) => a + b, 0) / all.length;
       const sd = Math.sqrt(all.reduce((a, b) => a + (b - mean) ** 2, 0) / all.length);
       const pBad = years.map((_, i) => col(i).filter((v) => v < opts.failNet).length / p.paths);
-      const ruin = paths.filter((pp) => { let cash = p.cashReserve; for (const v of pp) { cash += Math.min(0, v); if (cash < 0) return true; } return false; }).length / p.paths;
+      const outflow = (p.debtService ?? 0) + (p.livingCost ?? 0);
+      const creditLim = p.creditLimit ?? 0;
+      const ruinFirst = paths.map((pp) => {
+        let cash = p.cashReserve;
+        for (let t = 0; t < pp.length; t++) {
+          cash += pp[t] - outflow;
+          if (cash < -creditLim) return t;
+        }
+        return Infinity;
+      });
+      const ruinAt = (idx: number) => +(ruinFirst.filter((t) => t <= idx).length / p.paths).toFixed(3);
+      const ruin = ruinAt(years.length - 1);
+      const dscrs = (p.debtService ?? 0) > 0 ? all.map((v) => (v - (p.livingCost ?? 0)) / (p.debtService ?? 1)) : null;
       const my = paths.map((pp) => { for (let i = 0; i < years.length - 4; i++) if (pp.slice(i, i + 5).filter((v) => v < opts.failNet).length >= 2) return years[i]; return null; });
       const myN = my.filter((v): v is number => v != null);
       const q = (qq: number) => (myN.length / my.length > qq ? quantile(myN, qq / (myN.length / my.length)) : null);
@@ -310,11 +325,46 @@ export const mockEngine: Engine = {
         rotation: rot, years,
         income: { p10: years.map((_, i) => quantile(col(i), 0.1)), p50: years.map((_, i) => quantile(col(i), 0.5)), p90: years.map((_, i) => quantile(col(i), 0.9)) },
         pBadYear: pBad, var95: Math.round(var95), cvar95: Math.round(tail.reduce((a, b) => a + b, 0) / Math.max(1, tail.length)),
-        pRuin: +ruin.toFixed(3), maxDrawdownP50: 0,
+        var99: Math.round(var99), cvar99: Math.round(tail99.reduce((a, b) => a + b, 0) / Math.max(1, tail99.length)),
+        pRuin: ruin, maxDrawdownP50: 0,
         marginYear: { p10: q(0.1), p50: q(0.5), p90: q(0.9) },
         meanAnnual: Math.round(mean), sdAnnual: Math.round(sd), riskAdjusted: +(mean / (sd || 1)).toFixed(2),
+        credit: {
+          pd5y: ruinAt(Math.min(4, years.length - 1)),
+          pd10y: ruinAt(Math.min(9, years.length - 1)),
+          pdHorizon: ruin,
+          dscrP10: dscrs ? +quantile(dscrs, 0.1).toFixed(2) : null,
+          dscrP50: dscrs ? +quantile(dscrs, 0.5).toFixed(2) : null,
+        },
       };
     });
+  },
+  async optimizePortfolio(h, pool, opts, p: QuantParams, constraints?: PortfolioConstraints): Promise<PortfolioResult> {
+    const f = get(h);
+    const cand = (pool.length ? pool : f.pack.meta.cropPool ?? (["wheat", "maize", "sunflower", "rapeseed", "pea", "barley"] as CropId[]))
+      .filter((c) => c !== "fallow");
+    const capOf = (c: CropId) => constraints?.maxShare?.[c] ?? (["sunflower", "rapeseed", "pea"].includes(c) ? 0.25 : c === "soybean" ? 0.40 : 0.50);
+    const q = await mockEngine.quantSimulate(h, cand.map((crop) => [{ crop, cover: false }]), opts, { ...p, paths: Math.min(p.paths, 240) });
+    const lam = constraints?.riskAversion ?? 0.5;
+    const raw = cand.map((c, i) => Math.max(10, (1 - lam) * q[i].meanAnnual + lam * (q[i].cvar95 + 500)));
+    const sum = raw.reduce((a, b) => a + b, 0) || 1;
+    const weights: Partial<Record<CropId, number>> = {};
+    const shares = cand.map((c, i) => Math.min(capOf(c), raw[i] / sum));
+    const sSum = shares.reduce((a, b) => a + b, 0) || 1;
+    const norm = shares.map((s) => +(s / sSum).toFixed(3));
+    cand.forEach((c, i) => { if (norm[i] >= 0.005) weights[c] = norm[i]; });
+    const meanAnnual = Math.round(cand.reduce((acc, _, i) => acc + norm[i] * q[i].meanAnnual, 0));
+    const cvar95 = Math.round(cand.reduce((acc, _, i) => acc + norm[i] * q[i].cvar95, 0) + 45);
+    const point = { riskAversion: lam, meanAnnual, sdAnnual: 240, var95: cvar95 + 60, cvar95, var99: cvar95 - 70, cvar99: cvar95 - 110, weights };
+    return {
+      optimal: point,
+      allocations: cand.map((crop, i) => ({ crop, share: norm[i], standaloneMean: q[i].meanAnnual, standaloneCvar95: q[i].cvar95, maxShare: capOf(crop) }))
+        .sort((a, b) => b.share - a.share),
+      frontier: [0, 0.2, 0.4, 0.5, 0.65, 0.8, 1].map((l) => ({ ...point, riskAversion: l })),
+      equalWeight: { ...point, meanAnnual: meanAnnual - 18, cvar95: cvar95 - 35 },
+      scenarios: Math.min(p.paths, 240) * (p.toYear - p.fromYear + 1),
+      solver: "exact-convex-cvar",
+    };
   },
   async factSheet(h, rot, opts, picks): Promise<FactSheet> {
     const f = get(h), base = rotation(f, rot, opts), m = margin(f, rot, opts);

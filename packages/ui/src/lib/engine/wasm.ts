@@ -4,7 +4,7 @@
 // The module is loaded with a dynamic `import()` (own chunk, only fetched when used) and initialised once. The relative
 // path and the `new URL(..., import.meta.url)` below are resolved by both Next (Turbopack) and Vite.
 import type {
-  CropValidation, Engine, FarmHandle, ObservedYields, Opts, QuantParams, QuantResult, Rotation,
+  CropId, CropValidation, Engine, FarmHandle, ObservedYields, Opts, PortfolioConstraints, PortfolioResult, QuantParams, QuantResult, Rotation,
 } from "./types";
 import { loadQuantParams } from "./quant-params";
 
@@ -22,6 +22,7 @@ interface WasmModule {
   marginYear(h: number, rot: unknown, opts: unknown, series: unknown): unknown;
   marketShock(h: number, rot: unknown, opts: unknown, shock: unknown): unknown;
   quantSimulate(h: number, rots: unknown, opts: unknown, params: unknown, quantParams?: unknown): unknown;
+  optimizePortfolio?(h: number, pool: unknown, opts: unknown, params: unknown, constraints?: unknown, quantParams?: unknown): unknown;
   factSheet(h: number, rot: unknown, opts: unknown, picks: unknown, constraints?: unknown): unknown;
   validate(h: number, observed: unknown, opts?: unknown): unknown;
   score?(h: number, rot: unknown, opts: unknown, w?: unknown, c?: unknown, llm?: unknown): unknown;
@@ -69,6 +70,10 @@ export async function createWasmEngine(source?: unknown): Promise<Engine> {
     async marketShock(h, rot, opts, shock) { return m.marketShock(toRust(h), rot, opts, shock) as never; },
     async quantSimulate(h: FarmHandle, rots: Rotation[], opts: Opts, p: QuantParams, qp?: unknown): Promise<QuantResult[]> {
       return m.quantSimulate(toRust(h), rots, opts, p, qp ?? (await loadQuantParams())) as never;
+    },
+    async optimizePortfolio(h: FarmHandle, pool: CropId[], opts: Opts, p: QuantParams, c?: PortfolioConstraints, qp?: unknown): Promise<PortfolioResult> {
+      if (!m.optimizePortfolio) throw new Error("optimizePortfolio unavailable in current WASM build");
+      return m.optimizePortfolio(toRust(h), pool, opts, p, c ?? {}, qp ?? (await loadQuantParams())) as never;
     },
     async factSheet(h, rot, opts, picks) { return m.factSheet(toRust(h), rot, opts, picks, undefined) as never; },
     async validate(h: FarmHandle, observed: ObservedYields, opts?: Opts): Promise<Record<string, CropValidation>> {

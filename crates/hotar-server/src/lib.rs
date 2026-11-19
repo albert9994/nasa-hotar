@@ -19,6 +19,7 @@ use hotar_core::explain::{
     build_fact_sheet, render_template_explanation, verify_numbers_in_text, FactSheet,
 };
 use hotar_core::optimize::{optimize, pick_three, rerank_by_tail_risk, PickResult};
+use hotar_core::portfolio::{optimize_portfolio, PortfolioConstraints};
 use hotar_core::quant::{quant_simulate, QuantConfig, QuantModel};
 use hotar_core::rotation::simulate_rotation;
 use hotar_core::score::{compute_score, LlmAdjustment, ScoreResult};
@@ -490,6 +491,44 @@ async fn optimize_route(State(s): State<AppState>, Json(r): Json<OptimizeReq>) -
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
+struct PortfolioReq {
+    #[serde(flatten)]
+    farm: FarmRef,
+    #[serde(default)]
+    crop_pool: Vec<String>,
+    #[serde(default)]
+    opts: SimOptions,
+    #[serde(default)]
+    params: QuantConfig,
+    #[serde(default)]
+    constraints: PortfolioConstraints,
+    #[serde(default)]
+    quant_params: Option<Value>,
+}
+
+async fn portfolio_route(State(s): State<AppState>, Json(r): Json<PortfolioReq>) -> ApiResult {
+    blocking(move || {
+        let farm = r.farm.resolve(&s)?;
+        let inline = match r.quant_params {
+            Some(v) => Some(QuantModel::from_json(&v.to_string())?),
+            None => None,
+        };
+        let model = inline.as_ref().or(s.quant.as_deref());
+        let res = optimize_portfolio(
+            &farm,
+            &r.crop_pool,
+            &r.opts,
+            &r.params,
+            model,
+            &r.constraints,
+        )?;
+        to_json(&res)
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct ScoreReq {
     #[serde(flatten)]
     farm: FarmRef,
@@ -857,6 +896,7 @@ pub fn app(state: AppState) -> Router {
         .route("/api/stress", post(stress))
         .route("/api/validate", post(validate_route))
         .route("/api/optimize", post(optimize_route))
+        .route("/api/portfolio", post(portfolio_route))
         .route("/api/score", post(score))
         .route("/api/explain", post(explain))
         .layer(cors)

@@ -30,6 +30,11 @@ const engine: Engine = {
   marginYear: async (...a) => (await ready, impl.marginYear(...a)),
   marketShock: async (...a) => (await ready, impl.marketShock(...a)),
   quantSimulate: async (...a) => (await ready, impl.quantSimulate(...a)),
+  optimizePortfolio: async (...a) => {
+    await ready;
+    if (!impl.optimizePortfolio) return mockEngine.optimizePortfolio!(...a);
+    return impl.optimizePortfolio(...a);
+  },
   factSheet: async (...a) => (await ready, impl.factSheet(...a)),
   validate: async (...a) => {
     await ready;

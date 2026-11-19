@@ -14,10 +14,17 @@ export interface Finance {
   creditLimit: number;
   debtService: number;
   livingCost: number;
+  /** cash land rent (arenda) on leased acreage, $/ha/year */
+  landRentUsdHa: number;
+  /** share of expected harvest forward-sold at planting projected price (0 / 0.25 / 0.50) */
+  forwardShare: number;
   /** yield trend from cultivars / agronomy, fraction per year */
   techTrendYr: number;
 }
-export const NO_FINANCE: Finance = { insuranceCoverage: 0, subsidyUsdHa: 0, creditLimit: 0, debtService: 0, livingCost: 0, techTrendYr: 0 };
+export const NO_FINANCE: Finance = {
+  insuranceCoverage: 0, subsidyUsdHa: 0, creditLimit: 0, debtService: 0, livingCost: 0,
+  landRentUsdHa: 0, forwardShare: 0, techTrendYr: 0,
+};
 
 interface AnalysisState {
   tab: TabId;

@@ -25,6 +25,7 @@ export async function createWorkerEngine(): Promise<Engine> {
     marginYear: (...a) => e.marginYear(...a),
     marketShock: (...a) => e.marketShock(...a),
     quantSimulate: (...a) => e.quantSimulate(...a),
+    optimizePortfolio: (...a) => (e as unknown as Required<Engine>).optimizePortfolio(...a),
     factSheet: (...a) => e.factSheet(...a),
     validate: (...a) => (e as unknown as Required<Engine>).validate(...a),
   };

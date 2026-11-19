@@ -364,6 +364,49 @@
       "optimalPhRange": [5.5, 8.2]
     },
     {
+      "id": "rapeseed",
+      "name": "Winter Rapeseed (Canola)",
+      "nameRo": "Rapiță de toamnă",
+      "family": "brassicaceae",
+      "legume": false,
+      "isWinter": true,
+      "tBase": 2.0,
+      "tUpper": 28.0,
+      "gddMaturity": 1750.0,
+      "sowTemp": 15.0,
+      "sowWindow": [235, 270],
+      "kc": {
+        "ini": 0.35,
+        "mid": 1.15,
+        "end": 0.35
+      },
+      "rootDepthIni": 0.15,
+      "rootDepthMax": 1.40,
+      "depletionP": 0.45,
+      "stageKy": {
+        "veg": 0.25,
+        "flower": 0.90,
+        "fill": 0.85,
+        "ripen": 0.15,
+        "season": 1.00
+      },
+      "flowerHeatThreshold": 29.5,
+      "flowerHeatMax": 35.5,
+      "extremeHeatThreshold": 29.5,
+      "extremeHeatSlope": 0.0052,
+      "frostLimit": -15.0,
+      "attainableYield": 4.6,
+      "harvestIndex": 0.34,
+      "rusleC": 0.16,
+      "residueRatio": 1.85,
+      "rootShootRatio": 0.22,
+      "sameCropPenalty": 0.24,
+      "minBreakYears": 4,
+      "nCreditNextYieldBonus": 0.0,
+      "nCreditFertSavingUsdHa": 0.0,
+      "optimalPhRange": [6.0, 7.8]
+    },
+    {
       "id": "fallow",
       "name": "Summer Fallow (Moisture Conservation)",
       "nameRo": "Pârloagă / Ogor (conservare apă)",
@@ -443,7 +486,8 @@
       "sorghum": 0.10,
       "sunflower": 0.25,
       "pea": 0.22,
-      "millet": 0.10
+      "millet": 0.10,
+      "rapeseed": 0.24
     },
     "sameFamilyBackToBackPenalty": 0.06,
     "diversityBonusPerDistinctFamily": 0.03,

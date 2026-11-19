@@ -9,6 +9,7 @@ pub mod crops;
 pub mod et0;
 pub mod explain;
 pub mod optimize;
+pub mod portfolio;
 pub mod quant;
 pub mod rotation;
 pub mod rules;

@@ -51,6 +51,7 @@ CROP_SERIES: dict[str, list[tuple[str, float]]] = {
     "sunflower": [("Soybeans", 0.5), ("Soybean oil", 0.5)],
     "pea": [("Wheat, US HRW", 0.5), ("Soybeans", 0.5)],
     "millet": [("Sorghum", 1.0)],
+    "rapeseed": [("Soybean oil", 0.55), ("Palm oil", 0.25), ("Soybeans", 0.20)],
 }
 # Proxy crops are a basket of measured series plus their own basis: corr(proxy, basket) = BASIS_CORR (assumed), which
 # keeps the correlation matrix strictly positive definite (millet = sorghum gave a correlation of exactly 1).
@@ -59,10 +60,11 @@ PROXIES = {
     "sunflower": "1/2 soybeans + 1/2 soybean oil (log)",
     "pea": "1/2 wheat HRW + 1/2 soybeans (log)",
     "millet": "sorghum",
+    "rapeseed": "0.55 soybean oil + 0.25 palm oil + 0.20 soybeans (log)",
 }
 # $/t long-run nominal anchors where no series exists (farm packs override prices anyway)
 # (barley: the Pink Sheet series is Canadian feed barley and stops in 2020, far below EU feed barley prices)
-PRICE_ANCHOR = {"sunflower": 480.0, "pea": 300.0, "millet": 220.0, "barley": 200.0}
+PRICE_ANCHOR = {"sunflower": 480.0, "pea": 300.0, "millet": 220.0, "barley": 200.0, "rapeseed": 520.0}
 
 
 def mean(xs: list[float]) -> float:

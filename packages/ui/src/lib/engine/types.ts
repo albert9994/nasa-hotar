@@ -4,7 +4,7 @@
 
 export type CropId =
   | "maize" | "soybean" | "wheat" | "barley" | "sorghum"
-  | "sunflower" | "pea" | "millet" | "fallow";
+  | "sunflower" | "pea" | "millet" | "rapeseed" | "fallow";
 
 // ---------- C1 · farm pack ----------
 export interface FarmMeta {
@@ -139,6 +139,17 @@ export interface QuantParams {
   adapt?: boolean; riskAversion?: number; switchCost?: number;
   /** Real discount rate of the roadmap score (0.06). */
   discountRate?: number;
+  // ---- engine v4 / Phase 1 (commercial finance, hedging, live conditioning, RQMC) ----
+  /** Cash land rent (arenda) on leased acreage, $/ha/year (default 0). */
+  landRentUsdHa?: number;
+  /** Share of expected harvest forward-contracted at planting projected price, 0..0.90 (default 0). */
+  forwardShare?: number;
+  /** Live Year-0 spot prices ($/t) anchoring the OU initial state to current market levels. */
+  spotPrices?: Partial<Record<CropId, number>>;
+  /** Live Year-0 root-zone soil water fill fraction (0.05..1.0) from spring probes / satellite soil moisture. */
+  initialSoilFill?: number;
+  /** Random number generator mode: Owen-scrambled Sobol' RQMC ("rqmc", default) or pseudo-random ("prng"). */
+  rngMode?: "rqmc" | "prng";
 }
 export type PolicyKind = "keep" | "static" | "switchAt" | "switchWhenCash" | "switchAfterBadYears";
 export interface PolicyResult {
@@ -190,7 +201,45 @@ export interface QuantResult {
   insurance?: { coverage: number; kind: "revenue" | "yield"; farmerPremium: number; fairPremium: number; meanIndemnity: number; pClaim: number };
   /** adaptation roadmap (first rotation, `adapt: true`) */
   adaptation?: AdaptationPlan;
+  // ---- engine v4 / Phase 1 ----
+  /** 1 % quantile and tail mean (1-in-100-year Probable Maximum Loss), $/ha. */
+  var99?: number;
+  cvar99?: number;
+  /** Lender / agri-bank credit stress metrics (PD term structure + DSCR quantiles when debtService > 0). */
+  credit?: { pd5y: number; pd10y: number; pdHorizon: number; dscrP10?: number | null; dscrP50?: number | null };
   engine?: string;
+}
+
+export interface PortfolioConstraints {
+  maxShare?: Partial<Record<CropId, number>>;
+  maxSclerotiniaShare?: number;
+  riskAversion?: number;
+  excludeFallow?: boolean;
+}
+export interface CropAllocation {
+  crop: CropId;
+  share: number;
+  standaloneMean: number;
+  standaloneCvar95: number;
+  maxShare: number;
+}
+export interface FrontierPoint {
+  riskAversion: number;
+  meanAnnual: number;
+  sdAnnual: number;
+  var95: number;
+  cvar95: number;
+  var99: number;
+  cvar99: number;
+  weights: Partial<Record<CropId, number>>;
+}
+export interface PortfolioResult {
+  optimal: FrontierPoint;
+  allocations: CropAllocation[];
+  frontier: FrontierPoint[];
+  equalWeight: FrontierPoint;
+  scenarios: number;
+  solver: string;
 }
 /** `validate` result per crop (C5 county yields vs simulated). `pairs` = [year, observed, simulated]. */
 export interface CropValidation {
@@ -253,6 +302,8 @@ export interface Engine {
   marketShock(h: FarmHandle, rot: Rotation, opts: Opts, shock: { pricePct: number; inputPct: number }): Promise<RotationResult>;
   /** `quantParams` = C11 `quant_params.json` (Rust engine: parameters; the mock ignores them). */
   quantSimulate(h: FarmHandle, rots: Rotation[], opts: Opts, p: QuantParams, quantParams?: unknown): Promise<QuantResult[]>;
+  /** Exact non-MC convex Mean–CVaR continuous hectare portfolio optimizer on shared RQMC scenarios. */
+  optimizePortfolio?(h: FarmHandle, pool: CropId[], opts: Opts, p: QuantParams, constraints?: PortfolioConstraints, quantParams?: unknown): Promise<PortfolioResult>;
   factSheet(h: FarmHandle, rot: Rotation, opts: Opts, picks: PickResult[]): Promise<FactSheet>;
   /** Calibration report vs observed county yields (Rust engine only). */
   validate?(h: FarmHandle, observed: ObservedYields, opts?: Opts): Promise<Record<string, CropValidation>>;

@@ -4,7 +4,8 @@
   "proxies": {
     "sunflower": "1/2 soybeans + 1/2 soybean oil (log)",
     "pea": "1/2 wheat HRW + 1/2 soybeans (log)",
-    "millet": "sorghum"
+    "millet": "sorghum",
+    "rapeseed": "0.55 soybean oil + 0.25 palm oil + 0.20 soybeans (log)"
   },
   "fit": {
     "maize": {
@@ -62,6 +63,13 @@
       "phi": 0.724,
       "yieldCorrRaw": 0.0,
       "yieldCorrN": 0
+    },
+    "rapeseed": {
+      "years": "1990-2025",
+      "n": 36,
+      "phi": 0.703,
+      "yieldCorrRaw": 0.0,
+      "yieldCorrN": 0
     }
   },
   "crops": {
@@ -113,6 +121,12 @@
       "reversion": 0.323,
       "yieldCorr": -0.25
     },
+    "rapeseed": {
+      "priceMean": 520.0,
+      "vol": 0.209,
+      "reversion": 0.353,
+      "yieldCorr": -0.25
+    },
     "fallow": {
       "priceMean": 0.0,
       "vol": 0.0,
@@ -128,27 +142,35 @@
     "maize|sunflower": 0.638,
     "maize|pea": 0.728,
     "maize|millet": 0.786,
+    "maize|rapeseed": 0.567,
     "wheat|soybean": 0.672,
     "wheat|barley": 0.697,
     "wheat|sorghum": 0.804,
     "wheat|sunflower": 0.55,
     "wheat|pea": 0.794,
     "wheat|millet": 0.683,
+    "wheat|rapeseed": 0.486,
     "soybean|barley": 0.436,
     "soybean|sorghum": 0.598,
     "soybean|sunflower": 0.752,
     "soybean|pea": 0.756,
     "soybean|millet": 0.508,
+    "soybean|rapeseed": 0.622,
     "barley|sorghum": 0.69,
     "barley|sunflower": 0.394,
     "barley|pea": 0.56,
     "barley|millet": 0.587,
+    "barley|rapeseed": 0.357,
     "sorghum|sunflower": 0.506,
     "sorghum|pea": 0.678,
     "sorghum|millet": 0.85,
+    "sorghum|rapeseed": 0.454,
     "sunflower|pea": 0.592,
     "sunflower|millet": 0.43,
-    "pea|millet": 0.576
+    "sunflower|rapeseed": 0.693,
+    "pea|millet": 0.576,
+    "pea|rapeseed": 0.505,
+    "millet|rapeseed": 0.386
   },
   "inputs": {
     "drift": 0.0152,

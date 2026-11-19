@@ -6,6 +6,7 @@
 
 use hotar_core::explain::{build_fact_sheet, FactSheet};
 use hotar_core::optimize::{optimize, pick_three, PickResult, RankedRotation};
+use hotar_core::portfolio::{optimize_portfolio, PortfolioConstraints, PortfolioResult};
 use hotar_core::quant::{quant_simulate, QuantConfig, QuantModel, QuantResult};
 use hotar_core::rotation::{simulate_rotation, RotationResult};
 use hotar_core::score::{compute_score, LlmAdjustment, ScoreResult};
@@ -224,6 +225,46 @@ pub fn quant_simulate_js(
         Some(core(QuantModel::from_json(&v.to_string()))?)
     };
     let r: Vec<QuantResult> = core(quant_simulate(&f, &rots, &opts, &params, model.as_ref()))?;
+    out(&r)
+}
+
+/// Exact convex Mean–CVaR acreage portfolio optimizer across `pool` on shared RQMC scenarios.
+#[wasm_bindgen(js_name = optimizePortfolio)]
+pub fn optimize_portfolio_js(
+    handle: u32,
+    pool: JsValue,
+    opts: JsValue,
+    params: JsValue,
+    constraints: JsValue,
+    quant_params: JsValue,
+) -> Result<JsValue, JsError> {
+    let f = farm(handle)?;
+    let pool: Vec<String> = if pool.is_undefined() || pool.is_null() {
+        Vec::new()
+    } else {
+        de(pool, "crop pool")?
+    };
+    let opts: SimOptions = de(opts, "opts")?;
+    let params: QuantConfig = de(params, "quant params")?;
+    let constraints: PortfolioConstraints = if constraints.is_undefined() || constraints.is_null() {
+        PortfolioConstraints::default()
+    } else {
+        de(constraints, "portfolio constraints")?
+    };
+    let model: Option<QuantModel> = if quant_params.is_undefined() || quant_params.is_null() {
+        None
+    } else {
+        let v: serde_json::Value = de(quant_params, "C11 quant parameters")?;
+        Some(core(QuantModel::from_json(&v.to_string()))?)
+    };
+    let r: PortfolioResult = core(optimize_portfolio(
+        &f,
+        &pool,
+        &opts,
+        &params,
+        model.as_ref(),
+        &constraints,
+    ))?;
     out(&r)
 }
 

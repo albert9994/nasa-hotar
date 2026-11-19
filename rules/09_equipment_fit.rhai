@@ -27,7 +27,7 @@ fn apply(rot, farm, profile) {
         } else if c == "sunflower" {
             if !owned.contains("row_planter") && !missing.contains("row_planter") { missing.push("row_planter"); }
             if !owned.contains("sunflower_header") && !missing.contains("sunflower_header") { missing.push("sunflower_header"); }
-        } else if c == "wheat" || c == "barley" || c == "pea" || c == "millet" {
+        } else if c == "wheat" || c == "barley" || c == "pea" || c == "millet" || c == "rapeseed" {
             if !owned.contains("grain_drill") && !missing.contains("grain_drill") { missing.push("grain_drill"); }
         } else if c == "soybean" || c == "sorghum" {
             if !owned.contains("row_planter") && !owned.contains("grain_drill") && !missing.contains("row_planter") {

@@ -46,7 +46,7 @@ export interface FarmData {
 }
 
 export const DEFAULT_PROFILE: Profile = { budgetPerHa: null, equipment: [], sellable: [], badYearsIn: 5 };
-export const FARM_CROPS: CropId[] = ["maize", "wheat", "sunflower", "soybean", "barley", "sorghum", "pea", "millet", "fallow"];
+export const FARM_CROPS: CropId[] = ["maize", "wheat", "sunflower", "rapeseed", "soybean", "barley", "sorghum", "pea", "millet", "fallow"];
 export const EQUIPMENT: Equipment[] = ["row_planter", "grain_drill", "corn_header", "sunflower_header", "irrigation"];
 
 const KEY = "farm.v1";

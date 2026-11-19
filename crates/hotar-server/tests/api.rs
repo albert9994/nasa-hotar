@@ -170,4 +170,17 @@ async fn quant_accepts_inline_c11_params_and_new_fields() {
     let v: Value = serde_json::from_str(&b).unwrap();
     assert_eq!(v[0]["sensitivity"].as_array().unwrap().len(), 3);
     assert!(v[0]["mcSe"]["meanAnnual"].is_number());
+    assert!(v[0]["var99"].is_number() && v[0]["cvar99"].is_number());
+    assert!(v[0]["credit"]["pd5y"].is_number() && v[0]["credit"]["dscrP50"].is_number());
+
+    let (s, b) = call(
+        "POST",
+        "/api/portfolio",
+        json!({ "farmId": "baragan", "cropPool": ["wheat", "maize", "sunflower", "rapeseed", "pea"], "params": { "paths": 128 } }),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let p: Value = serde_json::from_str(&b).unwrap();
+    assert_eq!(p["solver"], "exact-convex-cvar");
+    assert_eq!(p["frontier"].as_array().unwrap().len(), 7);
 }

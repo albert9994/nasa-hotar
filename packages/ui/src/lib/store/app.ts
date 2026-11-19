@@ -116,7 +116,7 @@ export const useApp = create<AppState>((set, get) => ({
       ]);
       if (my !== run) return;
       set({ base, margin });
-      const pool = pack?.meta.cropPool ?? ["maize", "soybean", "wheat", "sorghum", "sunflower", "pea", "barley", "fallow"];
+      const pool = pack?.meta.cropPool ?? ["maize", "soybean", "wheat", "sorghum", "sunflower", "rapeseed", "pea", "barley", "fallow"];
       const ranked = await fs.optimize(handle, pool, opts, weights, rotation, constraints);
       const picks = await fs.pickThree(ranked, rotation);
       if (my !== run) return;

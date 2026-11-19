@@ -56,6 +56,7 @@ pub fn run() {
         native::margin_year,
         native::market_shock,
         native::quant_simulate,
+        native::optimize_portfolio,
         native::fact_sheet,
         native::validate,
         native::score,

@@ -40,6 +40,7 @@ embedded_rules!(
     "11_soil_ph_limits",
     "12_drought_escape_phenology",
     "13_groundwater_irrigation_risk",
+    "14_rapeseed_break",
 );
 
 /// One fired rule (`{ id, delta, reason }` in C12).
@@ -329,13 +330,35 @@ mod tests {
     }
 
     #[test]
-    fn all_thirteen_rules_compile() {
-        assert_eq!(rule_ids().len(), 13);
+    fn all_fourteen_rules_compile() {
+        assert_eq!(rule_ids().len(), 14);
         assert!(
             rule_compile_errors().is_empty(),
             "{:?}",
             rule_compile_errors()
         );
+    }
+
+    #[test]
+    fn rapeseed_break_and_shared_sclerotinia_rules_fire() {
+        let f = farm("baragan", 1.0);
+        let e = evaluate_rules(
+            &f,
+            &rot(&[("rapeseed", false), ("rapeseed", false)]),
+            &SimOptions::default(),
+            &Constraints::default(),
+        );
+        assert_eq!(e.excluded_by.as_deref(), Some("14_rapeseed_break"));
+        let e2 = evaluate_rules(
+            &f,
+            &rot(&[("rapeseed", false), ("sunflower", false), ("wheat", false)]),
+            &SimOptions::default(),
+            &Constraints::default(),
+        );
+        assert!(e2
+            .rules
+            .iter()
+            .any(|r| r.id == "14_rapeseed_break" && r.code.as_deref() == Some("rapeseed_sunflower_adjacent")));
     }
 
     #[test]

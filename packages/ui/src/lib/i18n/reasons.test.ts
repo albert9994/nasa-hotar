@@ -19,7 +19,7 @@ describe("engine reason codes", () => {
     expect(reasonText("ro", "EUR", { code: "not_sellable", crop: "pea" }, "rule", "x")).toContain("mazăre");
   });
   it("has a RO and EN text for every rule code the engine emits", () => {
-    for (const code of ["continuous_maize","back_to_back_maize","legume_before_cereal","sunflower_back_to_back","sunflower_every_2","sunflower_every_3","pea_continuous","pea_every_2","bare_fallow_slope","fallow_uneconomic","all_cereal","grass_back_to_back","gaec7_violation","gaec7_qualifies","drought_escape","missing_equipment_no_budget","missing_equipment","groundwater_decline","not_sellable","cover_protects_slope","bare_wide_row_slope","acidic_ph","alkaline_ph","over_budget"]) {
+    for (const code of ["continuous_maize","back_to_back_maize","legume_before_cereal","sunflower_back_to_back","sunflower_every_2","sunflower_every_3","rapeseed_back_to_back","rapeseed_sunflower_adjacent","rapeseed_every_2","rapeseed_every_3","pea_continuous","pea_every_2","bare_fallow_slope","fallow_uneconomic","all_cereal","grass_back_to_back","gaec7_violation","gaec7_qualifies","drought_escape","missing_equipment_no_budget","missing_equipment","groundwater_decline","not_sellable","cover_protects_slope","bare_wide_row_slope","acidic_ph","alkaline_ph","over_budget"]) {
       for (const l of ["en", "ro"] as const) expect(MESSAGES.reasons[l][`rule_${code}`], `${l}:${code}`).toBeTruthy();
     }
   });

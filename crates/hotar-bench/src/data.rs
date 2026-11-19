@@ -137,6 +137,10 @@ impl PriceTable {
             "pea".into(),
             basket(&[("Wheat, US HRW", 0.5), ("Soybeans", 0.5)]),
         );
+        log_real.insert(
+            "rapeseed".into(),
+            basket(&[("Soybean oil", 0.55), ("Palm oil", 0.25), ("Soybeans", 0.20)]),
+        );
         PriceTable { log_real }
     }
 

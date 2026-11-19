@@ -17,7 +17,7 @@ fn apply(rot, farm, profile) {
 
     for i in 0..n {
         let c = crop_name(rot[i]);
-        if c == "wheat" || c == "barley" || c == "pea" {
+        if c == "wheat" || c == "barley" || c == "pea" || c == "rapeseed" {
             has_early_summer_harvest = true;
         }
         if c == "sorghum" || c == "sunflower" || c == "millet" {

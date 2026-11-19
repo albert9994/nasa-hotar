@@ -53,7 +53,7 @@ mod climate;
 mod ledger;
 mod policy;
 pub mod rqmc;
-mod stats;
+pub(crate) mod stats;
 
 pub use climate::{gsat, local_delta, model_tcr, tcr_weight};
 pub use ledger::{InsuranceStats, RiskAttribution, RiskChannel};
@@ -212,6 +212,7 @@ fn literature_quant_model() -> QuantModel {
         ("sunflower", c(430.0, 0.26, 0.48, -0.30)),
         ("pea", c(300.0, 0.20, 0.55, -0.20)),
         ("millet", c(260.0, 0.21, 0.55, -0.20)),
+        ("rapeseed", c(520.0, 0.25, 0.45, -0.26)),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))
@@ -222,6 +223,9 @@ fn literature_quant_model() -> QuantModel {
         ("maize|sorghum", 0.82),
         ("wheat|barley", 0.78),
         ("soybean|sunflower", 0.65),
+        ("soybean|rapeseed", 0.68),
+        ("sunflower|rapeseed", 0.71),
+        ("wheat|rapeseed", 0.54),
         ("soybean|pea", 0.58),
     ]
     .into_iter()
@@ -2249,6 +2253,197 @@ pub fn quant_simulate(
     Ok(results)
 }
 
+/// Jointly correlated RQMC annual net-margin scenario matrix (`n_scenarios x n_crops`) shared across all crops
+/// for exact convex Mean–CVaR acreage portfolio optimization (`portfolio.rs`).
+pub(crate) struct CropMarginScenarios {
+    pub crops: Vec<String>,
+    /// Row-major `n_scenarios * n_crops`: `margins[s * n_crops + c]` = annual net ($/ha) of crop `c` in scenario `s`.
+    pub margins: Vec<f64>,
+    /// Normalized probability weights (`len == n_scenarios`, sum == 1.0).
+    pub weights: Vec<f64>,
+    pub n_scenarios: usize,
+}
+
+/// Evaluates every candidate crop in `pool` on the exact same shared RQMC stochastic worlds (climate, weather
+/// bootstrap, Student-t prices, fertilizer jumps, land rent, forward hedge, insurance) assuming each parcel sits
+/// in a diversified rotation (`rotation_factor = 1.0`, no monoculture penalty), returning the joint scenario matrix.
+pub(crate) fn crop_margin_scenarios(
+    farm: &PreparedFarm,
+    pool: &[String],
+    opts: &SimOptions,
+    cfg: &QuantConfig,
+    model: Option<&QuantModel>,
+) -> Result<CropMarginScenarios> {
+    let mut crops = Vec::new();
+    for raw in pool {
+        let id = crate::crops::canonical_id(raw)?;
+        if !crops.iter().any(|c: &String| c == id) {
+            crops.push(id.to_string());
+        }
+    }
+    if crops.is_empty() {
+        return Err(EngineError::EmptyRotation);
+    }
+    let default = default_quant_model();
+    let model = model.unwrap_or(&default);
+    let from = cfg.from_year.min(cfg.to_year);
+    let to = cfg.to_year.max(from);
+    let years: Vec<i32> = (from..=to).collect();
+    let sc = resolve_scenario(farm, opts, cfg);
+    let worlds = build_worlds(farm, opts, cfg, model, &sc, &years);
+    let ki = key_index(&worlds);
+    let pw = path_weights(&sc, &worlds);
+    let n_paths = worlds.len();
+    let ny = years.len();
+    let n_scenarios = n_paths * ny;
+    let n_crops = crops.len();
+
+    // Neutral rotated-parcel season simulator per crop (no artificial monoculture penalty)
+    let per_crop_nets: Vec<Vec<f64>> = crops
+        .iter()
+        .map(|cid| {
+            let scrop = season_crop(cid).expect("canonical crop");
+            let rot = ResolvedRotation {
+                steps: vec![RotationStep::new(cid, false)],
+                crops: vec![scrop],
+            };
+            let carry = crate::rotation::PhaseCarry {
+                rotation_factor: 1.0,
+                cost_delta_usd_ha: 0.0,
+                water_delta_fill: 0.0,
+            };
+            let jobs: Vec<ClimateKey> = ki.keys.clone();
+            let setups: Vec<SeasonJob> = par_map(&jobs, |&(hi, tb, pb, shape, cb)| {
+                let (d_t, d_p) = (f64::from(tb) / 2.0, f64::from(pb) / 25.0);
+                let mut o = SimOptions {
+                    co2_ppm: Some(f64::from(cb) * 25.0),
+                    ..opts.clone()
+                };
+                if shape == usize::MAX {
+                    o.d_t = d_t;
+                    o.d_p = d_p;
+                    o.monthly = None;
+                } else {
+                    o.d_t = 0.0;
+                    o.d_p = 0.0;
+                    o.monthly = Some(sc.shapes[shape].scaled_to(d_t, d_p));
+                }
+                let w = farm.weather_by_year.get(&farm.record_years[hi]);
+                let base = w.map_or(0.0, |w| {
+                    let gwet = farm.year_mean_gwet_anomaly(w);
+                    start_fill_base(farm, w.off_season_precip_shifted(&o), gwet, &carry)
+                });
+                SeasonJob { s: 0, w, o, base }
+            });
+            let knots: Vec<OnceLock<(f64, f64, f64)>> =
+                (0..jobs.len() * N_KNOTS).map(|_| OnceLock::new()).collect();
+            let run = |job: usize, init: f64| -> (f64, f64, f64) {
+                let sj = &setups[job];
+                let Some(w) = sj.w else {
+                    return (0.0, 0.0, FIRST_FILL);
+                };
+                let ctx = CarryOverContext {
+                    initial_fill: init,
+                    rotation_factor: 1.0,
+                    cost_delta_usd_ha: 0.0,
+                };
+                let r = simulate_season_ctx(farm, rot.crops[0], w, &sj.o, false, ctx);
+                (r.yield_t_ha, r.cost, r.ending_fill_fraction)
+            };
+            let season = |job: usize, prev_fill: f64| -> (f64, f64, f64) {
+                if cfg.soil_memory {
+                    let init = start_fill_from_base(prev_fill, setups[job].base);
+                    interp_knots(
+                        |j| {
+                            *knots[job * N_KNOTS + j]
+                                .get_or_init(|| run(job, START_FILL_MIN + j as f64 * KNOT_STEP))
+                        },
+                        init,
+                    )
+                } else {
+                    *knots[job * N_KNOTS]
+                        .get_or_init(|| run(job, start_fill_from_base(FIRST_FILL, setups[job].base)))
+                }
+            };
+            let start_fill = cfg
+                .initial_soil_fill
+                .map_or(FIRST_FILL, |f| f.clamp(START_FILL_MIN, START_FILL_MAX));
+            let idx: Vec<usize> = (0..n_paths).collect();
+            let rows: Vec<(Vec<f64>, Vec<f64>, Vec<f64>)> = par_map(&idx, |&pi| {
+                let mut fill = start_fill;
+                let mut ys = vec![0.0; ny];
+                let mut cs = vec![0.0; ny];
+                let mut ef = vec![start_fill; ny];
+                for t in 0..ny {
+                    let id = ki.ids[pi * ny + t] as usize;
+                    let (y, c, end) = season(id, fill);
+                    ys[t] = y;
+                    cs[t] = c;
+                    fill = end;
+                    ef[t] = end;
+                }
+                (ys, cs, ef)
+            });
+            let mut yields = Vec::with_capacity(n_scenarios);
+            let mut costs = Vec::with_capacity(n_scenarios);
+            let mut end_fills = Vec::with_capacity(n_scenarios);
+            for (y, c, ef) in rows {
+                yields.extend(y);
+                costs.extend(c);
+                end_fills.extend(ef);
+            }
+            let sp = SeasonPaths {
+                k: 1,
+                n_years: ny,
+                yields,
+                costs,
+                end_fills,
+            };
+            let cidx = [crop_index(scrop.id)];
+            let yv = [if cfg.variance_calibration {
+                farm.meta.yield_var.get(scrop.id).copied().unwrap_or(1.0)
+            } else {
+                1.0
+            }];
+            let lc = ledger::LedgerCfg {
+                crop_idx: &cidx,
+                yield_var: &yv,
+                tech_trend_yr: cfg.tech_trend_yr,
+                subsidy_usd_ha: cfg.subsidy_usd_ha,
+                land_rent_usd_ha: cfg.land_rent_usd_ha,
+                forward_share: cfg.forward_share,
+                coverage: cfg.insurance_coverage,
+                revenue: cfg.insurance_type != "yield",
+                load: cfg.insurance_load,
+                state_share: cfg.insurance_subsidy,
+                attribution: false,
+                path_w: &pw,
+            };
+            ledger::build_ledger(&lc, &sp, &worlds).nets
+        })
+        .collect();
+
+    let mut margins = vec![0.0; n_scenarios * n_crops];
+    for (c, nets) in per_crop_nets.iter().enumerate() {
+        for (s, &val) in nets.iter().enumerate() {
+            margins[s * n_crops + c] = val;
+        }
+    }
+    let mut weights = Vec::with_capacity(n_scenarios);
+    let sw: f64 = pw.iter().sum::<f64>().max(1e-12) * ny as f64;
+    for &w in &pw {
+        for _ in 0..ny {
+            weights.push(w / sw);
+        }
+    }
+    Ok(CropMarginScenarios {
+        crops,
+        margins,
+        weights,
+        n_scenarios,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3225,6 +3420,20 @@ mod tests {
         assert!(cl.dscr_p50.unwrap() > 0.0, "{cl:?}");
         assert!(ch.dscr_p50.unwrap() < cl.dscr_p50.unwrap(), "{ch:?} vs {cl:?}");
         assert!(ch.dscr_p10.unwrap() <= ch.dscr_p50.unwrap());
+    }
+
+    #[test]
+    fn rapeseed_simulates_cleanly_in_fao56_canopy_and_quant() {
+        let f = real("baragan");
+        let yr = *f.record_years.last().unwrap();
+        let s = crate::season::simulate_season(&f, "rapeseed", yr, &SimOptions::default(), false)
+            .expect("fao56 rapeseed");
+        assert!(s.yield_t_ha > 0.5 && s.yield_t_ha < 7.0, "fao56 rapeseed: {}", s.yield_t_ha);
+        let c = crate::canopy::simulate(&f, "rapeseed", yr, &crate::canopy::CanopyOptions::default())
+            .expect("canopy rapeseed");
+        assert!(c.yield_t_ha > 0.5 && c.yield_t_ha < 8.0, "canopy rapeseed: {}", c.yield_t_ha);
+        let q = one(&f, &["wheat", "rapeseed", "maize", "sunflower"], &cfg(320));
+        assert!(q.mean_annual.is_finite() && q.cvar95 < q.mean_annual);
     }
 
     /// 1000 paths x 25 y x 4 rotations (release builds only; see the `report` example for the 10 000-path timing).
