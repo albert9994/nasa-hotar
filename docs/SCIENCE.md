@@ -76,7 +76,7 @@ Each of N paths is one possible future (default 2026-2050). All rotations are ev
 * **Stationary bootstrap** (Politis & Romano 1994): geometric block lengths with mean 3 years; a block that reaches the
   last historical year restarts instead of wrapping around. Real simulated seasons are resampled, so the distribution
   of droughts and heat waves stays physical.
-* **CMIP6 model per path**: uniform draw from `scenarios.<ssp>.perModel` (each with its own ΔT/ΔP trajectory and optional
+* **CMIP6 model per path**: weighted draw (v2, §2.6) from `scenarios.<ssp>.perModel` (each with its own ΔT/ΔP trajectory and optional
   monthly shape). Without per-model data: ΔT and ΔP of 2050 are drawn from a skewed normal matched to the ensemble
   p10/p50/p90 (warm-dry correlation −0.5) and the ensemble trajectory is scaled to the draw.
 
@@ -116,6 +116,142 @@ Path `i` is seeded by splitmix64(`seed`, `i`) with ChaCha8: independent of the n
 rotations requested (common random numbers). Unique (rotation phase, weather year, climate bucket) seasons are simulated
 once, in parallel (rayon on native), and looked up for every path.
 
+### 2.6 Engine v2 (`quant/climate.rs`, `quant/ledger.rs`, `validate.rs`)
+
+v2 changes what the futures *mean*, not how many there are: the sampling error was already small (common random numbers,
+a fixed seed and Monte-Carlo standard errors); the large errors were in the model.
+
+* **Baseline-consistent climate.** NEX-GDDP-CMIP6 deltas are relative to 1995-2014 (mid-year 2005), while the resampled
+  record is 2001-2025. A world year that replays record year `h` in target year `t` is shifted by `Δ(t) − Δ(h)` (ΔP:
+  `(1+ΔP(t))/(1+ΔP(h)) − 1`), with `Δ(h)` from the ensemble trajectory. This removes the double counting of the warming
+  already in the record (v1 anchored `Δ = 0` at 2020 on top of a ~2013 record, about 0.4-0.5 °C too warm by 2050 and too
+  cool early on) and detrends the record to the target year.
+* **Pattern scaling.** Packs that carry only the 2041-2060 anchor follow the AR6 global-warming curve of the SSP
+  (`Δ(t) = Δ₂₀₅₀ · GSAT(t) / GSAT(2050)`, GSAT from IPCC AR6 WG1 Table SPM.1 rebased to 1995-2014; Tebaldi & Arblaster
+  2014) instead of a straight line to 2050 that stays flat afterwards.
+* **Monthly shapes.** `scenarios.monthly.<ssp>["2050"]` (the layout `nex_gddp.py` writes) is now read, so the CMIP6 seasonal
+  pattern (summer warming above the annual mean) is applied on every real pack (v1 silently used a uniform shift).
+* **GCM weights.** Each CMIP6 model is drawn with the likelihood of its transient climate response under the AR6 assessment
+  (normal, 1.8 °C, sd 0.42 °C so 1.4-2.2 °C is the central 66 %; TCR values from Meehl et al. 2020). The two "hot models" of
+  the pack ensemble (UKESM1-0-LL, TCR 2.8; ACCESS-CM2, 2.1) get about 2 % and 20 % of the paths (Hausfather et al. 2022).
+  `gcmWeighting: "equal"` restores one model, one vote.
+* **Soil-water memory.** Every field carries its ending soil-water fill into its next season, as the deterministic rotation
+  engine does. Each unique (rotation step, record year, climate bucket) season is simulated with the full daily model at 5
+  starting fills (0.22…0.94) and interpolated linearly in between (max error < 4 % of the largest yield, tested). v1 restarted
+  every season at 0.72; on Bărăgan maize-wheat that overstated income by about 75 $/ha/yr and hid multi-year droughts.
+  With memory the quant mean matches the deterministic engine (207 vs 210 $/ha at today's climate).
+* **Variance calibration against observations.** The hindcast (`validate`, now with `rDetrended`, `cvObs`, `cvSim`,
+  `cvRatio`, `worstHit`) shows good year-to-year timing (detrended r 0.40-0.81 on the main crops of Iowa, Kansas, Bărăgan and
+  Dolj) but the wrong amplitude: the rain-fed simulator swings 4× more than Iowa's county yields, and about half as much as
+  Romanian wheat. Since the tails *are* this variability, the quant engine scales each year's yield anomalies around that
+  year's mean over all paths by `meta.yieldVar` = `cvObs × 1.4 / cvSim` (1.4 = farm/county variability ratio, Marra & Schurle
+  1994, Coble et al. 2007; clamped 0.3-2.0; only where n ≥ 10 and detrended r ≥ 0.2). Means and climate trends are untouched
+  (variance scaling, Teutschbein & Seibert 2012). Written by `cargo run --release -p hotar-core --example calibrate_yields`
+  to `layers/<farm>/yield_calib.json`, folded into meta by `generate_meta.py`. Since v3 the anomalies are scaled around
+  each CMIP6 model's own yearly mean (§2.7).
+* **Farm ledger** (all optional, default off): technology trend `(1+g)^t` on yields; decoupled subsidy $/ha; crop insurance
+  following the US federal design (RMA; Coble et al. 2010): APH = rolling 5-year mean yield of the path, yield protection
+  `max(0, c·APH − y)·P_proj` or revenue protection with harvest-price option `max(0, c·APH·max(P_proj, P_harv) − y·P_harv)`,
+  projected price = conditional mean of the OU price given last year, premium = fair premium of that year and crop ×
+  (1 + load) × (1 − state share); operating credit line (ruin = cash below −limit, real interest on the drawn line).
+* **Risk outputs.** Inner-quartile fan (`incomeIqr`); per-model mean / CVaR / P(ruin) (`byModel`) and the worst-model CVaR
+  with the ensemble gap (`robust`, a distributionally robust bound over the model set); bad-year attribution
+  (`riskAttribution`): for the worst 5 % of path-years, `net − mean` is split *exactly* into the yearly-mean trend plus, per
+  crop step, the two-player Shapley values of `yield × price` and `cost × cost index` around the year means
+  (`φ_a = (a − ā)(b + b̄)/2`) and the insurance deviation; the covariance residual (the price-yield natural hedge) is booked on
+  prices.
+
+### 2.7 Engine v3: data, calibration, decisions (`hotar-quant-3`)
+
+* **Stratified climate models.** Path `i` follows CMIP6 model `i mod G`; the TCR weights enter every statistic as path
+  weights `W_g N / n_g` (Cochran 1977, disproportionate stratified sampling). Every model, even UKESM1-0-LL at 2 %
+  weight, is simulated on `N / G` paths, so per-model risk and the robust bound are no longer driven by a handful of
+  paths, and model sampling noise in the ensemble is gone. Fans, VaR / CVaR, P(ruin), margin years, the insurance
+  premium and the attribution are all weighted (`quant/stats.rs`).
+* **Variance calibration per model.** Yield anomalies are scaled around the yearly mean *of each CMIP6 model*: the factor
+  measured on historical weather scales weather variability only, never the spread between climate models (in v2 a
+  factor of 0.35 compressed Iowa's model spread by 65 %).
+* **Measured market model.** `pipeline/quant/calibrate.py` on the World Bank Pink Sheet real annual prices 1990-2025:
+  detrended log prices, AR(1) with the Kendall (1954) small-sample correction `φ + (1 + 3φ)/n`, exact OU conversion;
+  correlations from the AR(1) residuals; yield-price correlations from detrended county yields shrunk toward -0.25 with
+  weight `n / (n + 10)`. Input costs: index `0.55 + 0.35 fertiliser + 0.10 crude oil`, AR(1) persistence -> jump
+  persistence, residuals > mean + 1.5 sd -> jumps. Measured: maize reverts slower than assumed (κ 0.32 vs 0.42-0.55),
+  annual real volatility 13-18 %, and **input-cost shocks correlate 0.69 with maize price shocks** (`inputs.priceCorr`,
+  new): fertiliser and grain spike together (2008, 2022), which v1/v2 treated as independent.
+* **Longer record, observed detrending.** NASA POWER 1984-2025 (42 years; radiation starts 1984) with dew point. The
+  deterministic engine keeps 2001-2025 as "today's climate" (`PreparedFarm::years`); the quant engine resamples the
+  whole record (`record_years`) and the hindcast compares every observed year. Record years are detrended with the
+  record's *own* warming trend (OLS of the growing-season mean temperature) and CMIP6 adds the warming after the end of
+  the record: in Romania the two agree (0.05-0.07 °C/yr), in Iowa and Kansas CMIP6 is twice the observed rate (the
+  central-US "warming hole"), which would have overheated the 1980s-90s years.
+* **Quadratic detrending of county yields** (>= 20 years): the Romanian record bends (1990s transition, 2007 EU
+  accession); with a straight line the detrended skill of wheat fell to 0.26-0.38.
+* **Yield-level calibration** (`meta.calib`, `validate::level_factors`): the simulator in a neutral rotation context vs
+  the 2016-2025 county means, log-ratio shrunk by `n / (n + 5)`, 0.5-2.0. Before it, Bărăgan maize was simulated at
+  2.8 t/ha against 5.8 observed and Iowa maize at 9.0 against 12.4. Part of the Romanian gap is irrigation inside the
+  county means, which a rain-fed simulator cannot see; the shrinkage keeps that from being fully transferred.
+* **Dew-point ET0** (FAO-56 Eq. 14, its preferred form) with the dew point following 80 % of a temperature shift (land
+  relative humidity falls with warming; Byrne & O'Gorman 2018). Neutral on the hindcast (mean detrended r 0.465 ->
+  0.463); kept because constant relative humidity understates future drying.
+* **Tested and rejected:** stage-dependent spring frost for winter wheat (hardiness -12 / -4 / -2 / -1 °C from
+  tillering to flowering, K-State). The residuals of April frost correlate with Romanian wheat losses (r -0.27 to -0.57),
+  but no variant improved the mean detrended skill over five wheat sites (0.446 baseline; best variant 0.444, Kansas
+  always worse): the POWER grid-cell minimum is too coarse for a canopy frost. Not shipped.
+* **Optimizer stage 2** (`optimize::rerank_by_tail_risk`, native and server): the 10 best viable candidates and the
+  baseline are re-evaluated on 400 shared futures; their financial-risk sub-score becomes
+  `40 (1 - P(ruin)) + 20 (1 - mean P(bad year)) + 40 cushion(CVaR95)`. **C12 score** (`compute_score`) uses the same
+  stochastic sub-score (500 futures). **C10 fact sheet**: 1000 futures, mean and its standard error, main bad-year
+  driver and share, worst climate model and its CVaR95, and every alternative's ΔCVaR95 / ΔP(ruin) on the same futures.
+* **Adaptation roadmap** (`quant/policy.rs`, `adapt: true`): keep, switch from the start, switch in year Y, switch the
+  year after cash falls below a threshold, switch after k bad years in 5 - to each alternative, on the same futures,
+  scored by `(1 - λ) mean + λ CVaR95` (λ = 0.5; Rockafellar & Uryasev 2000) with a one-off switch cost (40 $/ha).
+  Simulation-based policy search (Powell 2011) rather than dynamic programming over discretised states: every policy
+  is a rule a farmer can follow, evaluated with the full engine. Reports the best rule, its gain over keeping, the
+  value of flexibility (best rule minus best fixed choice) and the score of every switch year.
+* **Season cache buckets** 0.5 °C / 4 % rain (from 0.25 °C / 2 %): headline numbers move by < 1 $/ha, 35 % fewer
+  unique seasons.
+
+**Still open.** Per-farm costs and prices are illustrative; the US county yields are a curated table
+(`verified: false`) until fetched with a NASS key, so the US calibration inherits that status. CMIP6 provides
+`tasmax` and `pr` only (no `tasmin`, `hurs`). The simulator still swings 2-4x too much for maize and soybean and too
+little for wheat; the variance calibration corrects the risk engine statistically, the physics behind it (Iowa's
+shallow water table, wheat establishment and winter kill) is not modelled.
+
+### 2.8 Phase 0 corrections (external audit)
+
+* **No climate leak into world prices.** The yield shock that moves prices is the weather anomaly of the replayed
+  (detrended) record year only. v3 added the path's warming, a permanently negative shock that, through the OU price,
+  lifted wheat prices by roughly 25-35 % by 2050 under SSP5-8.5. Tested: the mean price path follows inflation under
+  SSP5-8.5 with a strong yield-price link.
+* **Mean-reverting input costs.** Log costs are an OU process around the drifting level (κ = 0.37 from the Pink Sheet
+  AR(1) φ = 0.691), starting at today's known cost, with the mean-preserving correction. v1-v3 used a random walk whose
+  spread grew like √t (sd 0.32 at 25 years instead of the stationary 0.09).
+* **One market model.** The engine embeds `quant_params.json` at compile time; its defaults are the file.
+* **Exact weighted CVaR** (boundary atom split, Rockafellar & Uryasev 2002); **path-weighted APH**; **projected price**
+  as the conditional mean under the fat-tailed shock (estimated once per crop) instead of the Gaussian moment;
+  **log-space variance calibration** that keeps the mean exact and never clips at zero; **proxy crops** with their own
+  basis noise (correlation 0.85 with their basket) so the correlation matrix stays positive definite.
+* **Roadmap:** path-years discounted at a real rate (default 6 %); the value of flexibility is cross-fitted (rules
+  chosen on half of the futures, scored on the other half). Not yet: simulating the transition year of a switch
+  (soil water, insurance history); it still splices onto the other rotation's own path.
+
+## 5. Hotar-WOFOST (`wofost/`)
+
+A clean-room Rust implementation of the WOFOST 7 crop model from its published descriptions (Supit et al. 1994;
+Boogaard et al. 2014; de Wit et al. 2019; Goudriaan & van Laar 1994; Spitters 1986), not from existing code:
+phenology with vernalisation and photoperiod, canopy photosynthesis by Gaussian integration over the day and the
+canopy (sunlit and shaded leaves, direct and diffuse light), maintenance respiration, conversion and partitioning,
+leaf age classes, water-stress and self-shading leaf death, root growth, and a two-layer free-draining water balance
+using Hotar's FAO-56 dew-point ET0. Winter wheat and grain maize are parameterised (initial values in published
+European ranges, anthesis tuned to the Romanian plain); nutrients, waterlogging, frost kill and lodging are not
+modelled yet. In the backtest (`docs/BACKTEST.md`) it is close to Hotar's own model end of season, and the two-model
+ensemble is the best.
+
+## 6. Benchmark (`hotar-bench`)
+
+Our own CY-Bench-style harness: walk-forward, no leakage (tested), baselines, crop models as trend + simulated
+anomaly, CRPS, interval coverage and Brier scores. See `docs/BACKTEST.md`.
+
 ## 3. Parameters (C11 `quant_params.json`)
 
 Read by the server from `apps/web/public/data/quant_params.json` (or `HOTAR_QUANT_PARAMS`), passed as the 5th argument of
@@ -145,3 +281,25 @@ C5 county yields: Pearson `r`, RMSE and bias (simulated − observed, t/ha), `ca
 * Meinshausen, M. et al. (2020) The shared socio-economic pathway (SSP) greenhouse gas concentrations and their extensions to
   2500. *Geosci. Model Dev.* 13, 3571-3605.
 * Marsaglia, G., Tsang, W.W. (2000) A simple method for generating gamma variables. *ACM TOMS* 26, 363-372.
+* IPCC (2021) *Climate Change 2021: The Physical Science Basis*, WG1 Summary for Policymakers, Table SPM.1.
+* Tebaldi, C., Arblaster, J.M. (2014) Pattern scaling: its strengths and limitations. *Climatic Change* 122, 459-471.
+* Meehl, G.A. et al. (2020) Context for interpreting equilibrium climate sensitivity and transient climate response from the
+  CMIP6 Earth system models. *Sci. Adv.* 6, eaba1981.
+* Hausfather, Z., Marvel, K., Schmidt, G.A., Nielsen-Gammon, J.W., Zelinka, M. (2022) Climate simulations: recognize the
+  'hot model' problem. *Nature* 605, 26-29.
+* Marra, M.C., Schurle, B.W. (1994) Kansas wheat yield risk measures and aggregation. *J. Agric. Resour. Econ.* 19, 69-77.
+* Coble, K.H., Dismukes, R., Thomas, S. (2007) Policy implications of crop yield and revenue variability at differing levels
+  of disaggregation. AAEA annual meeting paper.
+* Coble, K.H. et al. (2010) *Review of the Premium Rating Methodology for the Federal Crop Insurance Program* (USDA RMA).
+* Teutschbein, C., Seibert, J. (2012) Bias correction of regional climate model simulations for hydrological climate-change
+  impact studies. *J. Hydrol.* 456-457, 12-29.
+* Shapley, L.S. (1953) A value for n-person games. *Contributions to the Theory of Games* II, 307-317.
+* Cochran, W.G. (1977) *Sampling Techniques*, 3rd ed. Wiley (stratified sampling, ch. 5).
+* Kendall, M.G. (1954) Note on bias in the estimation of autocorrelation. *Biometrika* 41, 403-404.
+* World Bank (2026) Commodity Markets: Pink Sheet historical data (annual). CC BY 4.0.
+* Byrne, M.P., O'Gorman, P.A. (2018) Trends in continental temperature and humidity directly linked to ocean warming.
+  *PNAS* 115, 4863-4868.
+* Shroyer, J.P., Mikesell, M.E., Paulsen, G.M. (1995) Spring freeze injury to Kansas wheat. K-State Research and
+  Extension C-646.
+* Rockafellar, R.T., Uryasev, S. (2000) Optimization of conditional value-at-risk. *J. Risk* 2, 21-42.
+* Powell, W.B. (2011) *Approximate Dynamic Programming*, 2nd ed. Wiley.

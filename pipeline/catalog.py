@@ -32,7 +32,7 @@ DATASETS: list[dict[str, Any]] = [
         "id": "power", "name": "NASA POWER daily weather", "nameRo": "Meteo zilnică NASA POWER",
         "provider": "NASA Langley Research Center (POWER, MERRA-2 / CERES)",
         "url": "https://power.larc.nasa.gov/", "resolution": "0.5 x 0.625 deg grid, daily",
-        "period": "2001-2025", "usedFor": "Daily Tmax/Tmin, rain, root-zone wetness, radiation, humidity, wind for the crop-water simulation",
+        "period": "1984-2025 (today's climate: 2001-2025)", "usedFor": "Daily Tmax/Tmin, rain, root-zone wetness, radiation, humidity, wind, dew point for the crop-water simulation; the whole record (detrended) for the Monte Carlo futures",
         "status": "real", "layer": "weather",
     },
     {
@@ -88,10 +88,10 @@ DATASETS: list[dict[str, Any]] = [
     },
     {
         "id": "quant_params", "name": "Price and cost risk parameters", "nameRo": "Parametri de risc pentru prețuri și costuri",
-        "provider": "Literature-style defaults (not fitted to downloaded price series)",
-        "url": "https://www.worldbank.org/en/research/commodity-markets", "resolution": "per crop",
-        "period": "n/a", "usedFor": "Monte Carlo of price volatility, mean reversion, cross-crop correlation, input-cost jumps",
-        "status": "illustrative", "layer": "quant_params",
+        "provider": "Fitted to the World Bank Pink Sheet real annual prices (CC BY 4.0) by pipeline/quant/calibrate.py",
+        "url": "https://www.worldbank.org/en/research/commodity-markets", "resolution": "per crop, annual",
+        "period": "1990-2025", "usedFor": "Monte Carlo of price volatility, mean reversion, cross-crop correlation, input-cost jumps and their link to grain prices",
+        "status": "real", "layer": "quant_params",
     },
     {
         "id": "gibs", "name": "NASA GIBS satellite imagery tiles", "nameRo": "Imagini satelit NASA GIBS",

@@ -81,4 +81,75 @@ fn main() {
             r.p_ruin
         );
     }
+    v1_v2();
+}
+
+/// Engine v1 vs v2 on the real packs (same seed, 4000 paths): what each v2 component changes.
+fn v1_v2() {
+    let o = SimOptions::default();
+    let base = QuantConfig {
+        paths: 4000,
+        ..Default::default()
+    };
+    // v1 = no soil memory, no variance calibration, equal GCM weights (the v1 climate anchoring is not switchable)
+    let v1 = QuantConfig {
+        soil_memory: false,
+        variance_calibration: false,
+        gcm_weighting: "equal".into(),
+        ..base.clone()
+    };
+    let variants: [(&str, QuantConfig); 5] = [
+        ("v1-like", v1.clone()),
+        (
+            "+soil memory",
+            QuantConfig {
+                soil_memory: true,
+                ..v1.clone()
+            },
+        ),
+        (
+            "+TCR weights",
+            QuantConfig {
+                soil_memory: true,
+                gcm_weighting: "tcr".into(),
+                ..v1.clone()
+            },
+        ),
+        ("v2 (+variance cal.)", base.clone()),
+        (
+            "v2 + 75% insurance",
+            QuantConfig {
+                insurance_coverage: 0.75,
+                ..base.clone()
+            },
+        ),
+    ];
+    println!("\nengine v1 -> v2 on the real packs (4000 paths, 2026-2050, ssp245)");
+    for (farm, r) in [
+        ("iowa", ["maize", "soybean"]),
+        ("baragan", ["maize", "wheat"]),
+    ] {
+        let p = format!(
+            "{}/../../apps/web/public/data/farms/{farm}.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let f = prepare_farm_json(&std::fs::read_to_string(p).unwrap()).unwrap();
+        for (name, c) in &variants {
+            let t = Instant::now();
+            let q = quant_simulate(&f, &[rot(&r)], &o, c, None)
+                .unwrap()
+                .remove(0);
+            println!(
+                "  {farm:8} {name:20} mean {:7.1} sd {:6.1} cvar95 {:7.1} pRuin {:.3} dTend {:.2} worst {:>14} driver {:>10} ({:.0?})",
+                q.mean_annual,
+                q.sd_annual,
+                q.cvar95,
+                q.p_ruin,
+                q.mean_dt_end,
+                q.robust.as_ref().map_or("-".to_string(), |x| x.worst_model.clone()),
+                q.risk_attribution.as_ref().map_or("-".to_string(), |x| x.top_driver.clone()),
+                t.elapsed()
+            );
+        }
+    }
 }

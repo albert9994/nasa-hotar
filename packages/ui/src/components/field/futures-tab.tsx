@@ -1,53 +1,145 @@
 "use client";
-// Futures to 2050: Monte Carlo fan chart, P(bad year), VaR/CVaR, probability of ruin, margin year range.
+// Futures to 2050: Monte Carlo fan chart, P(bad year), VaR/CVaR, probability of ruin, margin year range,
+// head-to-head with the first recommendation (same futures), bad-year attribution, climate-model risk and the
+// optional farm finance & policy inputs (insurance, subsidy, credit, debt, living costs, technology trend).
 import { NumberInput } from "@/components/ui/number-input";
 import { useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
-import { getEngine, type QuantResult } from "@/lib/engine";
+import { getEngine, type QuantResult, type Rotation } from "@/lib/engine";
+import { NATIVE_QUANT_PATHS } from "@/lib/engine/tauri";
 import { useCurrency, useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store/app";
-import { useAnalysis, type Ssp } from "@/lib/store/analysis";
+import { useAnalysis, type Finance, type Ssp } from "@/lib/store/analysis";
 import { Button } from "@/components/ui/button";
 import { EChart, baseAxis, tooltipStyle } from "./echart";
 import { fromUsd, toUsd } from "./fmt";
 import { useF } from "./hooks";
+import { pickKey } from "./numbers";
 import { Segmented } from "./segmented";
 import { Hint, Panel, Skeleton, Spinner, Stat } from "./ui";
 
 export const PATHS = 1000;
 const FROM = 2026, TO = 2050;
+/** Fixed seed: common random numbers across runs, so numbers move only when the inputs do. */
+const SEED = 20260;
 
-/** Runs quantSimulate in the engine (worker/WASM/native) with a loading state; debounced; stale runs are dropped. */
+/** Paths the engine actually runs (the native desktop engine raises the floor). */
+export function effectivePaths(): number {
+  return getEngine().kind === "native" ? Math.max(PATHS, NATIVE_QUANT_PATHS) : PATHS;
+}
+
+const sameRotation = (a: Rotation, b: Rotation) =>
+  a.length === b.length && a.every((s, i) => s.crop === b[i].crop && !!s.cover === !!b[i].cover);
+
+/** Runs quantSimulate in the engine (worker/WASM/native) with a loading state; debounced; stale runs are dropped.
+ *  With `compare` on, the first recommendation runs on the same worlds (common random numbers). */
 export function useQuant() {
   const handle = useApp((s) => s.handle);
   const rotation = useApp((s) => s.rotation);
+  const picks = useApp((s) => s.picks);
   const opts = useApp((s) => s.opts);
-  const { ssp, cashReserve } = useAnalysis();
+  const { ssp, cashReserve, finance, compare } = useAnalysis();
   const [res, setRes] = useState<QuantResult | null>(null);
+  const [alt, setAlt] = useState<{ q: QuantResult; label: string } | null>(null);
+  /** engine labels of the rotations the roadmap can switch to (index 1.. of the request) */
+  const [targets, setTargets] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [nonce, setNonce] = useState(0);
   const run = useRef(0);
+  // with "compare" on: the distinct recommendations (at most 2) run on the same futures; the first is the overlay,
+  // all of them are the switch targets of the adaptation roadmap
+  const alts = compare ? picks.filter((p) => !sameRotation(p.rot, rotation)).slice(0, 2) : [];
+  const altKey = alts.map((p) => p.label + JSON.stringify(p.rot)).join("|");
   useEffect(() => {
     if (!handle || !rotation.length) return;
     const my = ++run.current;
     setBusy(true); setError(false);
+    const rots = [rotation, ...alts.map((p) => p.rot)];
     const timer = setTimeout(() => {
-      getEngine().quantSimulate(handle, [rotation], opts, { paths: PATHS, fromYear: FROM, toYear: TO, ssp, cashReserve, seed: 20260 + nonce })
-        .then((r) => { if (my === run.current) { setRes(r[0] ?? null); setBusy(false); } })
+      getEngine().quantSimulate(handle, rots, opts, {
+        paths: PATHS, fromYear: FROM, toYear: TO, ssp, cashReserve, seed: SEED,
+        debtService: finance.debtService, livingCost: finance.livingCost, creditLimit: finance.creditLimit,
+        insuranceCoverage: finance.insuranceCoverage, subsidyUsdHa: finance.subsidyUsdHa, techTrendYr: finance.techTrendYr,
+        adapt: alts.length > 0,
+      })
+        .then((r) => {
+          if (my !== run.current) return;
+          setRes(r[0] ?? null);
+          setAlt(alts[0] && r[1] ? { q: r[1], label: alts[0].label } : null);
+          setTargets(alts.map((p) => p.label));
+          setBusy(false);
+        })
         .catch(() => { if (my === run.current) { setError(true); setBusy(false); } });
     }, 400);
     return () => clearTimeout(timer);
-  }, [handle, rotation, opts, ssp, cashReserve, nonce]);
-  return { res, busy, error, rerun: () => setNonce((n) => n + 1) };
+    // `nonce` re-runs the same seed (a retry), it does not reshuffle the futures
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handle, rotation, opts, ssp, cashReserve, finance, altKey, nonce]);
+  return { res, alt, targets, busy, error, rerun: () => setNonce((n) => n + 1) };
 }
 
-function FanChart({ q, failNet }: { q: QuantResult; failNet: number }) {
+/** "When should I switch?": the best policy on the same futures, its gain over keeping, the switch-year curve. */
+function RoadmapPanel({ q, targets }: { q: QuantResult; targets: string[] }) {
   const t = useT();
   const f = useF();
+  const plan = q.adaptation;
+  if (!plan) return null;
+  const name = (i: number | null) => (i != null && targets[i - 1] ? t(`analysis.pick_${pickKey(targets[i - 1])}`) : "");
+  const b = plan.best;
+  // only the trigger rules switch in some futures and not others
+  const adaptive = b.kind === "switchWhenCash" || b.kind === "switchAfterBadYears";
+  const when = adaptive && b.medianSwitchYear != null && b.pSwitch > 0
+    ? t("analysis.road_when", { share: f.pct(b.pSwitch), year: b.medianSwitchYear }) : "";
+  const headline = (() => {
+    switch (b.kind) {
+      case "keep": return t("analysis.road_keep");
+      case "static": return t("analysis.road_static", { name: name(b.target) });
+      case "switchAt": return t("analysis.road_at", { name: name(b.target), year: b.param ?? "" , before: (b.param ?? 1) - 1 });
+      case "switchWhenCash": return t("analysis.road_cash", { name: name(b.target), cash: f.money(b.param ?? 0) });
+      default: return t("analysis.road_bad", { name: name(b.target), k: b.param ?? 2 });
+    }
+  })();
+  const k = plan.keep;
+  const curve = plan.switchYearCurve;
+  return (
+    <Panel title={<span className="flex items-center gap-1">{t("analysis.road_title")}<Hint text={t("analysis.gl_road", { lam: f.pct(plan.riskAversion), cost: f.money(plan.switchCost) })} /></span>}>
+      <p className="text-lg font-medium">{headline}</p>
+      {when && <p className="mt-1 text-sm text-fg-muted">{when}</p>}
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 @md:grid-cols-4">
+        <Stat label={t("analysis.cmp_mean")} value={f.signedMoney(b.meanAnnual - k.meanAnnual)} tone={b.meanAnnual >= k.meanAnnual ? "ok" : "danger"} sub={f.money(b.meanAnnual)} />
+        <Stat label={t("analysis.cmp_cvar")} value={f.signedMoney(b.cvar95 - k.cvar95)} tone={b.cvar95 >= k.cvar95 ? "ok" : "danger"} sub={f.money(b.cvar95)} />
+        <Stat label={t("analysis.cmp_ruin")} value={`${b.pRuin - k.pRuin > 0 ? "+" : ""}${f.pct(b.pRuin - k.pRuin, 1)}`} tone={b.pRuin <= k.pRuin ? "ok" : "danger"} sub={f.pct(b.pRuin, 1)} />
+        <Stat label={t("analysis.road_flex")} hint={t("analysis.gl_flex")} value={f.money(plan.valueOfFlexibility)} />
+      </dl>
+      {curve.length > 1 && (
+        <EChart
+          className="mt-3 h-40" label={t("analysis.road_curve")} deps={[curve, f.locale, f.currency]}
+          build={(kk) => ({
+            animationDuration: 400,
+            grid: { left: 8, right: 14, top: 18, bottom: 8, containLabel: true },
+            tooltip: { trigger: "axis", ...tooltipStyle(kk), formatter: (p: unknown) => { const i = (p as { dataIndex: number }[])[0].dataIndex; return `${t("analysis.road_curve_tip", { year: curve[i][0] })}<br/>${f.money(curve[i][1])}`; } },
+            xAxis: { type: "category", data: curve.map((c) => String(c[0])), ...baseAxis(kk), splitLine: { show: false } },
+            yAxis: { type: "value", scale: true, ...baseAxis(kk), axisLine: { show: false }, axisLabel: { color: kk.muted, fontSize: 11, formatter: (v: number) => f.money(v) } },
+            series: [{
+              type: "line", data: curve.map((c) => c[1]), showSymbol: true, symbolSize: 5, lineStyle: { color: kk.leaf, width: 2 }, itemStyle: { color: kk.leaf },
+              markLine: { silent: true, symbol: "none", lineStyle: { color: kk.fg, type: "dashed", width: 1 }, label: { formatter: t("analysis.road_keep_line"), color: kk.muted, fontSize: 11, position: "insideEndTop" }, data: [{ yAxis: k.objective }] },
+            }],
+          })}
+        />
+      )}
+      <p className="mt-2 text-xs text-fg-muted">{t("analysis.road_note")}</p>
+    </Panel>
+  );
+}
+
+function FanChart({ q, failNet, alt }: { q: QuantResult; failNet: number; alt?: { q: QuantResult; name: string } | null }) {
+  const t = useT();
+  const f = useF();
+  const iqr = q.incomeIqr;
   return (
     <EChart
-      className="h-72" label={t("analysis.fan_aria")} deps={[q, failNet, f.locale, f.currency]}
+      className="h-72" label={t("analysis.fan_aria")} deps={[q, failNet, alt, f.locale, f.currency]}
       build={(k) => ({
         animationDuration: 500,
         grid: { left: 8, right: 14, top: 20, bottom: 8, containLabel: true },
@@ -55,7 +147,9 @@ function FanChart({ q, failNet }: { q: QuantResult; failNet: number }) {
           trigger: "axis", ...tooltipStyle(k),
           formatter: (p: unknown) => {
             const i = (p as { dataIndex: number }[])[0].dataIndex;
-            return `<b>${q.years[i]}</b><br/>${t("analysis.fan_p50")}: ${f.money(q.income.p50[i])}<br/>${f.money(q.income.p10[i])} – ${f.money(q.income.p90[i])}`;
+            const mid = iqr ? `<br/>${t("analysis.fan_iqr")}: ${f.money(iqr.p25[i])} – ${f.money(iqr.p75[i])}` : "";
+            const other = alt ? `<br/>${alt.name}: ${f.money(alt.q.income.p50[i])}` : "";
+            return `<b>${q.years[i]}</b><br/>${t("analysis.fan_p50")}: ${f.money(q.income.p50[i])}${mid}<br/>${f.money(q.income.p10[i])} – ${f.money(q.income.p90[i])}${other}`;
           },
         },
         xAxis: { type: "category", data: q.years.map(String), boundaryGap: false, ...baseAxis(k), splitLine: { show: false } },
@@ -69,6 +163,15 @@ function FanChart({ q, failNet }: { q: QuantResult; failNet: number }) {
               return { type: "polygon", shape: { points: [...up, ...down] }, style: { fill: k.dataSoft, stroke: "none" } };
             },
           },
+          ...(iqr ? [{
+            type: "custom", silent: true, z: 1, data: [0],
+            renderItem: (_p: unknown, api: { coord(v: number[]): number[] }) => {
+              const up = q.years.map((_, i) => api.coord([i, iqr.p75[i]]));
+              const down = q.years.map((_, i) => api.coord([i, iqr.p25[i]])).reverse();
+              return { type: "polygon", shape: { points: [...up, ...down] }, style: { fill: k.data, opacity: 0.22, stroke: "none" } };
+            },
+          }] : []),
+          ...(alt ? [{ type: "line", name: "alt", data: alt.q.income.p50, showSymbol: false, lineStyle: { color: k.leaf, width: 2, type: "dashed" }, z: 4 }] : []),
           { type: "line", name: "p90", data: q.income.p90, showSymbol: false, lineStyle: { color: k.data, width: 1, opacity: 0.45 }, z: 2 },
           { type: "line", name: "p10", data: q.income.p10, showSymbol: false, lineStyle: { color: k.data, width: 1, opacity: 0.45 }, z: 2 },
           {
@@ -119,15 +222,143 @@ function MarginYearBar({ my }: { my: QuantResult["marginYear"] }) {
   );
 }
 
+/** Head-to-head on the same futures: deltas of the recommendation against the current rotation. */
+function ComparePanel({ q, alt, name }: { q: QuantResult; alt: QuantResult; name: string }) {
+  const t = useT();
+  const f = useF();
+  const d = (a: number, b: number) => (b - a >= 0 ? "ok" : "danger") as "ok" | "danger";
+  const ruinTone = alt.pRuin <= q.pRuin ? "ok" : "danger";
+  return (
+    <Panel title={t("analysis.cmp_title", { label: name })} sub={t("analysis.cmp_note", { paths: f.num(effectivePaths()) })}>
+      <dl className="grid grid-cols-3 gap-x-4 gap-y-3">
+        <Stat label={t("analysis.cmp_mean")} value={f.signedMoney(alt.meanAnnual - q.meanAnnual)} tone={d(q.meanAnnual, alt.meanAnnual)} sub={f.money(alt.meanAnnual)} />
+        <Stat label={t("analysis.cmp_cvar")} hint={t("analysis.gl_cvar")} value={f.signedMoney(alt.cvar95 - q.cvar95)} tone={d(q.cvar95, alt.cvar95)} sub={f.money(alt.cvar95)} />
+        <Stat label={t("analysis.cmp_ruin")} hint={t("glossary.ruin")} value={`${alt.pRuin - q.pRuin > 0 ? "+" : ""}${f.pct(alt.pRuin - q.pRuin, 1)}`} tone={ruinTone} sub={f.pct(alt.pRuin, 1)} />
+      </dl>
+    </Panel>
+  );
+}
+
+/** Where the worst 5 % of path-years come from (exact Shapley split). */
+function AttributionPanel({ q }: { q: QuantResult }) {
+  const t = useT();
+  const f = useF();
+  const a = q.riskAttribution;
+  if (!a) return null;
+  const max = Math.max(...a.channels.map((c) => Math.abs(c.share)), 0.01);
+  return (
+    <Panel title={<span className="flex items-center gap-1">{t("analysis.attr_title")}<Hint text={t("analysis.gl_attr")} /></span>}
+      sub={t("analysis.attr_sub", { gap: f.money(a.mean - a.tailMean) })}>
+      <ul className="flex flex-col gap-2.5">
+        {[...a.channels].sort((x, y) => y.share - x.share).map((c) => (
+          <li key={c.id} className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-center gap-3 text-sm">
+            <span className={c.id === a.topDriver ? "font-medium" : "text-fg-muted"}>{t(`analysis.attr_${c.id}`)}</span>
+            <span className="relative h-2.5 rounded-full bg-surface-2" aria-hidden>
+              <span className={`absolute inset-y-0 left-0 rounded-full ${c.share >= 0 ? "bg-heat" : "bg-leaf"}`} style={{ width: `${(Math.abs(c.share) / max) * 100}%` }} />
+            </span>
+            <span className="num text-right text-xs text-fg-muted">
+              {c.share >= 0 ? f.pct(c.share) : t("analysis.attr_cushion")} · {f.signedMoney(c.usdHa)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+/** Per-CMIP6-model risk and the worst-model bound. */
+function ModelsPanel({ q }: { q: QuantResult }) {
+  const t = useT();
+  const f = useF();
+  if (!q.byModel?.length) return null;
+  const rows = [...q.byModel].sort((a, b) => a.cvar95 - b.cvar95);
+  return (
+    <Panel title={<span className="flex items-center gap-1">{t("analysis.gcm_title")}<Hint text={t("analysis.gl_gcm")} /></span>} sub={t("analysis.gcm_sub")}>
+      {q.robust && (
+        <dl className="mb-3 grid grid-cols-2 gap-x-4">
+          <Stat label={t("analysis.gcm_worst")} value={f.money(q.robust.worstCvar95)} sub={q.robust.worstModel} tone={q.robust.worstCvar95 < 0 ? "danger" : undefined} />
+          <Stat label={t("analysis.gcm_ambiguity")} value={f.signedMoney(q.robust.ambiguity)} />
+        </dl>
+      )}
+      <table className="w-full text-xs">
+        <tbody>
+          {rows.map((m) => (
+            <tr key={m.model} className="border-t border-line">
+              <td className="py-1.5 pr-2">{m.model}</td>
+              <td className="num py-1.5 pr-2 text-fg-muted">{f.warm(m.meanDtEnd)}</td>
+              <td className="num py-1.5 pr-2 text-fg-muted">{t("analysis.gcm_weight")} {f.pct(m.weight)}</td>
+              <td className="num py-1.5 text-right">{f.money(m.cvar95)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Panel>
+  );
+}
+
+/** Optional finance & policy inputs (all zero = the farm on its own). */
+function FinancePanel({ q }: { q: QuantResult | null }) {
+  const t = useT();
+  const f = useF();
+  const currency = useCurrency((s) => s.currency);
+  const { finance, setFinance } = useAnalysis();
+  const money = (key: keyof Finance, label: string, hint?: string) => (
+    <label className="flex flex-col gap-1 text-xs text-fg-muted">
+      <span className="flex items-center gap-1">{label} ({currency}/ha)
+        {hint && <Hint text={hint} />}</span>
+      <NumberInput min={0} className="w-36" value={fromUsd(currency, finance[key])} suffix={currency}
+        onValueChange={(v) => setFinance({ [key]: Math.max(0, toUsd(currency, v ?? 0)) })} />
+    </label>
+  );
+  const ins = q?.insurance;
+  return (
+    <Panel>
+      <details open={Object.values(finance).some((v) => v > 0)}>
+        <summary className="cursor-pointer select-none">
+          <span className="display text-xl">{t("analysis.fin_title")}</span>
+          <span className="ml-2 text-sm text-fg-muted">{t("analysis.fin_sub")}</span>
+        </summary>
+        <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-3">
+          <div>
+            <p className="mb-1 flex items-center gap-1 text-xs text-fg-muted">{t("analysis.fin_ins")}<Hint text={t("analysis.gl_ins")} /></p>
+            <Segmented<number> label={t("analysis.fin_ins")} value={finance.insuranceCoverage} onChange={(v) => setFinance({ insuranceCoverage: v })}
+              options={[{ value: 0, label: t("analysis.fin_ins_off") }, { value: 0.65, label: "65 %" }, { value: 0.75, label: "75 %" }, { value: 0.85, label: "85 %" }]} />
+          </div>
+          <div>
+            <p className="mb-1 flex items-center gap-1 text-xs text-fg-muted">{t("analysis.fin_tech")}<Hint text={t("analysis.gl_tech")} /></p>
+            <Segmented<number> label={t("analysis.fin_tech")} value={finance.techTrendYr} onChange={(v) => setFinance({ techTrendYr: v })}
+              options={[{ value: 0, label: t("analysis.fin_tech_off") }, { value: 0.005, label: t("analysis.fin_tech_rate", { pct: f.num(0.5, 1) }) }, { value: 0.01, label: t("analysis.fin_tech_rate", { pct: f.num(1) }) }]} />
+          </div>
+          {money("subsidyUsdHa", t("analysis.fin_subsidy"))}
+          {money("creditLimit", t("analysis.fin_credit"), t("analysis.gl_credit"))}
+          {money("debtService", t("analysis.fin_debt"))}
+          {money("livingCost", t("analysis.fin_living"))}
+        </div>
+        {ins && (
+          <p className="mt-3 text-sm text-fg-muted">
+            {t("analysis.fin_ins_line", { premium: f.money(ins.farmerPremium), payout: f.money(ins.meanIndemnity), claims: f.pct(ins.pClaim) })}
+          </p>
+        )}
+      </details>
+    </Panel>
+  );
+}
+
 export function FuturesTab() {
   const t = useT();
   const f = useF();
   const currency = useCurrency((s) => s.currency);
   const failNet = useApp((s) => s.opts.failNet);
   const failShare = useApp((s) => s.opts.failShare);
-  const { ssp, setSsp, cashReserve, setCashReserve } = useAnalysis();
-  const { res: q, busy, error, rerun } = useQuant();
+  const picks = useApp((s) => s.picks);
+  const { ssp, setSsp, cashReserve, setCashReserve, compare, setCompare } = useAnalysis();
+  const { res: q, alt, targets, busy, error, rerun } = useQuant();
   const mock = getEngine().kind === "mock";
+  const paths = effectivePaths();
+  const altName = alt ? t(`analysis.pick_${pickKey(alt.label)}`) : "";
+  const rotation = useApp((s) => s.rotation);
+  const comparable = picks.find((p) => !sameRotation(p.rot, rotation));
+  const firstPickName = comparable ? t(`analysis.pick_${pickKey(comparable.label)}`) : "";
 
   const mySentence = !q ? "" : q.marginYear.p50 != null
     ? t("analysis.my_sentence", { p10: q.marginYear.p10 ?? t("analysis.my_beyond"), p50: q.marginYear.p50, p90: q.marginYear.p90 ?? t("analysis.my_beyond") })
@@ -135,7 +366,7 @@ export function FuturesTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Panel title={t("analysis.fut_title")} sub={t("analysis.fut_intro", { paths: f.num(PATHS) })} tour="futures-controls"
+      <Panel title={t("analysis.fut_title")} sub={t("analysis.fut_intro", { paths: f.num(paths) })} tour="futures-controls"
         aside={<Button variant="outline" size="sm" onClick={rerun} disabled={busy}><RefreshCw className="size-3.5" aria-hidden />{t("analysis.fut_run")}</Button>}>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <div>
@@ -146,11 +377,24 @@ export function FuturesTab() {
             <span className="flex items-center gap-1">{t("analysis.fut_reserve")} ({currency}/ha)<Hint text={t("glossary.ruin")} /></span>
             <NumberInput min={0} className="w-36" value={fromUsd(currency, cashReserve)} suffix={currency} onValueChange={(v) => setCashReserve(toUsd(currency, v ?? 0))} />
           </label>
+          {comparable && (
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={compare} onChange={(e) => setCompare(e.target.checked)} />
+              {t("analysis.cmp_toggle", { label: firstPickName })}
+            </label>
+          )}
+          {q?.mcSe && (
+            <span className="flex items-center gap-1 rounded-full bg-surface-2 px-3 py-1 text-xs text-fg-muted">
+              <span className="num">{t("analysis.fut_precision", { se: f.money(q.mcSe.meanAnnual) })}</span><Hint text={t("analysis.gl_precision")} />
+            </span>
+          )}
           {mock && <p className="rounded-full bg-warn-soft px-3 py-1 text-xs text-warn">{t("analysis.fut_mock")}</p>}
         </div>
-        {busy && <div className="mt-3"><Spinner label={t("analysis.fut_running", { paths: f.num(PATHS) })} /></div>}
+        {busy && <div className="mt-3"><Spinner label={t("analysis.fut_running", { paths: f.num(paths) })} /></div>}
         {error && <p role="alert" className="mt-3 text-sm text-danger">{t("analysis.fut_error")}</p>}
       </Panel>
+
+      <FinancePanel q={q} />
 
       {!q ? (
         <div className="grid gap-4 @3xl:grid-cols-2"><Skeleton className="h-80" /><Skeleton className="h-80" /></div>
@@ -158,13 +402,21 @@ export function FuturesTab() {
         <div className={busy ? "pointer-events-none opacity-60 transition-opacity" : "transition-opacity"} aria-busy={busy}>
           <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
             <div className="flex min-w-0 flex-col gap-4">
-              <Panel title={t("analysis.fan_title", { paths: f.num(PATHS) })} tour="fan-chart"
-                aside={<span className="flex items-center gap-3 text-xs text-fg-muted"><span className="flex items-center gap-1"><i className="h-0.5 w-4 bg-data" />{t("analysis.fan_p50")}<Hint text={t("analysis.gl_median")} /></span><span className="flex items-center gap-1"><i className="size-3 rounded-sm bg-data-soft" />{t("analysis.fan_band")}<Hint text={t("analysis.gl_p10p90")} /></span></span>}>
-                <FanChart q={q} failNet={failNet} />
+              <Panel title={t("analysis.fan_title", { paths: f.num(paths) })} tour="fan-chart"
+                aside={<span className="flex flex-wrap items-center gap-3 text-xs text-fg-muted">
+                  <span className="flex items-center gap-1"><i className="h-0.5 w-4 bg-data" />{t("analysis.fan_p50")}<Hint text={t("analysis.gl_median")} /></span>
+                  {q.incomeIqr && <span className="flex items-center gap-1"><i className="size-3 rounded-sm bg-data/40" />{t("analysis.fan_iqr")}<Hint text={t("analysis.gl_iqr")} /></span>}
+                  <span className="flex items-center gap-1"><i className="size-3 rounded-sm bg-data-soft" />{t("analysis.fan_band")}<Hint text={t("analysis.gl_p10p90")} /></span>
+                  {alt && <span className="flex items-center gap-1"><i className="h-0.5 w-4 border-t-2 border-dashed border-leaf" />{t("analysis.cmp_line", { label: altName })}</span>}
+                </span>}>
+                <FanChart q={q} failNet={failNet} alt={alt ? { q: alt.q, name: altName } : null} />
               </Panel>
+              {alt && <ComparePanel q={q} alt={alt.q} name={altName} />}
+              <RoadmapPanel q={q} targets={targets} />
               <Panel title={<span className="flex items-center gap-1">{t("analysis.pbad_title")}<Hint text={t("analysis.gl_pbad")} /></span>}>
                 <PBadChart q={q} failShare={failShare} />
               </Panel>
+              <AttributionPanel q={q} />
             </div>
             <div className="flex min-w-0 flex-col gap-4">
               <Panel title={t("analysis.kpi_my")} tour="margin-year" aside={<Hint text={t("analysis.gl_my")} />}>
@@ -181,6 +433,7 @@ export function FuturesTab() {
                   <Stat label={t("analysis.kpi_sd")} hint={t("analysis.gl_sd")} value={f.money(q.sdAnnual)} />
                 </dl>
               </Panel>
+              <ModelsPanel q={q} />
             </div>
           </div>
         </div>

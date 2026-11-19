@@ -71,7 +71,15 @@
     "millet": 215,
     "fallow": 0
   },
-  "calib": {},
+  "calib": {
+    "barley": 0.831,
+    "maize": 1.34,
+    "pea": 0.882,
+    "sorghum": 0.527,
+    "soybean": 1.816,
+    "sunflower": 0.988,
+    "wheat": 0.745
+  },
   "economics": {
     "status": "illustrative",
     "note": "Reference per-hectare costs and farm-gate prices (USD/EUR-equivalent) rounded from the cited public budgets/price series; not extracted programmatically. Edit in the UI."
@@ -81,5 +89,14 @@
     "prices": "https://live.euronext.com/en/markets/paris/commodities & https://www.madr.ro/cotatii-burse.html (Euronext MATIF / Port Constanța FOB adjusted to farm-gate)",
     "yields": "http://statistici.insse.ro:8077/tempo-online/ (INS TEMPO AGR110A/AGR108A, județul Dolj)"
   },
-  "terrainSource": "SRTM 1 arc-sec (OpenTopoData srtm30m), Horn 3x3 gradient at ~90 m spacing, percent"
+  "terrainSource": "SRTM 1 arc-sec (OpenTopoData srtm30m), Horn 3x3 gradient at ~90 m spacing, percent",
+  "yieldVar": {
+    "barley": 1.628,
+    "maize": 0.582,
+    "pea": 1.006,
+    "sorghum": 1.89,
+    "soybean": 0.448,
+    "sunflower": 1.112,
+    "wheat": 1.598
+  }
 }

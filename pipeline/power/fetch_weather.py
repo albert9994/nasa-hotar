@@ -1,4 +1,7 @@
-"""LU1: Fetch daily weather from NASA POWER (2001-2025, community=AG) per farm.
+"""LU1: Fetch daily weather from NASA POWER (1984-2025, community=AG) per farm.
+
+1984 is the first year with POWER solar radiation (meteorology starts 1981). The engine describes "today" with the
+last 25 years and resamples the whole (detrended) record in the quant engine and the hindcast.
 
 Writes `apps/web/public/data/layers/<farm_id>/weather.json` atomically.
 Missing values (-999) are replaced by carrying the previous valid day forward.
@@ -27,6 +30,7 @@ PARAM_MAP: dict[str, tuple[str, int]] = {
     "ALLSKY_SFC_SW_DWN": ("rad", 1),
     "RH2M": ("rh", 1),
     "WS2M": ("wind", 1),
+    "T2MDEW": ("tdew", 1),
 }
 FALLBACK_DEFAULTS: dict[str, float] = {
     "tmax": 20.0,
@@ -36,6 +40,7 @@ FALLBACK_DEFAULTS: dict[str, float] = {
     "rad": 15.0,
     "rh": 65.0,
     "wind": 3.0,
+    "tdew": 5.0,
 }
 
 
@@ -100,9 +105,9 @@ def parse_power_response(
 def fetch_farm_weather(
     lat: float,
     lon: float,
-    start_year: int = 2001,
+    start_year: int = 1984,
     end_year: int = 2025,
-    timeout: int = 45,
+    timeout: int = 120,
 ) -> tuple[dict[str, dict[str, list[float]]], float | None]:
     """Query NASA POWER daily point API for a single coordinate."""
     query = {
@@ -123,7 +128,7 @@ def update_farm_layer(
     farm: dict[str, Any],
     *,
     layers_dir: Path = LAYERS_DIR,
-    start_year: int = 2001,
+    start_year: int = 1984,
     end_year: int = 2025,
 ) -> Path:
     """Fetch NASA POWER weather for a farm and write layers/<id>/weather.json.
@@ -151,7 +156,7 @@ def main(argv: list[str] | None = None) -> int:
         "--farm",
         help="Optional single farm id to fetch (e.g. iowa). Defaults to all farms (Iowa first).",
     )
-    parser.add_argument("--start-year", type=int, default=2001)
+    parser.add_argument("--start-year", type=int, default=1984)
     parser.add_argument("--end-year", type=int, default=2025)
     args = parser.parse_args(argv)
 

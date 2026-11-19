@@ -128,6 +128,28 @@ and/or trajectory). The engine uses them when present and falls back to the ense
 QuantResult gains `cumulative`, `var95Cum`, `cvar95Cum`, `maxDrawdownPctP50`, `pRuinByYear`, `mcSe`, `meanDtEnd`,
 `meanCo2End`, `sensitivity?`. New export `validate(handle, observed, opts?)` and `POST /api/validate`. See `docs/SCIENCE.md`.
 
+**Engine v2 additions (all optional; defaults keep the farm's finances unchanged):** QuantParams gain `gcmWeighting`
+(`"tcr"` | `"equal"`), `soilMemory`, `creditLimit`, `creditRate`, `insuranceCoverage`, `insuranceType` (`"revenue"` |
+`"yield"`), `insuranceSubsidy`, `insuranceLoad`, `subsidyUsdHa`, `techTrendYr`, `attribution`, `varianceCalibration`.
+QuantResult gains `incomeIqr {p25, p75}`, `byModel [{model, weight, paths, meanAnnual, cvar95, pRuin, meanDtEnd}]`,
+`robust {worstModel, worstCvar95, bestModel, bestCvar95, ambiguity}`, `riskAttribution {tailMean, mean,
+channels [{id, usdHa, share}], topDriver}`, `insurance {coverage, kind, farmerPremium, fairPremium, meanIndemnity, pClaim}`
+and `engine` (`"hotar-quant-2"`). C1 `meta` gains optional `yieldVar` (per-crop variance calibration); `validate` rows gain
+`rDetrended`, `cvObs`, `cvSim`, `cvRatio`, `worstHit`. `scenarios.monthly.<ssp>["2050"]` is accepted as the monthly shape.
+See `docs/SCIENCE.md` §2.6.
+
+**Engine v3 additions:** QuantParams gain `adapt`, `riskAversion` (0.5), `switchCost` (40); QuantResult gains
+`adaptation {riskAversion, switchCost, keep, bestStatic, best, valueOfFlexibility, switchYearCurve [[year, objective]],
+ranking}` (policies `{kind, target, param, meanAnnual, cvar95, pRuin, objective, pSwitch, medianSwitchYear}`) and
+`engine: "hotar-quant-3"`. C11 `inputs.priceCorr` (input-cost / maize price shock correlation). `RankedRotation` gains
+`tail {paths, meanAnnual, cvar95, pRuin, worstModelCvar95?}` (native / server optimizer, stage 2). C10 `quant` gains
+`meanAnnual`, `mcSeMean`, `topRiskDriver`, `topRiskShare`, `worstClimateModel`, `worstModelCvar95`; `alternatives[]`
+gain `deltaCvar95`, `deltaPRuin`. C1 weather years may carry `tdew` (dew point, °C); packs now hold 1984-2025.
+
+**Phase 0 additions:** QuantParams gain `discountRate` (roadmap, default 0.06); `adaptation` gains `discountRate`
+and its `valueOfFlexibility` is cross-fitted. C11 `inputs.reversion` (log input-cost mean reversion κ, default 0.37).
+`apps/web/public/data/manifest.json` (content hashes of every data file, `version`).
+
 ## C5 · County yields (`apps/web/public/data/validation/<farm>.json`)
 ```json
 { "farm": "iowa", "region": "Story County, IA", "source": "USDA NASS Quick Stats", "url": "…",

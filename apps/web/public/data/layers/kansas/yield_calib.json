@@ -1,0 +1,13 @@
+{
+  "calib": {
+    "sorghum": 0.938,
+    "wheat": 0.818
+  },
+  "calibMethod": "recent 2016-2025 observed / simulated mean, log-ratio shrunk by n/(n+5), 0.5..2.0",
+  "source": "hotar-core examples/calibrate_yields.rs vs validation/<farm>.json (county yields)",
+  "yieldVar": {
+    "sorghum": 0.74,
+    "wheat": 0.688
+  },
+  "yieldVarMethod": "cvObs(quadratic-detrended county) x 1.4 / cvSim, 0.3..2.0, n >= 10 and r >= 0.2"
+}

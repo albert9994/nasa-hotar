@@ -164,7 +164,10 @@ def test_committed_packs_are_real_and_small() -> None:
         path = FARMS_DIR / f"{fid}.json"
         assert path.stat().st_size < 1_000_000
         pack = json.loads(path.read_text(encoding="utf-8"))
-        assert len(pack["weather"]) == 25 and "soil" in pack
+        # 1984-2025 record (POWER radiation starts 1984); the engine's "today" window is 2001-2025
+        assert len(pack["weather"]) >= 25 and "soil" in pack
+        assert "2001" in pack["weather"] and "2025" in pack["weather"]
+        assert "tdew" in pack["weather"]["2025"]
         assert "scenarios" in pack and "monthly" in pack["scenarios"]
         assert "smap" not in pack and "esi" not in pack
         s = pack["scenarios"]["ssp245"]["2050"]

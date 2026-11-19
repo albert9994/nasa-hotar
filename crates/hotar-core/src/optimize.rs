@@ -5,9 +5,12 @@
 //! the rules and scored. All candidates see the same weather years (common random numbers by construction).
 
 use crate::crops::{canonical_id, CROP_IDS};
+use crate::quant::quant_simulate;
 use crate::rotation::{simulate_resolved, RotationResult};
 use crate::rules::evaluate_rules;
-use crate::score::score_from_parts;
+use crate::score::{
+    financial_risk_from_quant, normalize_weights, score_from_parts, scoring_quant_config,
+};
 use crate::stress::{STRESS_DP_FRAC, STRESS_DT_C};
 use crate::{
     par_map, rotation_label, round1, round2, Constraints, PreparedFarm, ReasonCode,
@@ -29,6 +32,23 @@ pub struct RankedRotation {
     /// `feasibility`) and the `base` / `rules` points of the score waterfall.
     pub parts: BTreeMap<String, f64>,
     pub viable: bool,
+    /// Stage-2 tail risk on shared Monte Carlo futures (only for the candidates re-ranked by
+    /// `rerank_by_tail_risk`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tail: Option<TailRisk>,
+}
+
+/// Tail risk of a candidate rotation on the shared futures (2026-2045), $/ha in today's money.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TailRisk {
+    pub paths: usize,
+    pub mean_annual: f64,
+    pub cvar95: f64,
+    pub p_ruin: f64,
+    /// CVaR95 under the climate model that is worst for this rotation.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub worst_model_cvar95: Option<f64>,
 }
 
 /// C3 `PickResult`.
@@ -168,6 +188,7 @@ fn evaluate_candidate(
         score: f64::from(score.score),
         parts,
         viable,
+        tail: None,
     })
 }
 
@@ -203,6 +224,79 @@ pub fn optimize(
             .then_with(|| key(&a.rot).cmp(&key(&b.rot)))
     });
     Ok(ranked)
+}
+
+/// Stage 2 of the optimizer: the `top_n` best viable candidates (and the baseline, if ranked) are re-evaluated on
+/// `paths` shared Monte Carlo futures (common random numbers, so differences between candidates are not noise). Their
+/// financial-risk sub-score is replaced by the stochastic one (CVaR95, P(ruin), bad-year odds), the score updated,
+/// and the re-ranked block re-sorted. The deterministic screen stays the first stage (cheap, all candidates).
+pub fn rerank_by_tail_risk(
+    farm: &PreparedFarm,
+    ranked: &mut [RankedRotation],
+    opts: &SimOptions,
+    weights: &Weights,
+    baseline: &[RotationStep],
+    top_n: usize,
+    paths: usize,
+) -> Result<()> {
+    let base_key = key(&canonicalize_rotation(baseline));
+    let mut idx: Vec<usize> = (0..ranked.len())
+        .filter(|&i| ranked[i].viable)
+        .take(top_n)
+        .collect();
+    if let Some(b) = ranked
+        .iter()
+        .position(|r| key(&canonicalize_rotation(&r.rot)) == base_key)
+    {
+        if !idx.contains(&b) {
+            idx.push(b);
+        }
+    }
+    if idx.is_empty() {
+        return Ok(());
+    }
+    let rots: Vec<Vec<RotationStep>> = idx.iter().map(|&i| ranked[i].rot.clone()).collect();
+    let cfg = scoring_quant_config(paths);
+    let qs = quant_simulate(farm, &rots, opts, &cfg, None)?;
+    let w = normalize_weights(weights)
+        .get("financialRisk")
+        .copied()
+        .unwrap_or(0.0);
+    for (&i, q) in idx.iter().zip(&qs) {
+        let c = &mut ranked[i];
+        let new_fin = f64::from(financial_risk_from_quant(q, opts.fail_net));
+        let old_fin = c.parts.get("financialRisk").copied().unwrap_or(new_fin);
+        c.score = (c.score + ((new_fin - old_fin) * w).round()).clamp(0.0, 100.0);
+        c.parts.insert("financialRisk".into(), new_fin);
+        let climate = c.parts.get("climate").copied().unwrap_or(0.0);
+        c.parts.insert(
+            "stability".into(),
+            (0.55 * climate + 0.45 * new_fin).round(),
+        );
+        c.tail = Some(TailRisk {
+            paths: cfg.paths,
+            mean_annual: q.mean_annual,
+            cvar95: q.cvar95,
+            p_ruin: q.p_ruin,
+            worst_model_cvar95: q.robust.as_ref().map(|r| r.worst_cvar95),
+        });
+    }
+    // re-sort the leading block (viable first, then score, then the tail as a tie-break)
+    let end = idx.iter().copied().max().unwrap_or(0) + 1;
+    ranked[..end].sort_by(|a, b| {
+        b.viable
+            .cmp(&a.viable)
+            .then_with(|| b.score.total_cmp(&a.score))
+            .then_with(|| {
+                let (ta, tb) = (
+                    a.tail.as_ref().map_or(f64::MIN, |t| t.cvar95),
+                    b.tail.as_ref().map_or(f64::MIN, |t| t.cvar95),
+                );
+                tb.total_cmp(&ta)
+            })
+            .then_with(|| key(&a.rot).cmp(&key(&b.rot)))
+    });
+    Ok(())
 }
 
 /// Best balance / Drought shield / Soil builder, distinct from each other and from the baseline.

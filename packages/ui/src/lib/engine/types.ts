@@ -13,6 +13,8 @@ export interface FarmMeta {
   cropPool?: CropId[];
   costs?: Partial<Record<CropId, number>>; prices?: Partial<Record<CropId, number>>;
   calib?: Partial<Record<CropId, number>>; sources?: Record<string, string>;
+  /** Quant-engine variance calibration of simulated yield anomalies per crop (observed / simulated variability). */
+  yieldVar?: Partial<Record<CropId, number>>;
 }
 export interface WeatherYear {
   tmax: number[]; tmin: number[]; prcp: number[];
@@ -93,6 +95,8 @@ export interface FrontierResult { dTs: number[]; dPs: number[]; grid: number[][]
 export interface RankedRotation {
   rot: Rotation; base: RotationResult; stress: RotationResult;
   score: number; parts: Record<string, number>; viable: boolean;
+  /** Stage-2 tail risk on shared Monte Carlo futures (native / server optimizer only). */
+  tail?: { paths: number; meanAnnual: number; cvar95: number; pRuin: number; worstModelCvar95?: number };
 }
 export type PickLabel = "Best balance" | "Drought shield" | "Soil builder";
 /** Language-neutral companion of an engine reason string: a stable `code` plus its variables (rendered through i18n, `reasons.ts`). */
@@ -114,7 +118,56 @@ export interface QuantParams {
   co2?: boolean; real?: boolean;
   /** Mean block length of the weather bootstrap, years (3) and t-copula degrees of freedom (5). */
   blockYears?: number; tDf?: number;
+  // ---- engine v2 (Rust engine; every default leaves the farm's finances unchanged) ----
+  /** CMIP6 model weights: AR6 transient-climate-response likelihood ("tcr", default) or one model one vote. */
+  gcmWeighting?: "tcr" | "equal";
+  /** Carry each field's soil water into its next season (default true). */
+  soilMemory?: boolean;
+  /** Operating credit line, $/ha (ruin = cash below minus the line) and its nominal interest rate (0.08). */
+  creditLimit?: number; creditRate?: number;
+  /** Crop insurance: coverage 0 (off) .. 0.9, "revenue" (harvest-price option) or "yield", state share of the
+   *  premium (0.5) and loading over the fair premium (0.10). */
+  insuranceCoverage?: number; insuranceType?: "revenue" | "yield"; insuranceSubsidy?: number; insuranceLoad?: number;
+  /** Decoupled direct payment, $/ha/year (CAP BISS ...). */
+  subsidyUsdHa?: number;
+  /** Cultivar / agronomy yield trend per year (0 isolates the climate signal). */
+  techTrendYr?: number;
+  /** Bad-year attribution (default true) and the observed-variability calibration of yields (default true). */
+  attribution?: boolean; varianceCalibration?: boolean;
+  /** Adaptation roadmap: the first result gets `adaptation` (keep / switch in year Y / switch on a trigger to each of
+   *  the other rotations, same futures). Risk aversion λ of the score (1-λ)·mean + λ·CVaR95 (0.5), switch cost $/ha (40). */
+  adapt?: boolean; riskAversion?: number; switchCost?: number;
+  /** Real discount rate of the roadmap score (0.06). */
+  discountRate?: number;
 }
+export type PolicyKind = "keep" | "static" | "switchAt" | "switchWhenCash" | "switchAfterBadYears";
+export interface PolicyResult {
+  kind: PolicyKind;
+  /** index of the target rotation in the request (1.. = alternatives), null for keep */
+  target: number | null;
+  /** switch year / cash threshold $/ha / bad years in 5 */
+  param: number | null;
+  meanAnnual: number; cvar95: number; pRuin: number; objective: number;
+  pSwitch: number; medianSwitchYear: number | null;
+}
+export interface AdaptationPlan {
+  riskAversion: number; switchCost: number; discountRate?: number;
+  keep: PolicyResult; bestStatic: PolicyResult; best: PolicyResult;
+  /** $/ha/yr the option to wait and adapt is worth */
+  valueOfFlexibility: number;
+  /** [year, objective] of switching to the best alternative in each year */
+  switchYearCurve: [number, number][];
+  ranking: PolicyResult[];
+}
+export type RiskChannelId = "trend" | "weather" | "prices" | "inputCosts" | "insurance";
+export interface RiskAttribution {
+  /** Mean net of the worst 5 % path-years and mean of all, $/ha. */
+  tailMean: number; mean: number;
+  /** Exact Shapley split of `tailMean - mean`; `share` of the shortfall (negative = cushions bad years). */
+  channels: { id: RiskChannelId; usdHa: number; share: number }[];
+  topDriver: RiskChannelId;
+}
+export interface ModelRisk { model: string; weight: number; paths: number; meanAnnual: number; cvar95: number; pRuin: number; meanDtEnd: number }
 export interface QuantResult {
   rotation: Rotation; years: number[];
   income: { p10: number[]; p50: number[]; p90: number[] };
@@ -128,9 +181,23 @@ export interface QuantResult {
   mcSe?: { meanAnnual: number; var95: number; cvar95: number; pRuin: number };
   meanDtEnd?: number; meanCo2End?: number;
   sensitivity?: { factor: string; label: string; deltaMeanAnnual: number; deltaCvar95: number; deltaPRuin: number }[];
+  // ---- engine v2 ----
+  incomeIqr?: { p25: number[]; p75: number[] };
+  /** Per-CMIP6-model risk and the worst-model bound (packs with per-model data). */
+  byModel?: ModelRisk[];
+  robust?: { worstModel: string; worstCvar95: number; bestModel: string; bestCvar95: number; ambiguity: number };
+  riskAttribution?: RiskAttribution;
+  insurance?: { coverage: number; kind: "revenue" | "yield"; farmerPremium: number; fairPremium: number; meanIndemnity: number; pClaim: number };
+  /** adaptation roadmap (first rotation, `adapt: true`) */
+  adaptation?: AdaptationPlan;
+  engine?: string;
 }
 /** `validate` result per crop (C5 county yields vs simulated). `pairs` = [year, observed, simulated]. */
-export interface CropValidation { n: number; r: number; rmse: number; bias: number; calib: number; pairs: [number, number, number][] }
+export interface CropValidation {
+  n: number; r: number; rmse: number; bias: number; calib: number; pairs: [number, number, number][];
+  /** Year-to-year skill: r against detrended observations, CVs and their ratio, observed worst year among the 3 simulated worst. */
+  rDetrended?: number; cvObs?: number; cvSim?: number; cvRatio?: number; worstHit?: boolean;
+}
 export interface ObservedYields { crops: Record<string, { years: Record<string, number> }> }
 
 // ---------- C10 · LLM fact sheet ----------
@@ -146,10 +213,17 @@ export interface FactSheet {
   alternatives: {
     label: string; rotation: string; badYears: string; deltaNet: number;
     margin: { dT: number }; soilScore: number; fitsBudget: boolean; missingEquipment: string[];
+    /** change of CVaR95 / P(ruin) vs the farmer's rotation on the same simulated futures */
+    deltaCvar95?: number; deltaPRuin?: number;
   }[];
   soil: { score: number; carbonTrendPctYr: number; erosionTHaYr: number };
   market?: { pricePct: number; badYearsUnderShock: string };
-  quant?: { paths: number; horizon: string; pBadYear2035: number; cvar95: number; pRuin: number; marginYearP50: number | null };
+  quant?: {
+    paths: number; horizon: string; pBadYear2035: number; cvar95: number; pRuin: number; marginYearP50: number | null;
+    /** engine v2: mean, its Monte-Carlo SE, main bad-year driver and its share, worst CMIP6 model and its CVaR95 */
+    meanAnnual?: number; mcSeMean?: number; topRiskDriver?: RiskChannelId; topRiskShare?: number;
+    worstClimateModel?: string; worstModelCvar95?: number;
+  };
   sources: string[];
 }
 

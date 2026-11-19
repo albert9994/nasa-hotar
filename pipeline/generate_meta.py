@@ -4,6 +4,8 @@ This is the ONLY writer of meta.json (the data fetchers never touch it). Measure
 override the preset guesses when the matching layer exists:
 
 * ``layers/<id>/terrain.json``  -> ``elev`` and ``slope`` (SRTM, see pipeline/terrain)
+* ``layers/<id>/yield_calib.json`` -> ``calib`` (yield level) and ``yieldVar`` (quant-engine variability), both
+  calibrated against the observed county yields by ``cargo run --release -p hotar-core --example calibrate_yields``
 * ``data/quant_params.json`` is unrelated; ``calib`` comes from presets (empty until validated)
 
 Run:  python -m pipeline.generate_meta
@@ -37,6 +39,13 @@ def build_meta(farm: dict[str, Any], layers_dir: Path = LAYERS_DIR) -> dict[str,
         meta["elev"] = terrain["elev"]
         meta["slope"] = terrain["slope"]
         meta["terrainSource"] = terrain.get("slopeSource", "SRTM")
+    cal_path = layers_dir / farm["id"] / "yield_calib.json"
+    if cal_path.exists():
+        cal = json.loads(cal_path.read_text(encoding="utf-8"))
+        if cal.get("calib"):
+            meta["calib"] = cal["calib"]
+        if cal.get("yieldVar"):
+            meta["yieldVar"] = cal["yieldVar"]
     return meta
 
 

@@ -58,7 +58,8 @@ describe.skipIf(!built)("wasm engine adapter", () => {
     const ms4 = performance.now() - t1;
     expect(q4.length).toBe(4);
     console.info(`wasm quant 1000 paths x 25 y x 4 rotations: ${ms4.toFixed(0)} ms`);
-    expect(ms4).toBeLessThan(1500);
+    // engine v2 runs the daily model at up to 5 soil-water starting fills per season (soil memory): ~2-3x the v1 physics
+    expect(ms4).toBeLessThan(2500);
   });
 
   it("validates against observed yields and CO2 changes wheat", async () => {

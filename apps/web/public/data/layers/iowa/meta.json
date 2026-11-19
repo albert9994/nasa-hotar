@@ -67,7 +67,10 @@
     "millet": 220,
     "fallow": 0
   },
-  "calib": {},
+  "calib": {
+    "maize": 1.23,
+    "soybean": 1.227
+  },
   "economics": {
     "status": "illustrative",
     "note": "Reference per-hectare costs and farm-gate prices (USD/EUR-equivalent) rounded from the cited public budgets/price series; not extracted programmatically. Edit in the UI."
@@ -77,5 +80,9 @@
     "prices": "https://quickstats.nass.usda.gov/ & https://www.worldbank.org/en/research/commodity-markets (USDA NASS Iowa Marketing Year Average & World Bank Pink Sheet)",
     "yields": "https://quickstats.nass.usda.gov/ (USDA NASS Story County, IA 2001–2025)"
   },
-  "terrainSource": "SRTM 1 arc-sec (OpenTopoData srtm30m), Horn 3x3 gradient at ~90 m spacing, percent"
+  "terrainSource": "SRTM 1 arc-sec (OpenTopoData srtm30m), Horn 3x3 gradient at ~90 m spacing, percent",
+  "yieldVar": {
+    "maize": 0.317,
+    "soybean": 0.302
+  }
 }

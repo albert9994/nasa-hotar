@@ -139,10 +139,13 @@ pub fn dispatch(reg: &Registry, method: &str, p: Value) -> Result<Value, String>
             let weights: Weights = req(&p, "w")?;
             let baseline: Vec<RotationStep> = req(&p, "baseline")?;
             let constraints: Constraints = req(&p, "c")?;
-            to_json(
-                &core_optimize::optimize(&f, &pool, &opts, &weights, &baseline, &constraints)
-                    .map_err(err)?,
-            )
+            let mut ranked =
+                core_optimize::optimize(&f, &pool, &opts, &weights, &baseline, &constraints)
+                    .map_err(err)?;
+            // stage 2: re-rank the leaders on shared Monte Carlo futures (tail risk)
+            core_optimize::rerank_by_tail_risk(&f, &mut ranked, &opts, &weights, &baseline, 10, 400)
+                .map_err(err)?;
+            to_json(&ranked)
         }
         "pick_three" => {
             let ranked: Vec<RankedRotation> = req(&p, "ranked")?;

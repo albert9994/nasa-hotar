@@ -744,3 +744,214 @@ fn validate_reports_r_rmse_and_bias_and_never_touches_calibration() {
     );
     assert!(f.meta.calib.is_empty());
 }
+
+/// The real (pipeline-built) packs, with CMIP6 scenarios and the variance calibration.
+fn load_real(id: &str) -> PreparedFarm {
+    let p = format!(
+        "{}/../../apps/web/public/data/farms/{id}.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    prepare_farm_json(&std::fs::read_to_string(p).expect("real pack")).expect("prepare")
+}
+
+/// Year-to-year skill against detrended county yields: the quant engine's tails are this variability.
+#[test]
+fn hindcast_tracks_observed_yield_anomalies() {
+    use hotar_core::validate::{validate, variance_factors, ObservedYields};
+    let root = format!("{}/../../apps/web/public/data", env!("CARGO_MANIFEST_DIR"));
+    let skill = |id: &str| {
+        let f = load_real(id);
+        let obs: ObservedYields = serde_json::from_str(
+            &std::fs::read_to_string(format!("{root}/validation/{id}.json")).unwrap(),
+        )
+        .unwrap();
+        validate(&f, &obs, &SimOptions::default()).unwrap()
+    };
+    for (id, crops) in [
+        ("iowa", vec!["maize", "soybean"]),
+        ("kansas", vec!["wheat", "sorghum"]),
+        ("baragan", vec!["wheat", "maize", "sunflower"]),
+        ("dolj", vec!["wheat", "maize", "sunflower"]),
+    ] {
+        let rep = skill(id);
+        for c in crops {
+            let v = &rep[c];
+            assert!(v.n >= 14, "{id} {c}: n {}", v.n);
+            assert!(
+                v.r_detrended >= 0.35,
+                "{id} {c}: detrended r {}",
+                v.r_detrended
+            );
+        }
+        // the shipped calibration is the one this hindcast produces
+        let f = load_real(id);
+        for (c, lam) in variance_factors(&rep) {
+            let shipped = f.meta.yield_var.get(&c).copied().unwrap_or(f64::NAN);
+            // validate rounds yields to 0.01 t/ha before the CVs: allow that rounding
+            assert!(
+                (shipped - lam).abs() < 0.01,
+                "{id} {c}: shipped {shipped} vs {lam}"
+            );
+        }
+    }
+    // Iowa county yields are far steadier than the rain-fed simulator: the calibration damps them
+    assert!(load_real("iowa").meta.yield_var["maize"] < 0.5);
+}
+
+#[test]
+fn variance_calibration_narrows_iowa_and_widens_baragan_wheat() {
+    let c = QuantConfig {
+        paths: 400,
+        to_year: 2040,
+        ..Default::default()
+    };
+    let off = QuantConfig {
+        variance_calibration: false,
+        ..c.clone()
+    };
+    let o = SimOptions::default();
+    let iowa = load_real("iowa");
+    let r = rot(&[("maize", false), ("soybean", false)]);
+    let on_i = quant_simulate(&iowa, std::slice::from_ref(&r), &o, &c, None).unwrap();
+    let off_i = quant_simulate(&iowa, &[r], &o, &off, None).unwrap();
+    assert!(
+        on_i[0].sd_annual < 0.8 * off_i[0].sd_annual,
+        "{} {}",
+        on_i[0].sd_annual,
+        off_i[0].sd_annual
+    );
+    assert!(
+        (on_i[0].mean_annual - off_i[0].mean_annual).abs()
+            < 0.05 * off_i[0].mean_annual.abs() + 15.0
+    );
+
+    let b = load_real("baragan");
+    let w = rot(&[("wheat", false)]);
+    let on_b = quant_simulate(&b, std::slice::from_ref(&w), &o, &c, None).unwrap();
+    let off_b = quant_simulate(&b, &[w], &o, &off, None).unwrap();
+    assert!(
+        on_b[0].sd_annual > off_b[0].sd_annual,
+        "{} {}",
+        on_b[0].sd_annual,
+        off_b[0].sd_annual
+    );
+}
+
+#[test]
+fn stage_two_reranks_leaders_on_tail_risk_and_the_score_uses_it() {
+    use hotar_core::optimize::rerank_by_tail_risk;
+    let f = load_real("baragan");
+    let o = SimOptions::default();
+    let w = Weights::default();
+    let baseline = rot(&[("maize", false), ("wheat", false)]);
+    let mut ranked = optimize(&f, &[], &o, &w, &baseline, &Constraints::default()).unwrap();
+    rerank_by_tail_risk(&f, &mut ranked, &o, &w, &baseline, 8, 200).unwrap();
+    let with_tail: Vec<_> = ranked.iter().filter(|r| r.tail.is_some()).collect();
+    assert!(with_tail.len() >= 8, "{}", with_tail.len());
+    // the re-ranked viable leaders are ordered by their updated score
+    let lead: Vec<f64> = ranked
+        .iter()
+        .take_while(|r| r.viable && r.tail.is_some())
+        .map(|r| r.score)
+        .collect();
+    assert!(lead.windows(2).all(|p| p[0] >= p[1]), "{lead:?}");
+    for r in &with_tail {
+        let t = r.tail.as_ref().unwrap();
+        assert!(t.cvar95 <= t.mean_annual);
+        assert!(t.worst_model_cvar95.unwrap() <= t.cvar95 + 1.0);
+    }
+    // C12: the score's financial risk now comes from the futures
+    let s = compute_score(&f, &baseline, &o, &w, &Constraints::default(), None).unwrap();
+    assert!((0..=100).contains(&s.subscores.financial_risk));
+}
+
+#[test]
+fn fact_sheet_carries_the_v2_risk_facts_and_alternative_deltas() {
+    let f = load_real("iowa");
+    let o = SimOptions::default();
+    let baseline = rot(&[("maize", false), ("soybean", false)]);
+    let ranked = optimize(
+        &f,
+        &[],
+        &o,
+        &Weights::default(),
+        &baseline,
+        &Constraints::default(),
+    )
+    .unwrap();
+    let picks = pick_three(&ranked, &baseline);
+    let sheet = build_fact_sheet(&f, &baseline, &o, &picks, None).unwrap();
+    let q = sheet.quant.as_ref().unwrap();
+    assert_eq!(q.paths, 1000);
+    assert!(q.mc_se_mean > 0.0);
+    assert!(q.top_risk_driver.is_some() && q.top_risk_share.unwrap() > 0.0);
+    assert!(q.worst_climate_model.is_some());
+    assert!(sheet
+        .alternatives
+        .iter()
+        .all(|a| a.delta_cvar95.is_some() && a.delta_p_ruin.is_some()));
+    // the template explanation stays inside the fact sheet's numbers
+    for lang in ["en", "ro"] {
+        let txt = render_template_explanation(&sheet, lang, "plan", None);
+        let (ok, used) = verify_numbers_in_text(&sheet, &txt);
+        let allowed = hotar_core::explain::allowed_numbers(&sheet);
+        let bad: Vec<f64> = used
+            .iter()
+            .copied()
+            .filter(|u| !allowed.iter().any(|a| (u.abs() - a.abs()).abs() <= 0.051))
+            .collect();
+        assert!(ok, "{lang}: not in the fact sheet {bad:?}\n{txt}");
+    }
+}
+
+#[test]
+fn adaptation_roadmap_compares_keep_switch_and_triggers_on_the_same_futures() {
+    let f = load_real("baragan");
+    let o = SimOptions::default();
+    let rots = vec![
+        rot(&[("maize", false), ("wheat", false)]),
+        rot(&[("wheat", false), ("sunflower", false)]),
+        rot(&[("sunflower", false), ("pea", false), ("wheat", false)]),
+    ];
+    let cfg = QuantConfig {
+        paths: 500,
+        adapt: true,
+        discount_rate: 0.0, // undiscounted, so "keep" reproduces the rotation's own Monte Carlo mean
+        ..Default::default()
+    };
+    let r = quant_simulate(&f, &rots, &o, &cfg, None).unwrap();
+    let plan = r[0].adaptation.as_ref().expect("roadmap");
+    assert!(r[1].adaptation.is_none());
+    // keep reproduces the rotation's own Monte Carlo
+    assert!(
+        (plan.keep.mean_annual - r[0].mean_annual).abs() < 0.2,
+        "{} {}",
+        plan.keep.mean_annual,
+        r[0].mean_annual
+    );
+    assert!(plan.best.objective >= plan.best_static.objective);
+    assert!(plan.best_static.objective >= plan.keep.objective);
+    assert!(plan.value_of_flexibility >= 0.0);
+    assert!(!plan.switch_year_curve.is_empty());
+    assert!(plan
+        .ranking
+        .windows(2)
+        .all(|w| w[0].objective >= w[1].objective));
+    eprintln!(
+        "baragan roadmap: keep {:?} | best static {:?} | best {:?} | flexibility {}",
+        (plan.keep.mean_annual, plan.keep.cvar95, plan.keep.p_ruin),
+        (
+            &plan.best_static.kind,
+            plan.best_static.target,
+            plan.best_static.objective
+        ),
+        (
+            &plan.best.kind,
+            plan.best.target,
+            plan.best.param,
+            plan.best.objective,
+            plan.best.median_switch_year
+        ),
+        plan.value_of_flexibility
+    );
+}

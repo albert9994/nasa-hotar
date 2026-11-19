@@ -11,6 +11,8 @@ You are Hotar's agronomy advisor generating a **1-page printable farm adaptation
      - Bad years under historical weather: `today.badYears` against the farmer's rule (`rule.badYear`, tolerance `rule.tolerance`), average net income `today.meanNet` $/ha, worst historical year `today.worstYear` (`worstYearWhy`).
      - Adaptation Margin: `+margin.dT °C` warming buffer, `margin.dP` rainfall buffer, safe until `margin.safeUntil.ssp245` (SSP2-4.5) / `margin.safeUntil.ssp585` (SSP5-8.5).
      - If `quant` is present: across `quant.paths` simulated futures (`quant.horizon`), probability of a bad year in 2035 is `quant.pBadYear2035`, worst-case 1-in-20-year loss is `quant.cvar95` $/ha, and cash-reserve depletion risk is `quant.pRuin` (scenario probabilities, not forecasts).
+     - If `quant.topRiskDriver` is present: name the main cause of the worst years (`weather`, `prices`, `inputCosts`, `trend` or `insurance`) and its share `quant.topRiskShare`. If `quant.worstClimateModel` is present, say which climate model is worst for this rotation and its `quant.worstModelCvar95`.
+     - If an alternative has `deltaCvar95` / `deltaPRuin`, these compare it with the farmer's rotation on the same simulated futures: use them to say whether it makes bad years milder and running out of cash less likely.
    - **2. Why Your Field Loses Money in Drought Years:**
      - Bullet points explaining the physical causes from `worstYearWhy` (flowering heat, soil moisture depletion, lack of nitrogen-fixing legumes or winter cover) and soil health (`soil.score` / 100, organic carbon trend `soil.carbonTrendPctYr` %/yr, topsoil erosion `soil.erosionTHaYr` t/ha/yr).
    - **3. Recommended Resilient Rotations (Filtered by Your Budget & Machinery):**

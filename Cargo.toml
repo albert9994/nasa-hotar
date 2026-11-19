@@ -4,6 +4,7 @@ members = [
     "crates/hotar-core",
     "crates/hotar-wasm",
     "crates/hotar-server",
+    "crates/hotar-bench",
 ]
 
 [workspace.package]

@@ -71,7 +71,14 @@
     "millet": 210,
     "fallow": 0
   },
-  "calib": {},
+  "calib": {
+    "barley": 0.598,
+    "maize": 0.68,
+    "pea": 0.667,
+    "soybean": 0.836,
+    "sunflower": 0.756,
+    "wheat": 0.652
+  },
   "economics": {
     "status": "illustrative",
     "note": "Reference per-hectare costs and farm-gate prices (USD/EUR-equivalent) rounded from the cited public budgets/price series; not extracted programmatically. Edit in the UI."
@@ -81,5 +88,13 @@
     "prices": "https://www.madr.ro/cotatii-burse.html & FAO GIEWS FPMA Romania regional series",
     "yields": "http://statistici.insse.ro:8077/tempo-online/ (INS TEMPO AGR110A/AGR108A, județul Vaslui)"
   },
-  "terrainSource": "SRTM 1 arc-sec (OpenTopoData srtm30m), Horn 3x3 gradient at ~90 m spacing, percent"
+  "terrainSource": "SRTM 1 arc-sec (OpenTopoData srtm30m), Horn 3x3 gradient at ~90 m spacing, percent",
+  "yieldVar": {
+    "barley": 1.811,
+    "maize": 0.961,
+    "pea": 1.23,
+    "soybean": 0.888,
+    "sunflower": 1.519,
+    "wheat": 1.891
+  }
 }

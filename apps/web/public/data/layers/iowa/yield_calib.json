@@ -1,0 +1,13 @@
+{
+  "calib": {
+    "maize": 1.23,
+    "soybean": 1.227
+  },
+  "calibMethod": "recent 2016-2025 observed / simulated mean, log-ratio shrunk by n/(n+5), 0.5..2.0",
+  "source": "hotar-core examples/calibrate_yields.rs vs validation/<farm>.json (county yields)",
+  "yieldVar": {
+    "maize": 0.317,
+    "soybean": 0.302
+  },
+  "yieldVarMethod": "cvObs(quadratic-detrended county) x 1.4 / cvSim, 0.3..2.0, n >= 10 and r >= 0.2"
+}

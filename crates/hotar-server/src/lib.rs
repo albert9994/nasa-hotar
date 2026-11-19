@@ -18,7 +18,7 @@ use axum::{Json, Router};
 use hotar_core::explain::{
     build_fact_sheet, render_template_explanation, verify_numbers_in_text, FactSheet,
 };
-use hotar_core::optimize::{optimize, pick_three, PickResult};
+use hotar_core::optimize::{optimize, pick_three, rerank_by_tail_risk, PickResult};
 use hotar_core::quant::{quant_simulate, QuantConfig, QuantModel};
 use hotar_core::rotation::simulate_rotation;
 use hotar_core::score::{compute_score, LlmAdjustment, ScoreResult};
@@ -472,7 +472,7 @@ async fn optimize_route(State(s): State<AppState>, Json(r): Json<OptimizeReq>) -
     blocking(move || {
         let farm = r.farm.resolve(&s)?;
         let baseline = rotation_or_default(r.baseline_rot, &farm);
-        let ranked = optimize(
+        let mut ranked = optimize(
             &farm,
             &r.crop_pool,
             &r.opts,
@@ -480,6 +480,8 @@ async fn optimize_route(State(s): State<AppState>, Json(r): Json<OptimizeReq>) -
             &baseline,
             &r.constraints,
         )?;
+        // stage 2: re-rank the leaders on shared Monte Carlo futures (tail risk)
+        rerank_by_tail_risk(&farm, &mut ranked, &r.opts, &r.weights, &baseline, 10, 400)?;
         let picks = pick_three(&ranked, &baseline);
         Ok(Json(json!({ "ranked": ranked, "picks": picks })))
     })

@@ -14,7 +14,7 @@ sampled at that point, climate projections at its 0.25 deg cell.
 
 | Layer / dataset | Status | Provider | Resolution | Period | Script |
 |---|---|---|---|---|---|
-| Daily weather (Tmax, Tmin, rain, root-zone wetness, radiation, RH, wind) | **real** | NASA POWER (MERRA-2 / CERES), `community=AG` | ~0.5 deg grid, daily | 2001-2025 | `pipeline/power/fetch_weather.py` |
+| Daily weather (Tmax, Tmin, rain, root-zone wetness, radiation, RH, wind, dew point) | **real** | NASA POWER (MERRA-2 / CERES), `community=AG` | ~0.5 deg grid, daily | 1984-2025 (radiation starts 1984); "today" = 2001-2025 | `pipeline/power/fetch_weather.py` |
 | NDVI | **real** | NASA MODIS Terra MOD13Q1 v061 via ORNL DAAC subset API | 250 m pixel at the farm point, 16-day; pixels with reliability >= 2 or fill are `null` | 2001-2025, DOY 113-257 (23 Apr - 14 Sep) | `pipeline/ndvi/fetch_ndvi.py` |
 | Climate scenarios (dT, dP, monthly) | **real** | NASA NEX-GDDP-CMIP6 v2.0 via NCCS THREDDS NetCDF Subset Service | 0.25 deg cell, daily, 5 models | baseline 1995-2014; ssp245/ssp585 2021-2100 | `pipeline/cmip6/nex_gddp.py` |
 | Soil (sand, clay, silt, SOC, bulk density, pH; 5 depths) | **real** (not NASA) | ISRIC SoilGrids 2.0 (WCS) | 250 m, median of a ~2 km box | static | `pipeline/soil/fetch_soil.py` |
@@ -22,7 +22,9 @@ sampled at that point, climate projections at its 0.25 deg cell.
 | County yields, Romania (`baragan`, `vaslui`, `dolj`, `teleorman`) | **real** | INS TEMPO AGR110A (yield) + AGR108A (area) | county, annual | 1990-2025 | `pipeline/yields/fetch_yields.py` |
 | County yields, USA (`iowa`, `kansas`) | **illustrative** (`verified: false`) | USDA NASS Quick Stats, curated table | county, annual | 2001-2024 | `pipeline/yields/us_curated.py` |
 | Costs and prices per farm | **illustrative** | Rounded reference values (ISU Ag Decision Maker, K-State budgets, MADR/IEA, Euronext/NASS) | per crop | 2024-2025 level | `pipeline/presets.json` |
-| Price/cost risk parameters (`quant_params.json`) | **illustrative** | Literature-style defaults; the price series inside `calibrate.py` are hand-entered, not downloaded | per crop | n/a | `pipeline/quant/calibrate.py` |
+| Commodity prices (maize, wheat HRW, soybeans, soybean oil, barley, sorghum, urea, DAP, potash, crude oil, MUV deflator) | **real** | World Bank Commodity Price Data ("Pink Sheet"), annual nominal and real 2010 $, CC BY 4.0 | world benchmark, annual | 1960-2025 | `pipeline/quant/pinksheet.py` -> `pipeline/quant/data/pinksheet_annual.json` |
+| Price/cost risk parameters (`quant_params.json`) | **real** (derived) | Calibrated on the Pink Sheet real prices 1990-2025 (AR(1) + Kendall bias correction -> OU); proxies for sunflower, pea, millet listed in the file | per crop | 1990-2025 | `pipeline/quant/calibrate.py` |
+| Yield calibration (`meta.calib`, `meta.yieldVar`) | **real** (derived) | Simulator vs county yields: level from 2016-2025 means, variability from quadratic-detrended CVs (US values inherit the `verified: false` status of the US yields) | per farm/crop | 1984-2025 overlap | `cargo run --release -p hotar-core --example calibrate_yields` |
 | Yield correlations, validation summary | **real** (derived) | Detrended county-yield anomalies vs POWER rain/Tmax and MODIS peak NDVI | per farm/crop | 2001-2025 | `pipeline/validate.py` |
 | Satellite map layers (MODIS NDVI, true colour, land surface temperature; VIIRS true colour; SMAP L4 soil moisture) | **real** (display only) | NASA EOSDIS GIBS (WMTS) | 250 m - 9 km, daily | 2000-now | app (`packages/ui/src/lib/geo/gibs.ts`) |
 | NDVI / NDMI time series (30 m) | **real** | NASA/USGS HLS v2.0 (Harmonized Landsat Sentinel-2: Landsat 8/9 + **Copernicus Sentinel-2, ESA**), via Microsoft Planetary Computer | 30 m, 2-3 day revisit | 2013-now | `pipeline/prithvi/ndvi_series.py` |
@@ -97,10 +99,11 @@ strongly between neighbouring points in hilly Vaslui; the chosen point (4.4 %) i
   and rerun `python -m pipeline.yields.fetch_yields` to fetch the live values.
 
 ### Economics and quant parameters
-Costs, prices and the Monte Carlo price parameters are **illustrative**: rounded reference numbers meant to
-be edited by the farmer. They are not machine-fetched, and `quant_params.json` says so in its `status` and
-`source` fields. `meta.calib` is empty: crop-model calibration factors need the Rust engine and are not
-claimed here.
+Per-farm costs and prices are **illustrative**: rounded reference numbers meant to be edited by the farmer.
+The Monte Carlo market model (`quant_params.json`, `status: "measured"`) is calibrated on the World Bank Pink
+Sheet; the engine's built-in defaults are the same measured values. `meta.calib` (yield level) and
+`meta.yieldVar` (year-to-year variability) are calibrated against the county yields by the Rust engine
+(`layers/<farm>/yield_calib.json`).
 
 ## Rerun everything
 ```bash

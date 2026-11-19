@@ -73,6 +73,11 @@ pub struct FactAlternative {
     pub soil_score: f64,
     pub fits_budget: bool,
     pub missing_equipment: Vec<String>,
+    /// Change of CVaR95 and P(ruin) against the farmer's rotation on the *same* simulated futures.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delta_cvar95: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delta_p_ruin: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -100,6 +105,23 @@ pub struct FactQuant {
     pub cvar95: f64,
     pub p_ruin: f64,
     pub margin_year_p50: Option<i32>,
+    // ---- engine v2 (additive) ----
+    #[serde(default)]
+    pub mean_annual: f64,
+    /// Monte-Carlo standard error of the mean annual income, $/ha.
+    #[serde(default)]
+    pub mc_se_mean: f64,
+    /// Main cause of the worst 5 % of years (`trend` | `weather` | `prices` | `inputCosts` | `insurance`) and its
+    /// share of the shortfall.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub top_risk_driver: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub top_risk_share: Option<f64>,
+    /// The CMIP6 model whose climate is worst for this rotation and its CVaR95.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub worst_climate_model: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub worst_model_cvar95: Option<f64>,
 }
 
 /// C10 `FactSheet`.
@@ -192,14 +214,31 @@ pub fn build_fact_sheet(
         "safe"
     };
 
+    // Monte Carlo futures of the rotation and of every pick, on the same worlds (common random numbers)
+    let cfg = QuantConfig {
+        paths: 1000,
+        ..Default::default()
+    };
+    let mut q_rots: Vec<Vec<RotationStep>> = vec![rotation.to_vec()];
+    q_rots.extend(picks.iter().map(|p| p.rot.clone()));
+    let qs = quant_simulate(farm, &q_rots, opts, &cfg, None).unwrap_or_default();
+
     let default_c = Constraints::default();
     let c = constraints.unwrap_or(&default_c);
     let alternatives = picks
         .iter()
-        .filter_map(|p| {
+        .enumerate()
+        .filter_map(|(i, p)| {
             let r = ResolvedRotation::new(&p.rot).ok()?;
             let m = adaptation_margin_with(opts, &|o| simulate_resolved(farm, &r, o, None));
             let ev = evaluate_rules(farm, &r, opts, c);
+            let (dc, dr) = match (qs.first(), qs.get(i + 1)) {
+                (Some(a), Some(b)) => (
+                    Some(round1(b.cvar95 - a.cvar95)),
+                    Some((b.p_ruin - a.p_ruin) * 1000.0).map(|v| v.round() / 1000.0),
+                ),
+                _ => (None, None),
+            };
             Some(FactAlternative {
                 label: p.label.clone(),
                 rotation: rotation_label(&p.rot),
@@ -209,6 +248,8 @@ pub fn build_fact_sheet(
                 soil_score: p.base.soil_score,
                 fits_budget: ev.fits_budget,
                 missing_equipment: ev.missing_equipment,
+                delta_cvar95: dc,
+                delta_p_ruin: dr,
             })
         })
         .collect();
@@ -222,23 +263,30 @@ pub fn build_fact_sheet(
             input_pct: 0.0,
         },
     )?;
-    let cfg = QuantConfig {
-        paths: 500,
-        ..Default::default()
-    };
-    let q = quant_simulate(farm, &[rotation.to_vec()], opts, &cfg, None)?;
-    let quant = q.first().map(|q| FactQuant {
-        paths: cfg.paths,
-        horizon: format!("{}-{}", cfg.from_year, cfg.to_year),
-        p_bad_year_2035: q
-            .years
-            .iter()
-            .position(|&y| y == 2035)
-            .and_then(|i| q.p_bad_year.get(i).copied())
-            .unwrap_or(base.p_fail),
-        cvar95: q.cvar95,
-        p_ruin: q.p_ruin,
-        margin_year_p50: q.margin_year.p50,
+    let quant = qs.first().map(|q| {
+        let top = q
+            .risk_attribution
+            .as_ref()
+            .and_then(|a| a.channels.iter().find(|c| c.id == a.top_driver));
+        FactQuant {
+            paths: cfg.paths,
+            horizon: format!("{}-{}", cfg.from_year, cfg.to_year),
+            p_bad_year_2035: q
+                .years
+                .iter()
+                .position(|&y| y == 2035)
+                .and_then(|i| q.p_bad_year.get(i).copied())
+                .unwrap_or(base.p_fail),
+            cvar95: q.cvar95,
+            p_ruin: q.p_ruin,
+            margin_year_p50: q.margin_year.p50,
+            mean_annual: q.mean_annual,
+            mc_se_mean: q.mc_se.mean_annual,
+            top_risk_driver: top.map(|c| c.id.clone()),
+            top_risk_share: top.map(|c| crate::round2(c.share)),
+            worst_climate_model: q.robust.as_ref().map(|r| r.worst_model.clone()),
+            worst_model_cvar95: q.robust.as_ref().map(|r| r.worst_cvar95),
+        }
     });
 
     Ok(FactSheet {
@@ -475,6 +523,44 @@ pub fn render_template_explanation(
             }
         }
         _ => String::new(),
+    };
+    let driver = sheet.quant.as_ref().and_then(|q| {
+        let d = q.top_risk_driver.as_deref()?;
+        let share = q.top_risk_share?;
+        let name = match (d, ro) {
+            ("weather", false) => "weather and soil water",
+            ("weather", true) => "vremea și apa din sol",
+            ("prices", false) => "crop prices",
+            ("prices", true) => "prețul recoltei",
+            ("inputCosts", false) => "fertiliser and fuel costs",
+            ("inputCosts", true) => "costul îngrășămintelor și motorinei",
+            ("trend", false) => "the long-run climate and cost trend",
+            ("trend", true) => "tendința pe termen lung a climei și costurilor",
+            (_, false) => "insurance",
+            (_, true) => "asigurarea",
+        };
+        let worst = match (&q.worst_climate_model, q.worst_model_cvar95) {
+            (Some(m), Some(v)) if ro => {
+                format!(" Cel mai rău model climatic: {m} (CVaR95 {v:.1} $/ha).")
+            }
+            (Some(m), Some(v)) => format!(" Worst climate model: {m} (CVaR95 {v:.1} $/ha)."),
+            _ => String::new(),
+        };
+        Some(if ro {
+            format!(
+                " Anii cei mai răi vin mai ales din {name} ({:.0}% din pierdere).{worst}",
+                share * 100.0
+            )
+        } else {
+            format!(
+                " The worst years come mostly from {name} ({:.0}% of the shortfall).{worst}",
+                share * 100.0
+            )
+        })
+    });
+    let extra = match driver {
+        Some(d) if !extra.is_empty() => format!("{extra}{d}"),
+        _ => extra,
     };
     let prefix = match question {
         Some(q) if !q.trim().is_empty() => {

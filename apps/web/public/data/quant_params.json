@@ -1,53 +1,116 @@
 {
-  "status": "illustrative",
-  "source": "Literature-style defaults: price volatility, mean reversion and cross-crop correlations come from hand-entered illustrative price series shaped after public benchmarks (World Bank Pink Sheet, FAO GIEWS, Euronext MATIF), clamped to literature ranges; NOT measured. yieldCorr uses real INS TEMPO / NASS county yields where the price-yield correlation is more negative than -0.08, else -0.25.",
-  "crops": {
+  "status": "measured",
+  "source": "World Bank Pink Sheet annual real prices 1990-2025 (Updated on January 06, 2026, retrieved 2026-11-19): detrended log-price AR(1) with Kendall bias correction -> OU vol / reversion, residual correlations; yieldCorr from INS TEMPO / USDA NASS county yields (detrended), shrunk toward -0.25. See pipeline/quant/calibrate.py.",
+  "proxies": {
+    "sunflower": "1/2 soybeans + 1/2 soybean oil (log)",
+    "pea": "1/2 wheat HRW + 1/2 soybeans (log)",
+    "millet": "sorghum"
+  },
+  "fit": {
     "maize": {
-      "priceMean": 195.0,
-      "vol": 0.21,
-      "reversion": 0.42,
-      "yieldCorr": -0.25
-    },
-    "soybean": {
-      "priceMean": 435.0,
-      "vol": 0.18,
-      "reversion": 0.42,
-      "yieldCorr": -0.37
+      "years": "1990-2025",
+      "n": 36,
+      "phi": 0.729,
+      "yieldCorrRaw": -0.068,
+      "yieldCorrN": 35
     },
     "wheat": {
-      "priceMean": 228.0,
-      "vol": 0.22,
-      "reversion": 0.42,
-      "yieldCorr": -0.15
+      "years": "1990-2025",
+      "n": 36,
+      "phi": 0.752,
+      "yieldCorrRaw": -0.269,
+      "yieldCorrN": 35
+    },
+    "soybean": {
+      "years": "1990-2025",
+      "n": 36,
+      "phi": 0.801,
+      "yieldCorrRaw": -0.234,
+      "yieldCorrN": 35
+    },
+    "barley": {
+      "years": "1990-2020",
+      "n": 31,
+      "phi": 0.822,
+      "yieldCorrRaw": -0.247,
+      "yieldCorrN": 30
+    },
+    "sorghum": {
+      "years": "1990-2020",
+      "n": 31,
+      "phi": 0.724,
+      "yieldCorrRaw": 0.118,
+      "yieldCorrN": 29
+    },
+    "sunflower": {
+      "years": "1990-2025",
+      "n": 36,
+      "phi": 0.758,
+      "yieldCorrRaw": -0.052,
+      "yieldCorrN": 35
+    },
+    "pea": {
+      "years": "1990-2025",
+      "n": 36,
+      "phi": 0.813,
+      "yieldCorrRaw": 0.044,
+      "yieldCorrN": 35
+    },
+    "millet": {
+      "years": "1990-2020",
+      "n": 31,
+      "phi": 0.724,
+      "yieldCorrRaw": 0.0,
+      "yieldCorrN": 0
+    }
+  },
+  "crops": {
+    "maize": {
+      "priceMean": 203.8,
+      "vol": 0.177,
+      "reversion": 0.316,
+      "yieldCorr": -0.109
+    },
+    "wheat": {
+      "priceMean": 258.2,
+      "vol": 0.166,
+      "reversion": 0.284,
+      "yieldCorr": -0.265
+    },
+    "soybean": {
+      "priceMean": 470.2,
+      "vol": 0.134,
+      "reversion": 0.222,
+      "yieldCorr": -0.238
     },
     "barley": {
       "priceMean": 200.0,
-      "vol": 0.21,
-      "reversion": 0.42,
-      "yieldCorr": -0.15
+      "vol": 0.183,
+      "reversion": 0.197,
+      "yieldCorr": -0.247
     },
     "sorghum": {
-      "priceMean": 184.0,
-      "vol": 0.21,
-      "reversion": 0.42,
-      "yieldCorr": -0.25
+      "priceMean": 164.1,
+      "vol": 0.157,
+      "reversion": 0.323,
+      "yieldCorr": 0.024
     },
     "sunflower": {
       "priceMean": 480.0,
-      "vol": 0.19,
-      "reversion": 0.42,
-      "yieldCorr": -0.15
+      "vol": 0.178,
+      "reversion": 0.277,
+      "yieldCorr": -0.096
     },
     "pea": {
       "priceMean": 300.0,
-      "vol": 0.16,
-      "reversion": 0.47,
-      "yieldCorr": -0.25
+      "vol": 0.158,
+      "reversion": 0.207,
+      "yieldCorr": -0.021
     },
     "millet": {
       "priceMean": 220.0,
-      "vol": 0.17,
-      "reversion": 0.45,
+      "vol": 0.185,
+      "reversion": 0.323,
       "yieldCorr": -0.25
     },
     "fallow": {
@@ -58,39 +121,44 @@
     }
   },
   "priceCorr": {
-    "maize|soybean": 0.84,
-    "maize|wheat": 0.87,
-    "maize|barley": 0.88,
-    "maize|sorghum": 0.88,
-    "maize|sunflower": 0.88,
-    "maize|pea": 0.88,
-    "maize|millet": 0.88,
-    "soybean|wheat": 0.8,
-    "soybean|barley": 0.83,
-    "soybean|sorghum": 0.81,
-    "soybean|sunflower": 0.85,
-    "soybean|pea": 0.88,
-    "soybean|millet": 0.85,
-    "wheat|barley": 0.88,
-    "wheat|sorghum": 0.88,
-    "wheat|sunflower": 0.82,
-    "wheat|pea": 0.88,
-    "wheat|millet": 0.88,
-    "barley|sorghum": 0.88,
-    "barley|sunflower": 0.88,
-    "barley|pea": 0.88,
-    "barley|millet": 0.88,
-    "sorghum|sunflower": 0.88,
-    "sorghum|pea": 0.88,
-    "sorghum|millet": 0.88,
-    "sunflower|pea": 0.88,
-    "sunflower|millet": 0.88,
-    "pea|millet": 0.88
+    "maize|wheat": 0.808,
+    "maize|soybean": 0.753,
+    "maize|barley": 0.749,
+    "maize|sorghum": 0.924,
+    "maize|sunflower": 0.638,
+    "maize|pea": 0.728,
+    "maize|millet": 0.786,
+    "wheat|soybean": 0.672,
+    "wheat|barley": 0.697,
+    "wheat|sorghum": 0.804,
+    "wheat|sunflower": 0.55,
+    "wheat|pea": 0.794,
+    "wheat|millet": 0.683,
+    "soybean|barley": 0.436,
+    "soybean|sorghum": 0.598,
+    "soybean|sunflower": 0.752,
+    "soybean|pea": 0.756,
+    "soybean|millet": 0.508,
+    "barley|sorghum": 0.69,
+    "barley|sunflower": 0.394,
+    "barley|pea": 0.56,
+    "barley|millet": 0.587,
+    "sorghum|sunflower": 0.506,
+    "sorghum|pea": 0.678,
+    "sorghum|millet": 0.85,
+    "sunflower|pea": 0.592,
+    "sunflower|millet": 0.43,
+    "pea|millet": 0.576
   },
   "inputs": {
-    "drift": 0.03,
-    "jumpProb": 0.05,
-    "jumpSize": 0.4,
-    "note": "3%/yr baseline input cost drift + 5%/yr probability of a +40% fertilizer/energy cost spike (calibrated on 2008 and 2022 urea/diesel shocks)"
+    "drift": 0.0152,
+    "vol": 0.064,
+    "realDrift": -0.0006,
+    "jumpProb": 0.086,
+    "jumpSize": 0.283,
+    "jumpPersistence": 0.691,
+    "reversion": 0.37,
+    "priceCorr": 0.69,
+    "note": "Index 0.55 + 0.35 fertiliser (urea, DAP, potash) + 0.10 crude oil, real, 1990-2025; 3 jump years (residual > mean + 1.5 sd) of 35; inflation = MUV 2000-2025."
   }
 }

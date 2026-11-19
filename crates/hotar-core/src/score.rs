@@ -1,5 +1,6 @@
 //! Hybrid Hotar Score (C12): simulator + risk + rules + data confidence + a bounded LLM adjustment.
 
+use crate::quant::{quant_simulate, QuantConfig, QuantResult};
 use crate::rotation::{simulate_resolved, RotationResult};
 use crate::rules::{evaluate_rules, RuleHit, RulesEvaluation};
 use crate::stress::{adaptation_margin_with, STRESS_DP_FRAC, STRESS_DT_C};
@@ -196,6 +197,48 @@ pub fn score_from_parts(
     }
 }
 
+/// Financial-risk sub-score (0..100) from the Monte Carlo futures, the stochastic counterpart of the deterministic
+/// one in `score_from_parts`: 40 points for survival (1 - P(ruin)), 20 for the share of good years, 40 for the tail
+/// cushion (CVaR95 against the bad-year line, the role `min_net` plays in the deterministic version).
+pub fn financial_risk_from_quant(q: &QuantResult, fail_net: f64) -> i32 {
+    let survival = (1.0 - q.p_ruin).clamp(0.0, 1.0) * 40.0;
+    let p_bad = q.p_bad_year.iter().sum::<f64>() / q.p_bad_year.len().max(1) as f64;
+    let good = (1.0 - p_bad).clamp(0.0, 1.0) * 20.0;
+    let cushion = ((q.cvar95 - fail_net + 250.0) / 600.0).clamp(0.0, 1.0) * 40.0;
+    (survival + good + cushion).round().clamp(0.0, 100.0) as i32
+}
+
+/// Replaces the deterministic financial-risk sub-score of `score` by the Monte Carlo one and updates the weighted
+/// base score and the final score (rules and LLM deltas unchanged).
+pub fn apply_quant_financial_risk(score: &mut ScoreResult, q: &QuantResult, fail_net: f64) {
+    let new_fin = financial_risk_from_quant(q, fail_net);
+    let w = score.weights.get("financialRisk").copied().unwrap_or(0.0);
+    let delta = (f64::from(new_fin) - f64::from(score.subscores.financial_risk)) * w;
+    score.subscores.financial_risk = new_fin;
+    let base = (f64::from(score.base) + delta).round().clamp(0.0, 100.0) as i32;
+    let shift = base - score.base;
+    score.base = base;
+    score.score = (score.score + shift).clamp(0, 100);
+    for (k, v) in &mut score.waterfall {
+        match k.as_str() {
+            "base" => *v = base,
+            "final" => *v = score.score,
+            _ => {}
+        }
+    }
+}
+
+/// Monte Carlo settings used by the score and the optimizer's stage 2 (2026-2045, shared futures).
+pub fn scoring_quant_config(paths: usize) -> QuantConfig {
+    QuantConfig {
+        paths,
+        from_year: 2026,
+        to_year: 2045,
+        attribution: false,
+        ..Default::default()
+    }
+}
+
 /// C12 score of one rotation (runs today, +2 °C / -20 % rain, the adaptation margin and the rules).
 pub fn compute_score(
     farm: &PreparedFarm,
@@ -211,7 +254,7 @@ pub fn compute_score(
     let stress = sim(&opts.shifted(STRESS_DT_C, STRESS_DP_FRAC));
     let margin = adaptation_margin_with(opts, &sim);
     let rules = evaluate_rules(farm, &rot, opts, constraints);
-    Ok(score_from_parts(
+    let mut score = score_from_parts(
         farm,
         &rot.steps,
         opts,
@@ -221,7 +264,20 @@ pub fn compute_score(
         Some(margin.d_t),
         &rules,
         llm,
-    ))
+    );
+    // C12 financial risk from the futures (CVaR95, P(ruin)), not only from the 25 record years
+    if let Ok(q) = quant_simulate(
+        farm,
+        std::slice::from_ref(&rot.steps),
+        opts,
+        &scoring_quant_config(500),
+        None,
+    ) {
+        if let Some(q) = q.first() {
+            apply_quant_financial_risk(&mut score, q, opts.fail_net);
+        }
+    }
+    Ok(score)
 }
 
 #[cfg(test)]

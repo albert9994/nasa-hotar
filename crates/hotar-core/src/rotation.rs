@@ -88,8 +88,33 @@ pub fn start_fill(
     gwet_anom: f64,
     carry: &PhaseCarry,
 ) -> f64 {
+    start_fill_from_base(
+        prev_end_fill,
+        start_fill_base(farm, off_season_rain_mm, gwet_anom, carry),
+    )
+}
+
+/// Share of the previous season's ending fill that survives the off season (see `start_fill`).
+pub const FILL_MEMORY: f64 = 0.55;
+/// Bounds of the starting fill.
+pub const START_FILL_MIN: f64 = 0.22;
+pub const START_FILL_MAX: f64 = 0.94;
+
+/// The part of `start_fill` that does not depend on the previous season (off-season recharge, GWET anomaly and the
+/// rotation's own water carry-over), before clamping.
+pub fn start_fill_base(
+    farm: &PreparedFarm,
+    off_season_rain_mm: f64,
+    gwet_anom: f64,
+    carry: &PhaseCarry,
+) -> f64 {
     let recharge = (off_season_rain_mm / (farm.soil.taw_mm_per_m * 1.4)).clamp(0.05, 0.55);
-    (prev_end_fill * 0.55 + recharge + 0.22 * gwet_anom + carry.water_delta_fill).clamp(0.22, 0.94)
+    recharge + 0.22 * gwet_anom + carry.water_delta_fill
+}
+
+/// `start_fill` from a precomputed `start_fill_base`.
+pub fn start_fill_from_base(prev_end_fill: f64, base: f64) -> f64 {
+    (prev_end_fill * FILL_MEMORY + base).clamp(START_FILL_MIN, START_FILL_MAX)
 }
 
 /// C3 `simulateRotation` (validates crop ids).

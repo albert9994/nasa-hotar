@@ -18,6 +18,7 @@ pub mod soil;
 pub mod soil_health;
 pub mod stress;
 pub mod validate;
+pub mod wofost;
 
 /// Structured, language-neutral companion of an engine-produced English reason string: a stable `code` plus its
 /// variables (camelCase keys, flattened next to `code`). The UI renders it through i18n and falls back to the English text.
@@ -282,6 +283,11 @@ pub struct FarmMeta {
     /// GRACE-FO terrestrial water storage trend, cm LWE/yr (read by the groundwater rule).
     #[serde(default)]
     pub grace_trend_cm_yr: Option<f64>,
+    /// Variance calibration of simulated yield anomalies per crop (quant engine only): the factor that brings the
+    /// simulator's year-to-year coefficient of variation to the observed county CV times the farm/county ratio.
+    /// Written by `examples/calibrate_variance.rs` from `validation/<farm>.json`; absent = 1.
+    #[serde(default)]
+    pub yield_var: HashMap<String, f64>,
 }
 
 fn default_slope() -> f64 {
@@ -306,6 +312,7 @@ impl Default for FarmMeta {
             sources: BTreeMap::new(),
             country: None,
             grace_trend_cm_yr: None,
+            yield_var: HashMap::new(),
         }
     }
 }
@@ -327,6 +334,9 @@ pub struct RawWeatherYear {
     pub rh: Vec<f64>,
     #[serde(default)]
     pub wind: Vec<f64>,
+    /// Dew point at 2 m, °C (NASA POWER `T2MDEW`; optional).
+    #[serde(default)]
+    pub tdew: Vec<f64>,
 }
 
 /// Raw C1 farm pack. Only `meta` and `weather` are required; soil, NDVI and scenarios sharpen results when present.
@@ -354,6 +364,8 @@ pub struct DayWeather {
     pub rad: f64,
     pub rh: f64,
     pub wind: f64,
+    /// Dew point, °C (NaN when the pack has none).
+    pub tdew: f64,
 }
 
 /// Sanitized daily weather for one year (365 / 366 days, all vectors the same length).
@@ -371,6 +383,8 @@ pub struct WeatherYear {
     pub rad: Vec<f64>,
     pub rh: Vec<f64>,
     pub wind: Vec<f64>,
+    /// Dew point, °C (empty when the pack has none).
+    pub tdew: Vec<f64>,
     pub head: Vec<DayWeather>,
 }
 
@@ -406,6 +420,7 @@ impl WeatherYear {
                 rad: self.rad[d],
                 rh: self.rh.get(d).copied().unwrap_or(f64::NAN),
                 wind: self.wind.get(d).copied().unwrap_or(f64::NAN),
+                tdew: self.tdew.get(d).copied().unwrap_or(f64::NAN),
             }
         } else {
             self.head[(d - n).min(self.head.len().saturating_sub(1))]
@@ -450,7 +465,17 @@ impl WeatherYear {
         (0..self.days())
             .map(|d| {
                 let w = self.day(d);
-                et0::et0_day(w.tmax, w.tmin, w.rad, w.rh, w.wind, lat, elev, d + 1)
+                et0::et0_day_dew(
+                    w.tmax,
+                    w.tmin,
+                    w.rad,
+                    w.rh,
+                    w.wind,
+                    w.tdew,
+                    lat,
+                    elev,
+                    d + 1,
+                )
             })
             .sum::<f64>()
             / n as f64
@@ -462,7 +487,12 @@ impl WeatherYear {
 pub struct PreparedFarm {
     pub meta: FarmMeta,
     pub soil: SoilProfile,
+    /// Years that describe *today's* climate (the last 25 record years, from 2001): every deterministic result
+    /// (rotation, stress, optimizer, score) runs over these.
     pub years: Vec<i32>,
+    /// The whole weather record (from 1984 on current packs): resampled, detrended, by the quant engine and used
+    /// by the hindcast. Equal to `years` for packs that start in 2001.
+    pub record_years: Vec<i32>,
     pub weather_by_year: HashMap<i32, WeatherYear>,
     pub mean_gwet: f64,
     pub has_ndvi: bool,
@@ -514,7 +544,6 @@ pub fn prepare_farm(pack: FarmPack) -> Result<PreparedFarm> {
     let soil = SoilProfile::from_raw(pack.soil.as_ref(), pack.meta.slope);
     let mut years = Vec::new();
     let mut weather_by_year = HashMap::new();
-    let (mut gwet_sum, mut gwet_cnt) = (0.0_f64, 0.0_f64);
 
     for (yr_str, rwy) in &pack.weather {
         let Ok(yr) = yr_str.trim().parse::<i32>() else {
@@ -538,12 +567,9 @@ pub fn prepare_farm(pack: FarmPack) -> Result<PreparedFarm> {
             .into_iter()
             .map(|r| r.clamp(1.0, 38.0))
             .collect();
-        for &g in &gwet {
-            gwet_sum += g;
-            gwet_cnt += 1.0;
-        }
         let rh = sanitize_optional(&rwy.rh, n, 5.0, 100.0);
         let wind = sanitize_optional(&rwy.wind, n, 0.0, 40.0);
+        let tdew = sanitize_optional(&rwy.tdew, n, -60.0, 40.0);
         years.push(yr);
         weather_by_year.insert(
             yr,
@@ -556,6 +582,7 @@ pub fn prepare_farm(pack: FarmPack) -> Result<PreparedFarm> {
                 rad,
                 rh,
                 wind,
+                tdew,
                 head: Vec::new(),
             },
         );
@@ -599,20 +626,45 @@ pub fn prepare_farm(pack: FarmPack) -> Result<PreparedFarm> {
     if meta.name.is_empty() {
         meta.name = meta.id.clone();
     }
+    // today's climate = the record from 2001 on (when at least 15 such years exist); the rest stays for the quant
+    // engine and the hindcast
+    let record_years = years.clone();
+    let recent: Vec<i32> = years
+        .iter()
+        .copied()
+        .filter(|&y| y >= RECENT_FROM)
+        .collect();
+    let years = if recent.len() >= 15 { recent } else { years };
+    let (mut gs, mut gc) = (0.0_f64, 0.0_f64);
+    for y in &years {
+        if let Some(w) = weather_by_year.get(y) {
+            gs += w.gwet.iter().sum::<f64>();
+            gc += w.gwet.len() as f64;
+        }
+    }
     Ok(PreparedFarm {
         meta,
         soil,
         years,
+        record_years,
         weather_by_year,
-        mean_gwet: if gwet_cnt > 0.0 {
-            gwet_sum / gwet_cnt
-        } else {
-            0.62
-        },
+        mean_gwet: if gc > 0.0 { gs / gc } else { 0.62 },
         has_ndvi: pack.ndvi.is_some(),
         has_scenarios: pack.scenarios.is_some(),
         scenarios_raw: pack.scenarios,
     })
+}
+
+/// First year of the "today's climate" window of the deterministic engine.
+pub const RECENT_FROM: i32 = 2001;
+
+impl PreparedFarm {
+    /// The same farm with the whole weather record as its years (hindcasts over every observed year).
+    pub fn with_full_record(&self) -> PreparedFarm {
+        let mut f = self.clone();
+        f.years = f.record_years.clone();
+        f
+    }
 }
 
 /// Parses a pack from JSON text and prepares it.
@@ -733,9 +785,21 @@ impl PreparedFarm {
         self.scenarios_raw.as_ref()?.get(ssp)
     }
 
-    /// The pack's monthly ΔT / ΔP pattern for `ssp` (C4 `monthly`), when present.
+    /// The pack's monthly ΔT / ΔP pattern for `ssp` (C4 `monthly`), when present. Accepts both
+    /// `scenarios.<ssp>.monthly` and the layout written by `pipeline/cmip6/nex_gddp.py`,
+    /// `scenarios.monthly.<ssp>["2050"]` (or `scenarios.monthly.<ssp>` directly).
     pub fn scenario_monthly(&self, ssp: &str) -> Option<MonthlyShift> {
-        MonthlyShift::from_json(self.ssp_node(ssp)?.get("monthly")?)
+        if let Some(m) = self
+            .ssp_node(ssp)
+            .and_then(|n| n.get("monthly"))
+            .and_then(MonthlyShift::from_json)
+        {
+            return Some(m);
+        }
+        let node = self.scenarios_raw.as_ref()?.get("monthly")?.get(ssp)?;
+        node.get("2050")
+            .and_then(MonthlyShift::from_json)
+            .or_else(|| MonthlyShift::from_json(node))
     }
 
     /// Per-model CMIP6 trajectories of `ssp` (`perModel`). A model with only a 2050 anchor follows the ensemble
@@ -843,15 +907,16 @@ impl ResolvedRotation {
 
 #[inline]
 pub(crate) fn round1(v: f64) -> f64 {
-    (v * 10.0).round() / 10.0
+    // `+ 0.0` turns -0.0 (an empty float sum, or a tiny negative rounded) into 0.0, so JSON never says "-0"
+    (v * 10.0).round() / 10.0 + 0.0
 }
 #[inline]
 pub(crate) fn round2(v: f64) -> f64 {
-    (v * 100.0).round() / 100.0
+    (v * 100.0).round() / 100.0 + 0.0
 }
 #[inline]
 pub(crate) fn round3(v: f64) -> f64 {
-    (v * 1000.0).round() / 1000.0
+    (v * 1000.0).round() / 1000.0 + 0.0
 }
 
 /// Maps `f` over `items`, on the rayon pool when the `parallel` feature is on. Output order is preserved.

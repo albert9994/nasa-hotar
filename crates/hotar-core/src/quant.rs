@@ -15,6 +15,19 @@
 //! * **common random numbers**: path `i` is seeded from `(seed, i)` independently of the number of paths and of the
 //!   rotations, and all rotations are evaluated on the *same* worlds, so differences between rotations are never noise.
 //!
+//! Engine v2 additions (all documented in `docs/SCIENCE.md`, "Quant engine v2"):
+//! * **baseline-consistent climate** (`climate.rs`): CMIP6 deltas are relative to 1995-2014, so a replayed record year
+//!   `h` in target year `t` gets `Δ(t) - Δ(h)` (detrended record, no double counting); single-anchor packs are
+//!   pattern-scaled with the AR6 global warming of the SSP; GCMs are drawn with AR6 TCR likelihood weights;
+//! * **soil-water memory**: every field carries its ending soil-water fill into the next season of the path. Each
+//!   unique season is simulated exactly at 5 starting-fill knots and interpolated in between (exact daily physics at
+//!   the knots, linear in the starting fill);
+//! * **farm ledger** (`ledger.rs`): optional cultivar/agronomy trend, decoupled subsidy, yield or revenue insurance
+//!   (rolling 5-year APH, harvest-price option, premium = fair premium x load x farmer share) and an operating credit
+//!   line with interest;
+//! * **risk outputs**: interquartile fan, per-GCM risk and the worst-model CVaR (robust bound), and an exact Shapley
+//!   attribution of the bad-year tail to trend, weather, prices, input costs and insurance.
+//!
 //! Scenario probabilities, not forecasts.
 
 #![allow(clippy::needless_range_loop)] // fixed-size matrix algebra reads clearer with indices
@@ -22,9 +35,10 @@
 use crate::climate::{quantile_sample, ModelTrajectory, MonthlyShift};
 use crate::co2;
 use crate::crops::{season_crop, CROP_IDS};
-use crate::rotation::{phase_carry, start_fill};
+use crate::rotation::{
+    phase_carry, start_fill_base, start_fill_from_base, START_FILL_MAX, START_FILL_MIN,
+};
 use crate::season::{simulate_season_ctx, CarryOverContext};
-use crate::stress::interp_series;
 use crate::{
     par_map, round1, round2, round3, EngineError, PreparedFarm, ResolvedRotation, Result,
     RotationStep, ScenarioPoint, SimOptions,
@@ -32,9 +46,23 @@ use crate::{
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap};
+use std::sync::OnceLock;
+
+mod climate;
+mod ledger;
+mod policy;
+mod stats;
+
+pub use climate::{gsat, local_delta, model_tcr, tcr_weight};
+pub use ledger::{InsuranceStats, RiskAttribution, RiskChannel};
+pub use policy::{AdaptationPlan, PolicyResult};
 
 const N_CROPS: usize = CROP_IDS.len();
+/// Index of maize in `CROP_IDS` (the price that input costs co-move with).
+const MAIZE: usize = 0;
+/// Upper bound of `paths` (memory: ~0.5 kB per path-year of worlds and seasons).
+pub const MAX_PATHS: usize = 50_000;
 
 // ---- C11 model parameters ----
 
@@ -78,6 +106,13 @@ pub struct InputCostParam {
     /// Share of an input-cost jump that persists to the next year (the rest decays).
     #[serde(default = "d_jpersist")]
     pub jump_persistence: f64,
+    /// Mean reversion κ of the log input-cost index, per year (φ = e^-κ; 0 = random walk as in v1/v2).
+    #[serde(default = "d_cost_rev")]
+    pub reversion: f64,
+    /// Correlation of the input-cost shock with the maize price shock (fertiliser and grain spike together:
+    /// 0.69 measured on the Pink Sheet 1990-2025). 0 = independent (v1).
+    #[serde(default)]
+    pub price_corr: f64,
 }
 fn d_drift() -> f64 {
     0.03
@@ -94,6 +129,10 @@ fn d_jsize() -> f64 {
 fn d_jpersist() -> f64 {
     0.80
 }
+fn d_cost_rev() -> f64 {
+    // AR(1) φ = 0.691 of the real input-cost index, Pink Sheet 1990-2025
+    0.37
+}
 impl Default for InputCostParam {
     fn default() -> Self {
         Self {
@@ -103,6 +142,8 @@ impl Default for InputCostParam {
             jump_prob: d_jprob(),
             jump_size: d_jsize(),
             jump_persistence: d_jpersist(),
+            reversion: d_cost_rev(),
+            price_corr: 0.0,
         }
     }
 }
@@ -126,7 +167,7 @@ impl QuantModel {
     pub fn from_json(json: &str) -> Result<QuantModel> {
         let mut m: QuantModel = serde_json::from_str(json)
             .map_err(|e| EngineError::Data(format!("quant params: {e}")))?;
-        let d = default_quant_model();
+        let d = literature_quant_model();
         for (k, v) in d.crops {
             m.crops.entry(k).or_insert(v);
         }
@@ -140,8 +181,21 @@ impl QuantModel {
     }
 }
 
-/// Literature defaults (FAO GIEWS / World Bank price series) when no calibrated `quant_params.json` exists.
+/// The calibrated market model shipped with the app (`apps/web/public/data/quant_params.json`, written by
+/// `pipeline/quant/calibrate.py`), embedded at compile time so the engine's defaults and the file can never differ.
+pub const QUANT_PARAMS_JSON: &str = include_str!("../../../apps/web/public/data/quant_params.json");
+
+/// Defaults when no model is passed: the measured calibration (World Bank Pink Sheet real annual prices, see
+/// `docs/SCIENCE.md`), i.e. exactly `quant_params.json`.
 pub fn default_quant_model() -> QuantModel {
+    static MODEL: once_cell::sync::Lazy<QuantModel> = once_cell::sync::Lazy::new(|| {
+        QuantModel::from_json(QUANT_PARAMS_JSON).unwrap_or_else(|_| literature_quant_model())
+    });
+    MODEL.clone()
+}
+
+/// Literature fallback (FAO GIEWS / World Bank ranges) for crops or pairs missing from a parameter file.
+fn literature_quant_model() -> QuantModel {
     let c = |price_mean, vol, reversion, yield_corr| CropQuantParam {
         price_mean,
         vol,
@@ -173,7 +227,7 @@ pub fn default_quant_model() -> QuantModel {
     .map(|(k, v)| (k.to_string(), v))
     .collect();
     QuantModel {
-        source: "FAO GIEWS / World Bank Pink Sheet monthly prices 2000-2025".to_string(),
+        source: "literature fallback (FAO GIEWS / World Bank ranges)".to_string(),
         crops,
         price_corr,
         inputs: InputCostParam::default(),
@@ -219,6 +273,81 @@ pub struct QuantConfig {
     /// Degrees of freedom of the t copula (smaller = fatter joint tails). Clamped to 3..=60.
     #[serde(default = "d_nu")]
     pub t_df: f64,
+    // ---- engine v2 (every default keeps the farm's finances unchanged) ----
+    /// `"tcr"` (default): GCMs drawn with AR6 TCR likelihood weights; `"equal"`: one model, one vote.
+    #[serde(default = "d_weighting")]
+    pub gcm_weighting: String,
+    /// Carry each field's ending soil water into its next season (default true; false = every season starts from the
+    /// climatological 0.72 fill, the v1 behaviour).
+    #[serde(default = "d_true")]
+    pub soil_memory: bool,
+    /// Operating credit line, $/ha: ruin is cash below `-creditLimit` (default 0 = cash below zero).
+    #[serde(default)]
+    pub credit_limit: f64,
+    /// Nominal interest on the drawn credit line, per year (only used when `creditLimit > 0`).
+    #[serde(default = "d_credit_rate")]
+    pub credit_rate: f64,
+    /// Insurance coverage level 0..0.9 of the APH yield / revenue guarantee (0 = no insurance).
+    #[serde(default)]
+    pub insurance_coverage: f64,
+    /// `"revenue"` (default, with harvest-price option) or `"yield"`.
+    #[serde(default = "d_ins_type")]
+    pub insurance_type: String,
+    /// Share of the premium paid by the state (US RMA ~0.55-0.65, EU CAP risk tools up to 0.70).
+    #[serde(default = "d_ins_subsidy")]
+    pub insurance_subsidy: f64,
+    /// Loading of the gross premium over the fair (expected-indemnity) premium.
+    #[serde(default = "d_ins_load")]
+    pub insurance_load: f64,
+    /// Decoupled direct payment, $/ha/year in today's money (CAP BISS, ...).
+    #[serde(default)]
+    pub subsidy_usd_ha: f64,
+    /// Yield trend from cultivars and agronomy, fraction per year (0 isolates the climate signal).
+    #[serde(default)]
+    pub tech_trend_yr: f64,
+    /// Return the bad-year risk attribution (default true).
+    #[serde(default = "d_true")]
+    pub attribution: bool,
+    /// Scale simulated yield anomalies by the pack's `meta.yieldVar` (observed/simulated variability, default true).
+    #[serde(default = "d_true")]
+    pub variance_calibration: bool,
+    /// Adaptation roadmap: with two or more rotations, the first result gets `adaptation` (keep / switch in year Y /
+    /// switch on a trigger, to each of the other rotations, on the same futures). Default false.
+    #[serde(default)]
+    pub adapt: bool,
+    /// Risk aversion λ of the roadmap score `(1-λ) mean + λ CVaR95` (default 0.5).
+    #[serde(default = "d_lambda")]
+    pub risk_aversion: f64,
+    /// One-off cost of changing rotation, $/ha (default 40).
+    #[serde(default = "d_switch_cost")]
+    pub switch_cost: f64,
+    /// Real discount rate of the roadmap score, per year (default 0.06, a farm's real cost of capital).
+    #[serde(default = "d_discount")]
+    pub discount_rate: f64,
+}
+fn d_discount() -> f64 {
+    0.06
+}
+fn d_lambda() -> f64 {
+    0.5
+}
+fn d_switch_cost() -> f64 {
+    40.0
+}
+fn d_weighting() -> String {
+    "tcr".to_string()
+}
+fn d_credit_rate() -> f64 {
+    0.08
+}
+fn d_ins_type() -> String {
+    "revenue".to_string()
+}
+fn d_ins_subsidy() -> f64 {
+    0.5
+}
+fn d_ins_load() -> f64 {
+    0.10
 }
 fn d_paths() -> usize {
     1000
@@ -263,8 +392,58 @@ impl Default for QuantConfig {
             real: true,
             block_years: d_block(),
             t_df: d_nu(),
+            gcm_weighting: d_weighting(),
+            soil_memory: true,
+            credit_limit: 0.0,
+            credit_rate: d_credit_rate(),
+            insurance_coverage: 0.0,
+            insurance_type: d_ins_type(),
+            insurance_subsidy: d_ins_subsidy(),
+            insurance_load: d_ins_load(),
+            subsidy_usd_ha: 0.0,
+            tech_trend_yr: 0.0,
+            attribution: true,
+            variance_calibration: true,
+            adapt: false,
+            risk_aversion: d_lambda(),
+            switch_cost: d_switch_cost(),
+            discount_rate: d_discount(),
         }
     }
+}
+
+/// Inner-quartile band of the income fan.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct IncomeIqr {
+    pub p25: Vec<f64>,
+    pub p75: Vec<f64>,
+}
+
+/// Risk of the paths that follow one CMIP6 model.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModelRisk {
+    pub model: String,
+    /// Sampling weight (normalised to sum to 1).
+    pub weight: f64,
+    pub paths: usize,
+    pub mean_annual: f64,
+    pub cvar95: f64,
+    pub p_ruin: f64,
+    /// Mean ΔT of the model's paths in the last year, °C vs 1995-2014 record-detrended.
+    pub mean_dt_end: f64,
+}
+
+/// Robust bound over the CMIP6 models: the model whose world is worst for this rotation.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RobustBounds {
+    pub worst_model: String,
+    pub worst_cvar95: f64,
+    pub best_model: String,
+    pub best_cvar95: f64,
+    /// Worst-model CVaR minus the ensemble CVaR (the price of climate-model ambiguity, <= 0).
+    pub ambiguity: f64,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -336,6 +515,24 @@ pub struct QuantResult {
     pub mean_co2_end: f64,
     #[serde(skip_serializing_if = "Option::is_none", default)]
     pub sensitivity: Option<Vec<SensitivityRow>>,
+    // ---- engine v2 (additive) ----
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub income_iqr: Option<IncomeIqr>,
+    /// Per-GCM risk (only when the pack carries per-model CMIP6 data).
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub by_model: Option<Vec<ModelRisk>>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub robust: Option<RobustBounds>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub risk_attribution: Option<RiskAttribution>,
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub insurance: Option<InsuranceStats>,
+    /// Adaptation roadmap (first rotation only, `adapt: true`).
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub adaptation: Option<AdaptationPlan>,
+    /// Engine id (`"hotar-quant-3"`).
+    #[serde(default)]
+    pub engine: String,
 }
 
 // ---- random-number helpers ----
@@ -572,11 +769,10 @@ fn stationary_bootstrap(
 
 /// z-scores of the growing-season rain and heat of each historical year and the scale of each.
 struct HistClimate {
+    /// Observed warming trend of the record (growing-season mean temperature).
+    trend: Option<climate::RecordTrend>,
     z_rain: Vec<f64>,
     z_heat: Vec<f64>,
-    mean_rain: f64,
-    sd_rain: f64,
-    sd_heat: f64,
 }
 
 fn hist_climate(farm: &PreparedFarm) -> HistClimate {
@@ -587,7 +783,7 @@ fn hist_climate(farm: &PreparedFarm) -> HistClimate {
         (90, 273, 150, 240)
     };
     let raw: Vec<(f64, f64)> = farm
-        .years
+        .record_years
         .iter()
         .filter_map(|y| farm.weather_by_year.get(y))
         .map(|w| {
@@ -605,19 +801,62 @@ fn hist_climate(farm: &PreparedFarm) -> HistClimate {
         .collect();
     let n = raw.len().max(1) as f64;
     let mr = raw.iter().map(|r| r.0).sum::<f64>() / n;
-    let mt = raw.iter().map(|r| r.1).sum::<f64>() / n;
     let sr = (raw.iter().map(|r| (r.0 - mr).powi(2)).sum::<f64>() / n)
         .sqrt()
         .max(20.0);
-    let st = (raw.iter().map(|r| (r.1 - mt).powi(2)).sum::<f64>() / n)
+    // observed warming trend: OLS of the growing-season mean temperature on the year (>= 15 record years)
+    let gs: Vec<(f64, f64)> = farm
+        .record_years
+        .iter()
+        .filter_map(|y| farm.weather_by_year.get(y).map(|w| (y, w)))
+        .map(|(y, w)| {
+            let n = w.span_days();
+            let (a, b) = (r0.min(n), r1.min(n));
+            let t = (a..b)
+                .map(|d| {
+                    let x = w.day(d);
+                    0.5 * (x.tmax + x.tmin)
+                })
+                .sum::<f64>()
+                / (b - a).max(1) as f64;
+            (f64::from(*y), t)
+        })
+        .collect();
+    let trend = (gs.len() >= 15).then(|| {
+        let m = gs.len() as f64;
+        let (my, mt2) = (
+            gs.iter().map(|p| p.0).sum::<f64>() / m,
+            gs.iter().map(|p| p.1).sum::<f64>() / m,
+        );
+        let sxx: f64 = gs.iter().map(|p| (p.0 - my).powi(2)).sum();
+        let sxy: f64 = gs.iter().map(|p| (p.0 - my) * (p.1 - mt2)).sum();
+        climate::RecordTrend {
+            slope: if sxx > 0.0 {
+                (sxy / sxx).clamp(-0.05, 0.15)
+            } else {
+                0.0
+            },
+            end_year: farm.record_years.last().copied().unwrap_or(2025),
+        }
+    });
+    // heat anomalies of the detrended record (the 1980s are not "cool anomalies", they are an older climate), so the
+    // price-moving yield shock has zero mean
+    let heat: Vec<f64> = match trend {
+        Some(tr) => raw
+            .iter()
+            .zip(&gs)
+            .map(|(r, (y, _))| r.1 + tr.slope * (f64::from(tr.end_year) - y))
+            .collect(),
+        None => raw.iter().map(|r| r.1).collect(),
+    };
+    let mh = heat.iter().sum::<f64>() / n;
+    let sh = (heat.iter().map(|h| (h - mh).powi(2)).sum::<f64>() / n)
         .sqrt()
         .max(0.8);
     HistClimate {
+        trend,
         z_rain: raw.iter().map(|r| (r.0 - mr) / sr).collect(),
-        z_heat: raw.iter().map(|r| (r.1 - mt) / st).collect(),
-        mean_rain: mr,
-        sd_rain: sr,
-        sd_heat: st,
+        z_heat: heat.iter().map(|h| (h - mh) / sh).collect(),
     }
 }
 
@@ -626,6 +865,8 @@ fn hist_climate(farm: &PreparedFarm) -> HistClimate {
 #[derive(Clone)]
 struct WorldYear {
     hist_idx: usize,
+    /// Index of the path's CMIP6 model in `Scenario::models` (`u16::MAX` for the ensemble-spread fallback).
+    model: u16,
     /// Total ΔT / ΔP of the year (user shift + CMIP6 path), annual means.
     d_t: f64,
     d_p: f64,
@@ -634,6 +875,8 @@ struct WorldYear {
     co2: f64,
     /// Price of every crop in `CROP_IDS` order, nominal $/t.
     prices: [f64; N_CROPS],
+    /// Expected price at planting (conditional mean given last year), nominal $/t: the insurance projected price.
+    proj_prices: [f64; N_CROPS],
     cost_mult: f64,
     /// Deflator to today's dollars (1 when `real` is off).
     deflator: f64,
@@ -641,8 +884,11 @@ struct WorldYear {
 
 /// Everything the world generator needs, resolved once per `quant_simulate` call.
 struct Scenario {
+    ssp: String,
     models: Vec<ModelTrajectory>,
-    /// Ensemble series for the fallback (no per-model data).
+    /// Normalised sampling weights of `models`.
+    model_weight: Vec<f64>,
+    /// Ensemble series (fallback trajectory and the trend contained in the historical record).
     series: Vec<ScenarioPoint>,
     /// Monthly shapes: the pack's (if any), then one per model that has its own.
     shapes: Vec<MonthlyShift>,
@@ -651,6 +897,8 @@ struct Scenario {
     /// (dT p10, p50, p90, dP p10, p50, p90) of the 2050 horizon.
     spread: (f64, f64, f64, f64, f64, f64),
     hist: HistClimate,
+    /// Calendar year of every historical record index.
+    hist_years: Vec<i32>,
 }
 
 fn resolve_scenario(farm: &PreparedFarm, opts: &SimOptions, cfg: &QuantConfig) -> Scenario {
@@ -674,17 +922,32 @@ fn resolve_scenario(farm: &PreparedFarm, opts: &SimOptions, cfg: &QuantConfig) -
             None => ens_shape,
         })
         .collect();
-    let ens50 = interp_series(&series, 2050);
+    let raw_w: Vec<f64> = models
+        .iter()
+        .map(|m| {
+            if cfg.gcm_weighting == "equal" {
+                1.0
+            } else {
+                tcr_weight(&m.name)
+            }
+        })
+        .collect();
+    let tot = raw_w.iter().sum::<f64>().max(1e-12);
+    let model_weight: Vec<f64> = raw_w.iter().map(|w| w / tot).collect();
+    let ens50 = local_delta(&series, &cfg.ssp, 2050);
     let sp = farm.scenario_spread_2050(&cfg.ssp);
-    let (t10, t90, p10, p90) = sp.unwrap_or((ens50.d_t - 0.6, ens50.d_t + 0.7, -0.05, 0.05));
+    let (t10, t90, p10, p90) = sp.unwrap_or((ens50.0 - 0.6, ens50.0 + 0.7, -0.05, 0.05));
     Scenario {
+        ssp: cfg.ssp.clone(),
         models,
+        model_weight,
         series,
         shapes,
         model_shape,
         ens_shape,
-        spread: (t10, ens50.d_t, t90, p10, ens50.d_p, p90),
+        spread: (t10, ens50.0, t90, p10, ens50.1, p90),
         hist: hist_climate(farm),
+        hist_years: farm.record_years.clone(),
     }
 }
 
@@ -697,15 +960,23 @@ struct PriceParams {
     /// Stationary standard deviation sigma / sqrt(2k).
     stat_sd: [f64; N_CROPS],
     rho_y: [f64; N_CROPS],
+    /// E[exp(innov · shock)] of the one-year price shock (fat-tailed), for the conditional expected price.
+    shock_mgf: [f64; N_CROPS],
 }
 
-fn price_params(farm: &PreparedFarm, opts: &SimOptions, model: &QuantModel) -> PriceParams {
+fn price_params(
+    farm: &PreparedFarm,
+    opts: &SimOptions,
+    model: &QuantModel,
+    nu: f64,
+) -> PriceParams {
     let mut p = PriceParams {
         mean: [0.0; N_CROPS],
         phi: [0.0; N_CROPS],
         innov: [0.0; N_CROPS],
         stat_sd: [0.0; N_CROPS],
         rho_y: [-0.3; N_CROPS],
+        shock_mgf: [1.0; N_CROPS],
     };
     for (i, id) in CROP_IDS.iter().enumerate() {
         let Ok(c) = season_crop(id) else { continue };
@@ -728,7 +999,28 @@ fn price_params(farm: &PreparedFarm, opts: &SimOptions, model: &QuantModel) -> P
         p.innov[i] = sigma * ((1.0 - (-2.0 * kappa).exp()) / (2.0 * kappa)).sqrt();
         p.stat_sd[i] = sigma / (2.0 * kappa).sqrt();
     }
+    p.shock_mgf = shock_mgf(&p, nu);
     p
+}
+
+/// E[exp(innov_i · (ρ_i z + sqrt(1-ρ_i²) t_i))] by a fixed-seed Monte Carlo of the engine's own shocks (z = clamped
+/// standard normal yield shock, t = unit-variance Student-t(ν) marginal; the same draws for every call).
+fn shock_mgf(p: &PriceParams, nu: f64) -> [f64; N_CROPS] {
+    const N: usize = 20_000;
+    let mut rng = ChaCha8Rng::seed_from_u64(0x005E_ED0F_F1CE);
+    let mut acc = [0.0_f64; N_CROPS];
+    for _ in 0..N {
+        let z = std_normal(&mut rng).clamp(-3.0, 3.0);
+        let e = std_normal(&mut rng);
+        let w = 2.0 * gamma(&mut rng, nu / 2.0) / nu;
+        let t = e * ((nu - 2.0) / nu).sqrt() / w.sqrt();
+        for i in 0..N_CROPS {
+            let rho = p.rho_y[i];
+            let shock = rho * z + (1.0 - rho * rho).sqrt() * t;
+            acc[i] += (p.innov[i] * shock).min(3.0).exp();
+        }
+    }
+    acc.map(|a| a / N as f64)
 }
 
 struct WorldCtx<'a> {
@@ -749,10 +1041,15 @@ fn build_path(ctx: &WorldCtx, path_idx: usize) -> Vec<WorldYear> {
     let n_years = ctx.years.len();
     let mut rng = ChaCha8Rng::seed_from_u64(mix(cfg.seed, path_idx as u64));
 
-    // --- climate model of this path ---
-    let (series, shape): (Vec<ScenarioPoint>, usize) = if !sc.models.is_empty() {
-        let k = rng.random_range(0..sc.models.len());
-        (sc.models[k].series.clone(), sc.model_shape[k])
+    // --- climate model of this path: stratified (path i follows model i mod G); the TCR weights enter the
+    // statistics as path weights, so every model is simulated on the same number of paths ---
+    let (series, shape, model): (Vec<ScenarioPoint>, usize, u16) = if !sc.models.is_empty() {
+        let k = path_idx % sc.models.len();
+        (
+            sc.models[k].series.clone(),
+            sc.model_shape[k],
+            u16::try_from(k).unwrap_or(u16::MAX - 1),
+        )
     } else {
         // fit a skewed normal to the ensemble p10/p50/p90 of 2050 and scale the ensemble trajectory to the draw;
         // warmer models are drier in the mid-latitudes: correlation -0.5 between the two draws
@@ -773,6 +1070,7 @@ fn build_path(ctx: &WorldCtx, path_idx: usize) -> Vec<WorldYear> {
                 })
                 .collect(),
             sc.ens_shape,
+            u16::MAX,
         )
     };
 
@@ -787,7 +1085,9 @@ fn build_path(ctx: &WorldCtx, path_idx: usize) -> Vec<WorldYear> {
     for i in 0..N_CROPS {
         x[i] = pp.stat_sd[i] * sh0[i];
     }
-    let mut ln_cost = 0.0_f64;
+    // log input-cost deviation from its drifting level and its variance (for the mean-preserving correction)
+    let (mut cost_dev, mut cost_var) = (0.0_f64, 0.0_f64);
+    let cost_phi = (-inp.reversion.clamp(0.0, 5.0)).exp();
     let mut jump = 0.0_f64;
     let persist = inp.jump_persistence.clamp(0.0, 0.99);
     let jp = inp.jump_prob.clamp(0.0, 0.5);
@@ -799,24 +1099,34 @@ fn build_path(ctx: &WorldCtx, path_idx: usize) -> Vec<WorldYear> {
 
     let mut out = Vec::with_capacity(n_years);
     for (t, &yr) in ctx.years.iter().enumerate() {
-        let sp = interp_series(&series, yr);
-        let d_t = ctx.opts.d_t + sp.d_t;
-        let d_p = ((1.0 + ctx.opts.d_p) * (1.0 + sp.d_p) - 1.0).clamp(-0.75, 0.6);
-
         let hist_idx = boot[t].min(sc.hist.z_rain.len().saturating_sub(1));
-        // regional yield shock: historical year plus the persistent climate shift in standard deviations
-        let zr = sc.hist.z_rain.get(hist_idx).copied().unwrap_or(0.0)
-            + d_p * sc.hist.mean_rain / sc.hist.sd_rain;
-        let zh = sc.hist.z_heat.get(hist_idx).copied().unwrap_or(0.0) + d_t / sc.hist.sd_heat;
+        let hist_year = sc.hist_years.get(hist_idx).copied().unwrap_or(yr);
+        // the record year already contains the ensemble warming of its own year: shift by the difference only
+        let (sdt, sdp) =
+            climate::shift_for(&series, &sc.series, &sc.ssp, yr, hist_year, sc.hist.trend);
+        let d_t = ctx.opts.d_t + sdt;
+        let d_p = ((1.0 + ctx.opts.d_p) * (1.0 + sdp) - 1.0).clamp(-0.75, 0.6);
+
+        // regional yield shock that moves prices: the *weather anomaly* of the replayed (detrended) record year only.
+        // The path's climate shift is deliberately left out: one region warming does not lift world prices, and a
+        // non-zero-mean shock fed into the OU price would raise prices permanently (wheat +25-35 % by 2050 under
+        // SSP5-8.5 in v3). A global climate-price trend, if wanted, belongs in its own explicit parameter.
+        let zr = sc.hist.z_rain.get(hist_idx).copied().unwrap_or(0.0);
+        let zh = sc.hist.z_heat.get(hist_idx).copied().unwrap_or(0.0);
         let z_yield = ((zr - 0.7 * zh) / 1.3).clamp(-3.0, 3.0);
 
         let sh = t_copula_shocks(&mut rng, &ctx.chol, ctx.nu);
         let drift_t = ((t + 1) as f64 * inp.drift).exp();
         let mut prices = [0.0; N_CROPS];
+        let mut proj_prices = [0.0; N_CROPS];
         for i in 0..N_CROPS {
             if CROP_IDS[i] == "fallow" {
                 continue;
             }
+            // E[P_t | x_{t-1}] = mean · drift · exp(phi x_{t-1} - stat_var/2) · E[exp(innov · shock)], the last factor
+            // estimated once for the actual fat-tailed shock (t copula + yield link), not the Gaussian exp(innov²/2)
+            let proj = pp.phi[i] * x[i] - 0.5 * pp.stat_sd[i] * pp.stat_sd[i];
+            proj_prices[i] = pp.mean[i] * drift_t * (proj.exp() * pp.shock_mgf[i]).clamp(0.30, 3.5);
             let rho = pp.rho_y[i];
             let shock = rho * z_yield + (1.0 - rho * rho).sqrt() * sh[i];
             x[i] = pp.phi[i] * x[i] + pp.innov[i] * shock;
@@ -825,8 +1135,16 @@ fn build_path(ctx: &WorldCtx, path_idx: usize) -> Vec<WorldYear> {
             prices[i] = pp.mean[i] * drift_t * centred.exp().clamp(0.30, 3.5);
         }
 
-        // costs: GBM (mean-preserving) + persistent compound-Poisson jumps
-        ln_cost += cost_drift - 0.5 * cvol * cvol + cvol * std_normal(&mut rng);
+        // costs: mean-reverting log deviation (OU, exact AR(1) with φ = e^-κ, as measured on the Pink Sheet input
+        // index) around the drifting level, starting from today's known cost, plus persistent compound-Poisson
+        // jumps. The cost shock shares the maize price shock with correlation `price_corr` (fertiliser and grain
+        // spike together); the idiosyncratic part is drawn every year so CRN streams stay aligned.
+        let rho_c = inp.price_corr.clamp(-0.95, 0.95);
+        let z_own = std_normal(&mut rng);
+        let z_cost = rho_c * sh[MAIZE] + (1.0 - rho_c * rho_c).sqrt() * z_own;
+        cost_dev = cost_phi * cost_dev + cvol * z_cost;
+        cost_var = cost_phi * cost_phi * cost_var + cvol * cvol;
+        let ln_cost = cost_drift * (t + 1) as f64 + cost_dev - 0.5 * cost_var;
         if rng.random::<f64>() < jp {
             let size = -js * (1.0 - rng.random::<f64>()).max(1e-12).ln(); // Exp(mean = js)
             jump = jump * persist + size.min(1.5);
@@ -842,11 +1160,13 @@ fn build_path(ctx: &WorldCtx, path_idx: usize) -> Vec<WorldYear> {
         };
         out.push(WorldYear {
             hist_idx,
+            model,
             d_t,
             d_p,
             shape,
             co2: co2_ppm,
             prices,
+            proj_prices,
             cost_mult,
             deflator: if cfg.real {
                 (-(t as f64 + 1.0) * inp.drift).exp()
@@ -866,17 +1186,18 @@ fn build_worlds(
     sc: &Scenario,
     years: &[i32],
 ) -> Vec<Vec<WorldYear>> {
-    let n_paths = cfg.paths.clamp(10, 20_000);
+    let n_paths = cfg.paths.clamp(10, MAX_PATHS);
+    let nu = cfg.t_df.clamp(3.0, 60.0);
     let ctx = WorldCtx {
         cfg,
         opts,
         model,
         years,
         sc,
-        pp: price_params(farm, opts, model),
+        pp: price_params(farm, opts, model, nu),
         chol: cholesky_corr(model),
-        n_hist: farm.years.len().max(1),
-        nu: cfg.t_df.clamp(3.0, 60.0),
+        n_hist: farm.record_years.len().max(1),
+        nu,
     };
     let idx: Vec<usize> = (0..n_paths).collect();
     par_map(&idx, |&i| build_path(&ctx, i))
@@ -896,18 +1217,42 @@ fn crop_index(id: &str) -> usize {
     CROP_IDS.iter().position(|c| *c == id).unwrap_or(0)
 }
 
-/// Season cache key: phase, historical year, dT bucket (0.25 C), dP bucket (0.02), monthly shape, CO2 bucket (25 ppm).
-type SeasonKey = (usize, usize, i32, i32, usize, i32);
+/// Climate key of a world year: historical year, dT bucket (0.5 C), dP bucket (0.04), monthly shape, CO2 bucket
+/// (25 ppm). The buckets quantise the climate shift without bias (rounding); against 0.25 C / 0.02 buckets the
+/// headline numbers move by less than 1 $/ha while the number of unique seasons drops by ~35 %. A season is a (rotation step, climate key) pair.
+type ClimateKey = (usize, i32, i32, usize, i32);
 
-fn season_key(s: usize, wy: &WorldYear) -> SeasonKey {
+fn climate_key(wy: &WorldYear) -> ClimateKey {
     (
-        s,
         wy.hist_idx,
-        (wy.d_t * 4.0).round() as i32,
-        (wy.d_p * 50.0).round() as i32,
+        (wy.d_t * 2.0).round() as i32,
+        (wy.d_p * 25.0).round() as i32,
         wy.shape,
         (wy.co2 / 25.0).round() as i32,
     )
+}
+
+/// Unique climate keys of all worlds and the key id of every path-year (`[path][year]`), shared by all rotations.
+struct KeyIndex {
+    keys: Vec<ClimateKey>,
+    ids: Vec<u32>,
+}
+
+fn key_index(worlds: &[Vec<WorldYear>]) -> KeyIndex {
+    let mut map: HashMap<ClimateKey, u32> = HashMap::new();
+    let mut keys = Vec::new();
+    let mut ids = Vec::with_capacity(worlds.len() * worlds.first().map_or(0, Vec::len));
+    for path in worlds {
+        for wy in path {
+            let k = climate_key(wy);
+            let id = *map.entry(k).or_insert_with(|| {
+                keys.push(k);
+                (keys.len() - 1) as u32
+            });
+            ids.push(id);
+        }
+    }
+    KeyIndex { keys, ids }
 }
 
 /// 5 % VaR and CVaR of a (mutable, to be sorted) sample.
@@ -923,37 +1268,129 @@ fn var_cvar(v: &mut [f64]) -> (f64, f64) {
 struct PathNets {
     nets: Vec<f64>,
     n_years: usize,
+    /// Weight of every path (mean 1): `W_model x N / n_model` under stratified model allocation, else 1.
+    w: Vec<f64>,
 }
 
-fn rotation_nets(
+impl PathNets {
+    /// Weight of every path-year, flattened like `nets`.
+    fn year_weights(&self, lo: usize, hi: usize) -> Vec<f64> {
+        self.w[lo..hi]
+            .iter()
+            .flat_map(|&w| std::iter::repeat_n(w, self.n_years))
+            .collect()
+    }
+}
+
+/// Path weights of stratified model allocation: `W_g x N / n_g` (mean 1; all 1 without per-model data).
+fn path_weights(sc: &Scenario, worlds: &[Vec<WorldYear>]) -> Vec<f64> {
+    let n = worlds.len();
+    let g = sc.models.len();
+    if g == 0 || n == 0 {
+        return vec![1.0; n];
+    }
+    let mut count = vec![0usize; g];
+    for w in worlds {
+        count[usize::from(w[0].model).min(g - 1)] += 1;
+    }
+    worlds
+        .iter()
+        .map(|w| {
+            let m = usize::from(w[0].model).min(g - 1);
+            sc.model_weight[m] * n as f64 / count[m].max(1) as f64
+        })
+        .collect()
+}
+
+/// Starting soil-water fills at which every unique season is simulated with the full daily model.
+const N_KNOTS: usize = 5;
+const KNOT_STEP: f64 = (START_FILL_MAX - START_FILL_MIN) / (N_KNOTS - 1) as f64;
+
+/// One unique season with its exact daily-model outcome `(yield t/ha, cost $/ha, ending fill)` at every starting-fill
+/// knot (test helper; the engine evaluates the knots lazily).
+#[cfg(test)]
+#[derive(Clone, Copy)]
+struct SeasonCell {
+    at: [(f64, f64, f64); N_KNOTS],
+}
+
+#[cfg(test)]
+impl SeasonCell {
+    /// Piecewise-linear interpolation in the starting fill (exact at the knots).
+    fn at_fill(&self, init: f64) -> (f64, f64, f64) {
+        interp_knots(|j| self.at[j], init)
+    }
+}
+
+/// Piecewise-linear interpolation in the starting fill between the knot outcomes `at(j)` (exact at the knots; only
+/// the two knots around `init` are evaluated).
+fn interp_knots(at: impl Fn(usize) -> (f64, f64, f64), init: f64) -> (f64, f64, f64) {
+    let x = ((init - START_FILL_MIN) / KNOT_STEP).clamp(0.0, (N_KNOTS - 1) as f64);
+    let i = (x.floor() as usize).min(N_KNOTS - 2);
+    let t = x - i as f64;
+    let a = at(i);
+    if t <= 1e-12 {
+        return a;
+    }
+    let b = at(i + 1);
+    (
+        a.0 + t * (b.0 - a.0),
+        a.1 + t * (b.1 - a.1),
+        a.2 + t * (b.2 - a.2),
+    )
+}
+
+/// The fill-independent part of one unique season: its weather, options and the base of its starting fill.
+struct SeasonJob<'a> {
+    s: usize,
+    w: Option<&'a crate::WeatherYear>,
+    o: SimOptions,
+    base: f64,
+}
+
+/// Yield (t/ha, before the technology trend) and cost ($/ha, before the input-cost index) of every rotation step in
+/// every path-year, flattened `[path][year][step]`.
+pub(crate) struct SeasonPaths {
+    pub k: usize,
+    pub n_years: usize,
+    pub yields: Vec<f64>,
+    pub costs: Vec<f64>,
+}
+
+impl SeasonPaths {
+    #[inline]
+    pub fn idx(&self, p: usize, t: usize, s: usize) -> usize {
+        (p * self.n_years + t) * self.k + s
+    }
+}
+
+/// The initial fill of a path's first season (the deterministic engine's climatological start).
+const FIRST_FILL: f64 = 0.72;
+
+#[allow(clippy::too_many_arguments)]
+fn rotation_seasons(
     farm: &PreparedFarm,
     rot: &ResolvedRotation,
     opts: &SimOptions,
+    cfg: &QuantConfig,
     sc: &Scenario,
     years: &[i32],
     worlds: &[Vec<WorldYear>],
-) -> PathNets {
+    ki: &KeyIndex,
+) -> SeasonPaths {
     let k = rot.steps.len();
     let carry = phase_carry(farm, rot);
-    let crop_idx: Vec<usize> = rot.crops.iter().map(|c| crop_index(c.id)).collect();
     let n_years = years.len();
+    let memory = cfg.soil_memory;
 
-    // stage 1: the unique (phase, weather year, climate bucket) seasons of this rotation, simulated in parallel
-    let mut keys: HashSet<SeasonKey> = HashSet::new();
-    for path in worlds {
-        for (t, wy) in path.iter().enumerate() {
-            for p in 0..k {
-                keys.insert(season_key((t + p) % k, wy));
-            }
-        }
-    }
-    let keys: Vec<SeasonKey> = keys.into_iter().collect();
-    let sims: Vec<(f64, f64)> = par_map(&keys, |&(s, hi, tb, pb, shape, cb)| {
-        let hist_year = farm.years[hi];
-        let Some(w) = farm.weather_by_year.get(&hist_year) else {
-            return (0.0, 0.0);
-        };
-        let (d_t, d_p) = (f64::from(tb) / 4.0, f64::from(pb) / 50.0);
+    // stage 1: every (rotation step, unique climate key) season: options and the base of its starting fill
+    let jobs: Vec<(usize, ClimateKey)> = ki
+        .keys
+        .iter()
+        .flat_map(|&ck| (0..k).map(move |s| (s, ck)))
+        .collect();
+    let setups: Vec<SeasonJob> = par_map(&jobs, |&(s, (hi, tb, pb, shape, cb))| {
+        let (d_t, d_p) = (f64::from(tb) / 2.0, f64::from(pb) / 25.0);
         let mut o = SimOptions {
             co2_ppm: Some(f64::from(cb) * 25.0),
             ..opts.clone()
@@ -967,47 +1404,95 @@ fn rotation_nets(
             o.d_p = 0.0;
             o.monthly = Some(sc.shapes[shape].scaled_to(d_t, d_p));
         }
-        let gwet = farm.year_mean_gwet_anomaly(w);
-        let ctx = CarryOverContext {
-            initial_fill: start_fill(farm, 0.72, w.off_season_precip_shifted(&o), gwet, &carry[s]),
-            rotation_factor: carry[s].rotation_factor,
-            cost_delta_usd_ha: carry[s].cost_delta_usd_ha,
+        let w = farm.weather_by_year.get(&farm.record_years[hi]);
+        let base = w.map_or(0.0, |w| {
+            let gwet = farm.year_mean_gwet_anomaly(w);
+            start_fill_base(farm, w.off_season_precip_shifted(&o), gwet, &carry[s])
+        });
+        SeasonJob { s, w, o, base }
+    });
+    // the daily model at a starting-fill knot, run lazily the first time a path needs it (thread-safe: in parallel
+    // builds a knot is computed once, the other threads wait for it)
+    let knots: Vec<OnceLock<(f64, f64, f64)>> =
+        (0..jobs.len() * N_KNOTS).map(|_| OnceLock::new()).collect();
+    let run = |job: usize, init: f64| -> (f64, f64, f64) {
+        let sj = &setups[job];
+        let Some(w) = sj.w else {
+            return (0.0, 0.0, FIRST_FILL);
         };
-        let r = simulate_season_ctx(farm, rot.crops[s], w, &o, false, ctx);
-        (r.yield_t_ha, r.cost)
-    });
-    let table: HashMap<SeasonKey, (f64, f64)> = keys.into_iter().zip(sims).collect();
+        let ctx = CarryOverContext {
+            initial_fill: init,
+            rotation_factor: carry[sj.s].rotation_factor,
+            cost_delta_usd_ha: carry[sj.s].cost_delta_usd_ha,
+        };
+        let r = simulate_season_ctx(farm, rot.crops[sj.s], w, &sj.o, false, ctx);
+        (r.yield_t_ha, r.cost, r.ending_fill_fraction)
+    };
+    let season = |job: usize, prev_fill: f64| -> (f64, f64, f64) {
+        if memory {
+            let init = start_fill_from_base(prev_fill, setups[job].base);
+            interp_knots(
+                |j| {
+                    *knots[job * N_KNOTS + j]
+                        .get_or_init(|| run(job, START_FILL_MIN + j as f64 * KNOT_STEP))
+                },
+                init,
+            )
+        } else {
+            // v1: every season starts from the climatological fill (one exact run)
+            *knots[job * N_KNOTS]
+                .get_or_init(|| run(job, start_fill_from_base(FIRST_FILL, setups[job].base)))
+        }
+    };
 
-    // stage 2: income of every path (revenue at the path's prices, cost at the path's input-cost index)
+    // stage 2: walk every path in time; field p grows step (t + p) % k in year t and keeps its own soil water
     let idx: Vec<usize> = (0..worlds.len()).collect();
-    let rows: Vec<Vec<f64>> = par_map(&idx, |&pi| {
-        worlds[pi]
-            .iter()
-            .enumerate()
-            .map(|(t, wy)| {
-                let mut sum = 0.0;
-                for p in 0..k {
-                    let s = (t + p) % k;
-                    let (y, cost) = table[&season_key(s, wy)];
-                    sum += y * wy.prices[crop_idx[s]] - cost * wy.cost_mult;
-                }
-                round1(sum / k as f64 * wy.deflator)
-            })
-            .collect()
+    let rows: Vec<(Vec<f64>, Vec<f64>)> = par_map(&idx, |&pi| {
+        let mut fill = vec![FIRST_FILL; k];
+        let mut ys = vec![0.0; n_years * k];
+        let mut cs = vec![0.0; n_years * k];
+        for t in 0..worlds[pi].len() {
+            let id = ki.ids[pi * n_years + t] as usize;
+            for (p, f) in fill.iter_mut().enumerate() {
+                let s = (t + p) % k;
+                let (y, c, end) = season(id * k + s, *f);
+                ys[t * k + s] = y;
+                cs[t * k + s] = c;
+                *f = end;
+            }
+        }
+        (ys, cs)
     });
-    PathNets {
-        nets: rows.into_iter().flatten().collect(),
+    let mut yields = Vec::with_capacity(worlds.len() * n_years * k);
+    let mut costs = Vec::with_capacity(worlds.len() * n_years * k);
+    for (y, c) in rows {
+        yields.extend(y);
+        costs.extend(c);
+    }
+    SeasonPaths {
+        k,
         n_years,
+        yields,
+        costs,
     }
 }
 
-/// Headline statistics of the paths `lo..hi`: (mean annual, VaR95, CVaR95, P(ruin)).
+/// Weighted headline statistics of the paths `lo..hi`: (mean annual, VaR95, CVaR95, P(ruin)).
 fn headline(pn: &PathNets, ruined: &[bool], lo: usize, hi: usize) -> (f64, f64, f64, f64) {
     let ny = pn.n_years;
-    let mut v: Vec<f64> = pn.nets[lo * ny..hi * ny].to_vec();
-    let mean = v.iter().sum::<f64>() / v.len().max(1) as f64;
-    let (var, cvar) = var_cvar(&mut v);
-    let pr = ruined[lo..hi].iter().filter(|&&r| r).count() as f64 / (hi - lo).max(1) as f64;
+    let v = &pn.nets[lo * ny..hi * ny];
+    let w = pn.year_weights(lo, hi);
+    let mean = stats::wmean(v, &w);
+    let (var, cvar) = stats::wvar_cvar(v, &w, 0.05);
+    let pw = &pn.w[lo..hi];
+    let sw: f64 = pw.iter().sum::<f64>().max(1e-12);
+    let pr = ruined[lo..hi]
+        .iter()
+        .zip(pw)
+        .filter(|(r, _)| **r)
+        .map(|(_, w)| w)
+        .sum::<f64>()
+        / sw;
     (mean, var, cvar, pr)
 }
 
@@ -1021,10 +1506,13 @@ fn std_err(vals: &[f64]) -> f64 {
     (var / b).sqrt()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn evaluate_rotation(
     rot: &ResolvedRotation,
     opts: &SimOptions,
     cfg: &QuantConfig,
+    sc: &Scenario,
+    inflation: f64,
     years: &[i32],
     worlds: &[Vec<WorldYear>],
     pn: &PathNets,
@@ -1043,6 +1531,13 @@ fn evaluate_rotation(
     let mut ruin_first = vec![usize::MAX; n_paths];
     let mut margin_years: Vec<Option<i32>> = Vec::with_capacity(n_paths);
 
+    let credit = cfg.credit_limit.max(0.0);
+    // the ledger is in today's money: charge the real rate on the drawn line
+    let real_rate = if cfg.real {
+        (cfg.credit_rate - inflation).max(0.0)
+    } else {
+        cfg.credit_rate.max(0.0)
+    };
     for p in 0..n_paths {
         let row = &pn.nets[p * ny..(p + 1) * ny];
         let (mut cash, mut peak) = (cfg.cash_reserve, cfg.cash_reserve);
@@ -1053,6 +1548,9 @@ fn evaluate_rotation(
             annual[t].push(net);
             cum += net;
             cum_cols[t].push(cum);
+            if credit > 0.0 && cash < 0.0 {
+                cash += cash * real_rate; // interest on the overdraft carried into the year
+            }
             cash += net - outflow;
             peak = peak.max(cash);
             let dd = peak - cash;
@@ -1060,7 +1558,7 @@ fn evaluate_rotation(
             if peak > 1e-9 {
                 max_dd_pct = max_dd_pct.max(dd / peak);
             }
-            if cash < 0.0 && !ruined[p] {
+            if cash < -credit && !ruined[p] {
                 ruined[p] = true;
                 ruin_first[p] = t;
             }
@@ -1078,33 +1576,47 @@ fn evaluate_rotation(
         margin_years.push(crossed);
     }
 
+    let pw = &pn.w;
+    let sw: f64 = pw.iter().sum::<f64>().max(1e-12);
     let (mut p10, mut p50, mut p90, mut p_bad) = (vec![], vec![], vec![], vec![]);
-    for col in &mut annual {
-        p_bad.push(round3(
-            col.iter().filter(|&&v| v < opts.fail_net).count() as f64 / n_paths as f64,
-        ));
-        col.sort_unstable_by(f64::total_cmp);
-        p10.push(round1(percentile_sorted(col, 0.10)));
-        p50.push(round1(percentile_sorted(col, 0.50)));
-        p90.push(round1(percentile_sorted(col, 0.90)));
+    let (mut p25, mut p75) = (vec![], vec![]);
+    for col in &annual {
+        p_bad.push(round3(stats::wshare(col, pw, |v| v < opts.fail_net)));
+        let q = stats::wquantiles(col, pw, &[0.10, 0.25, 0.50, 0.75, 0.90]);
+        p10.push(round1(q[0]));
+        p25.push(round1(q[1]));
+        p50.push(round1(q[2]));
+        p75.push(round1(q[3]));
+        p90.push(round1(q[4]));
     }
+    let (by_model, robust) = model_risk(sc, worlds, pn, &ruined);
     let (mut c10, mut c50, mut c90) = (vec![], vec![], vec![]);
-    for col in &mut cum_cols {
-        col.sort_unstable_by(f64::total_cmp);
-        c10.push(round1(percentile_sorted(col, 0.10)));
-        c50.push(round1(percentile_sorted(col, 0.50)));
-        c90.push(round1(percentile_sorted(col, 0.90)));
+    for col in &cum_cols {
+        let q = stats::wquantiles(col, pw, &[0.10, 0.50, 0.90]);
+        c10.push(round1(q[0]));
+        c50.push(round1(q[1]));
+        c90.push(round1(q[2]));
     }
     let ruin_by_year: Vec<f64> = (0..ny)
-        .map(|t| round3(ruin_first.iter().filter(|&&f| f <= t).count() as f64 / n_paths as f64))
+        .map(|t| {
+            round3(
+                ruin_first
+                    .iter()
+                    .zip(pw)
+                    .filter(|(f, _)| **f <= t)
+                    .map(|(_, w)| w)
+                    .sum::<f64>()
+                    / sw,
+            )
+        })
         .collect();
 
     let (mean, var95, cvar95, p_ruin) = headline(pn, &ruined, 0, n_paths);
-    let n = (n_paths * ny).max(1) as f64;
-    let sd = (pn.nets.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / n).sqrt();
-    let (var_cum, cvar_cum) = var_cvar(&mut horizon_cum);
+    let yw = pn.year_weights(0, n_paths);
+    let sd = stats::wsd(&pn.nets, &yw);
+    let (var_cum, cvar_cum) = stats::wvar_cvar(&horizon_cum, pw, 0.05);
 
-    // Monte-Carlo standard errors by batch means (paths are iid)
+    // Monte-Carlo standard errors by batch means over contiguous path blocks (each block holds every model in turn)
     let n_batches = 20.min(n_paths / 5).max(2);
     let mut parts: [Vec<f64>; 4] = [vec![], vec![], vec![], vec![]];
     for b in 0..n_batches {
@@ -1116,19 +1628,21 @@ fn evaluate_rotation(
         parts[3].push(h.3);
     }
 
-    dd_abs.sort_unstable_by(f64::total_cmp);
-    dd_pct.sort_unstable_by(f64::total_cmp);
-    let mut crossed: Vec<i32> = margin_years.iter().flatten().copied().collect();
-    crossed.sort_unstable();
-    let share = crossed.len() as f64 / n_paths as f64;
+    // margin year: paths that never cross count as "after the horizon"
+    let my_vals: Vec<f64> = margin_years
+        .iter()
+        .map(|y| y.map_or(f64::INFINITY, f64::from))
+        .collect();
     let my_q = |q: f64| -> Option<i32> {
-        (share > q && !crossed.is_empty()).then(|| {
-            let idx = ((q / share) * (crossed.len() - 1) as f64).floor() as usize;
-            crossed[idx.min(crossed.len() - 1)]
-        })
+        let v = stats::wquantile(&my_vals, pw, q);
+        v.is_finite().then_some(v as i32)
     };
-    let mean_dt_end = worlds.iter().map(|w| w[ny - 1].d_t).sum::<f64>() / n_paths as f64;
-    let mean_co2_end = worlds.iter().map(|w| w[ny - 1].co2).sum::<f64>() / n_paths as f64;
+    let end_dt: Vec<f64> = worlds.iter().map(|w| w[ny - 1].d_t).collect();
+    let end_co2: Vec<f64> = worlds.iter().map(|w| w[ny - 1].co2).collect();
+    let mean_dt_end = stats::wmean(&end_dt, pw);
+    let mean_co2_end = stats::wmean(&end_co2, pw);
+    let dd_abs_p50 = stats::wquantile(&dd_abs, pw, 0.5);
+    let dd_pct_p50 = stats::wquantile(&dd_pct, pw, 0.5);
 
     QuantResult {
         rotation: rot.steps.clone(),
@@ -1138,7 +1652,7 @@ fn evaluate_rotation(
         var95: round1(var95),
         cvar95: round1(cvar95),
         p_ruin: round3(p_ruin),
-        max_drawdown_p50: round1(percentile_sorted(&dd_abs, 0.5)),
+        max_drawdown_p50: round1(dd_abs_p50),
         margin_year: MarginYearQuantiles {
             p10: my_q(0.10),
             p50: my_q(0.50),
@@ -1154,7 +1668,7 @@ fn evaluate_rotation(
         },
         var95_cum: round1(var_cum),
         cvar95_cum: round1(cvar_cum),
-        max_drawdown_pct_p50: round3(percentile_sorted(&dd_pct, 0.5)),
+        max_drawdown_pct_p50: round3(dd_pct_p50),
         p_ruin_by_year: ruin_by_year,
         mc_se: McStdErr {
             mean_annual: round2(std_err(&parts[0])),
@@ -1165,7 +1679,79 @@ fn evaluate_rotation(
         mean_dt_end: round2(mean_dt_end),
         mean_co2_end: round1(mean_co2_end),
         sensitivity: None,
+        income_iqr: Some(IncomeIqr { p25, p75 }),
+        by_model,
+        robust,
+        risk_attribution: None,
+        insurance: None,
+        adaptation: None,
+        engine: ENGINE_ID.to_string(),
     }
+}
+
+/// Engine id reported in `QuantResult::engine`.
+pub const ENGINE_ID: &str = "hotar-quant-3";
+
+/// Per-GCM risk (each model's own paths, unweighted) and the robust (worst-model) bound. Models with fewer than 30
+/// paths are listed but not ranked.
+fn model_risk(
+    sc: &Scenario,
+    worlds: &[Vec<WorldYear>],
+    pn: &PathNets,
+    ruined: &[bool],
+) -> (Option<Vec<ModelRisk>>, Option<RobustBounds>) {
+    if sc.models.is_empty() || worlds.is_empty() {
+        return (None, None);
+    }
+    let ny = pn.n_years;
+    let mut rows = Vec::with_capacity(sc.models.len());
+    for (m, traj) in sc.models.iter().enumerate() {
+        let paths: Vec<usize> = (0..worlds.len())
+            .filter(|&p| usize::from(worlds[p][0].model) == m)
+            .collect();
+        let mut v: Vec<f64> = paths
+            .iter()
+            .flat_map(|&p| pn.nets[p * ny..(p + 1) * ny].iter().copied())
+            .collect();
+        let n = paths.len();
+        let mean = v.iter().sum::<f64>() / v.len().max(1) as f64;
+        let (_, cvar) = if v.is_empty() {
+            (0.0, 0.0)
+        } else {
+            var_cvar(&mut v)
+        };
+        let pr = paths.iter().filter(|&&p| ruined[p]).count() as f64 / n.max(1) as f64;
+        let dt = paths.iter().map(|&p| worlds[p][ny - 1].d_t).sum::<f64>() / n.max(1) as f64;
+        rows.push(ModelRisk {
+            model: traj.name.clone(),
+            weight: round3(sc.model_weight[m]),
+            paths: n,
+            mean_annual: round1(mean),
+            cvar95: round1(cvar),
+            p_ruin: round3(pr),
+            mean_dt_end: round2(dt),
+        });
+    }
+    let ranked: Vec<&ModelRisk> = rows.iter().filter(|r| r.paths >= 30).collect();
+    let robust = (ranked.len() >= 2).then(|| {
+        let worst = ranked
+            .iter()
+            .min_by(|a, b| a.cvar95.total_cmp(&b.cvar95))
+            .unwrap();
+        let best = ranked
+            .iter()
+            .max_by(|a, b| a.cvar95.total_cmp(&b.cvar95))
+            .unwrap();
+        let (_, ens) = stats::wvar_cvar(&pn.nets, &pn.year_weights(0, worlds.len()), 0.05);
+        RobustBounds {
+            worst_model: worst.model.clone(),
+            worst_cvar95: worst.cvar95,
+            best_model: best.model.clone(),
+            best_cvar95: best.cvar95,
+            ambiguity: round1((worst.cvar95 - ens).min(0.0)),
+        }
+    });
+    (Some(rows), robust)
 }
 
 fn run_once(
@@ -1178,13 +1764,70 @@ fn run_once(
 ) -> Vec<QuantResult> {
     let sc = resolve_scenario(farm, opts, cfg);
     let worlds = build_worlds(farm, opts, cfg, model, &sc, years);
-    resolved
+    let ki = key_index(&worlds);
+    let pw = path_weights(&sc, &worlds);
+    let mut all_nets: Vec<Vec<f64>> = Vec::with_capacity(resolved.len());
+    let mut results: Vec<QuantResult> = resolved
         .iter()
         .map(|rot| {
-            let pn = rotation_nets(farm, rot, opts, &sc, years, &worlds);
-            evaluate_rotation(rot, opts, cfg, years, &worlds, &pn)
+            let seasons = rotation_seasons(farm, rot, opts, cfg, &sc, years, &worlds, &ki);
+            let crop_idx: Vec<usize> = rot.crops.iter().map(|c| crop_index(c.id)).collect();
+            let yield_var: Vec<f64> = rot
+                .crops
+                .iter()
+                .map(|c| {
+                    if cfg.variance_calibration {
+                        farm.meta.yield_var.get(c.id).copied().unwrap_or(1.0)
+                    } else {
+                        1.0
+                    }
+                })
+                .collect();
+            let lc = ledger::LedgerCfg {
+                crop_idx: &crop_idx,
+                yield_var: &yield_var,
+                tech_trend_yr: cfg.tech_trend_yr,
+                subsidy_usd_ha: cfg.subsidy_usd_ha,
+                coverage: cfg.insurance_coverage,
+                revenue: cfg.insurance_type != "yield",
+                load: cfg.insurance_load,
+                state_share: cfg.insurance_subsidy,
+                attribution: cfg.attribution,
+                path_w: &pw,
+            };
+            let lg = ledger::build_ledger(&lc, &seasons, &worlds);
+            let pn = PathNets {
+                nets: lg.nets,
+                n_years: years.len(),
+                w: pw.clone(),
+            };
+            let mut r =
+                evaluate_rotation(rot, opts, cfg, &sc, model.inputs.drift, years, &worlds, &pn);
+            r.insurance = lg.insurance;
+            r.risk_attribution = lg.attribution;
+            all_nets.push(pn.nets);
+            r
         })
-        .collect()
+        .collect();
+    if cfg.adapt && all_nets.len() >= 2 {
+        let real_rate = if cfg.real {
+            (cfg.credit_rate - model.inputs.drift).max(0.0)
+        } else {
+            cfg.credit_rate.max(0.0)
+        };
+        let pc = policy::PolicyCfg {
+            risk_aversion: cfg.risk_aversion,
+            switch_cost: cfg.switch_cost.max(0.0),
+            cash_reserve: cfg.cash_reserve,
+            outflow: cfg.debt_service + cfg.living_cost,
+            credit: cfg.credit_limit.max(0.0),
+            real_rate,
+            fail_net: opts.fail_net,
+            discount_rate: cfg.discount_rate,
+        };
+        results[0].adaptation = policy::plan(&all_nets, &pw, years, &pc);
+    }
+    results
 }
 
 /// Runs the Monte Carlo for one or more rotations on shared worlds (reproducible for a fixed `seed`).
@@ -1428,8 +2071,8 @@ mod tests {
         let chol = cholesky_corr(&model);
         let mut rng = ChaCha8Rng::seed_from_u64(1);
         let (a, b) = (
-            CROP_IDS.iter().position(|c| *c == "maize").unwrap(),
-            CROP_IDS.iter().position(|c| *c == "sorghum").unwrap(),
+            CROP_IDS.iter().position(|c| *c == "wheat").unwrap(),
+            CROP_IDS.iter().position(|c| *c == "soybean").unwrap(),
         );
         let n = 60_000;
         let (mut xs, mut ys) = (Vec::with_capacity(n), Vec::with_capacity(n));
@@ -1452,7 +2095,7 @@ mod tests {
         assert!((corr - target).abs() < 0.03, "corr {corr} vs {target}");
         assert!(
             target > 0.5,
-            "maize and sorghum prices stay strongly linked: {target}"
+            "wheat and soybean prices stay linked (measured 0.67): {target}"
         );
         // joint tail: P(both below the 1 % quantile) is far above the Gaussian-copula value
         let q = |v: &[f64]| {
@@ -1588,6 +2231,452 @@ mod tests {
             with[0].mean_annual,
             wo[0].mean_annual
         );
+    }
+
+    fn real(id: &str) -> PreparedFarm {
+        let p = format!(
+            "{}/../../apps/web/public/data/farms/{id}.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        prepare_farm_json(&std::fs::read_to_string(p).expect("real pack")).expect("prepare")
+    }
+
+    fn one(f: &PreparedFarm, r: &[&str], c: &QuantConfig) -> QuantResult {
+        quant_simulate(f, &[rot(r)], &SimOptions::default(), c, None)
+            .unwrap()
+            .remove(0)
+    }
+
+    #[test]
+    fn fill_interpolation_tracks_the_daily_model() {
+        let f = real("baragan");
+        let r = ResolvedRotation::new(&rot(&["maize", "wheat"])).unwrap();
+        let carry = phase_carry(&f, &r);
+        let o = SimOptions::default();
+        let mut worst = 0.0_f64;
+        let mut scale = 0.0_f64;
+        for (hi, y) in f.years.iter().enumerate().step_by(3) {
+            let w = &f.weather_by_year[y];
+            for s in 0..2 {
+                let run = |init: f64| {
+                    let ctx = CarryOverContext {
+                        initial_fill: init,
+                        rotation_factor: carry[s].rotation_factor,
+                        cost_delta_usd_ha: carry[s].cost_delta_usd_ha,
+                    };
+                    let x = simulate_season_ctx(&f, r.crops[s], w, &o, false, ctx);
+                    (x.yield_t_ha, x.cost, x.ending_fill_fraction)
+                };
+                let cell = SeasonCell {
+                    at: std::array::from_fn(|j| run(START_FILL_MIN + j as f64 * KNOT_STEP)),
+                };
+                for init in [0.27, 0.33, 0.49, 0.61, 0.70, 0.83, 0.9] {
+                    let (ye, _, _) = run(init);
+                    let (yi, _, _) = cell.at_fill(init);
+                    worst = worst.max((ye - yi).abs());
+                    scale = scale.max(ye);
+                }
+            }
+            let _ = hi;
+        }
+        // linear interpolation between 0.18-wide fill knots: within 4 % of the largest yield
+        assert!(
+            worst < 0.04 * scale,
+            "max error {worst} t/ha (scale {scale})"
+        );
+    }
+
+    #[test]
+    fn soil_memory_carries_a_drought_into_the_next_season() {
+        let f = real("baragan");
+        let r = ResolvedRotation::new(&rot(&["maize", "wheat"])).unwrap();
+        let o = SimOptions::default();
+        let years = [2026, 2027];
+        let pos = |y: i32| f.record_years.iter().position(|&x| x == y).unwrap();
+        let (dry, wet, next) = (pos(2022), pos(2005), pos(2019));
+        let wy = |hi: usize| WorldYear {
+            hist_idx: hi,
+            model: u16::MAX,
+            d_t: 0.0,
+            d_p: 0.0,
+            shape: usize::MAX,
+            co2: 425.0,
+            prices: [200.0; N_CROPS],
+            proj_prices: [200.0; N_CROPS],
+            cost_mult: 1.0,
+            deflator: 1.0,
+        };
+        let worlds = vec![vec![wy(dry), wy(next)], vec![wy(wet), wy(next)]];
+        let c = QuantConfig::default();
+        let sc = resolve_scenario(&f, &o, &c);
+        let ki = key_index(&worlds);
+        let mem = rotation_seasons(&f, &r, &o, &c, &sc, &years, &worlds, &ki);
+        let year2 =
+            |sp: &SeasonPaths, p: usize| sp.yields[sp.idx(p, 1, 0)] + sp.yields[sp.idx(p, 1, 1)];
+        assert!(
+            year2(&mem, 0) < year2(&mem, 1),
+            "after a dry year: {} vs wet: {}",
+            year2(&mem, 0),
+            year2(&mem, 1)
+        );
+        let legacy = QuantConfig {
+            soil_memory: false,
+            ..QuantConfig::default()
+        };
+        let v1 = rotation_seasons(&f, &r, &o, &legacy, &sc, &years, &worlds, &ki);
+        assert!(
+            (year2(&v1, 0) - year2(&v1, 1)).abs() < 1e-9,
+            "v1 forgets the previous season"
+        );
+    }
+
+    #[test]
+    fn real_packs_use_monthly_shapes_and_weighted_models() {
+        for id in ["baragan", "iowa", "kansas", "dolj", "teleorman", "vaslui"] {
+            let f = real(id);
+            assert!(
+                f.scenario_monthly("ssp245").is_some(),
+                "{id}: monthly shape"
+            );
+            assert!(
+                f.scenario_monthly("ssp585").is_some(),
+                "{id}: monthly shape"
+            );
+        }
+        let f = real("baragan");
+        let r = one(&f, &["maize", "wheat"], &cfg(1000));
+        let by = r.by_model.as_ref().expect("per-model risk");
+        assert_eq!(by.len(), 5);
+        let uk = by.iter().find(|m| m.model == "UKESM1-0-LL").unwrap();
+        let mpi = by.iter().find(|m| m.model == "MPI-ESM1-2-HR").unwrap();
+        assert!(uk.weight < 0.05 && mpi.weight > 0.2, "{uk:?} {mpi:?}");
+        assert!((by.iter().map(|m| m.weight).sum::<f64>() - 1.0).abs() < 0.01);
+        // stratified allocation: every model, even a 2 % one, is simulated on the same number of paths
+        assert!(by.iter().all(|m| m.paths == 200), "{by:?}");
+        let rb = r.robust.as_ref().expect("robust bound");
+        assert!(rb.worst_cvar95 <= r.cvar95 + 1.0, "{rb:?} vs {}", r.cvar95);
+        assert!(rb.ambiguity <= 0.0);
+        let eq = one(
+            &f,
+            &["maize", "wheat"],
+            &QuantConfig {
+                gcm_weighting: "equal".into(),
+                ..cfg(1000)
+            },
+        );
+        let w = eq.by_model.unwrap();
+        assert!(w.iter().all(|m| (m.weight - 0.2).abs() < 1e-3));
+        // hot models get through: the equal-weight ensemble ends warmer
+        assert!(
+            eq.mean_dt_end > r.mean_dt_end,
+            "{} {}",
+            eq.mean_dt_end,
+            r.mean_dt_end
+        );
+        assert_eq!(r.engine, ENGINE_ID);
+    }
+
+    #[test]
+    fn variance_calibration_keeps_the_spread_between_climate_models() {
+        let f = real("iowa");
+        let c = cfg(1000);
+        let off = QuantConfig {
+            variance_calibration: false,
+            ..c.clone()
+        };
+        let on = one(&f, &["maize", "soybean"], &c);
+        let raw = one(&f, &["maize", "soybean"], &off);
+        let spread = |r: &QuantResult| {
+            let m: Vec<f64> = r
+                .by_model
+                .as_ref()
+                .unwrap()
+                .iter()
+                .map(|x| x.mean_annual)
+                .collect();
+            m.iter().cloned().fold(f64::MIN, f64::max) - m.iter().cloned().fold(f64::MAX, f64::min)
+        };
+        // Iowa's factor is 0.35: weather swings shrink, the model-to-model spread of the means must not
+        assert!(on.sd_annual < 0.8 * raw.sd_annual);
+        let (a, b) = (spread(&on), spread(&raw));
+        assert!(
+            (a - b).abs() < 0.15 * b.abs() + 10.0,
+            "model spread {a} vs {b}"
+        );
+    }
+
+    #[test]
+    fn weighted_ensemble_matches_the_weighted_model_means() {
+        let f = real("baragan");
+        let r = one(&f, &["maize", "wheat"], &cfg(1000));
+        let by = r.by_model.unwrap();
+        let wm: f64 = by.iter().map(|m| m.weight * m.mean_annual).sum::<f64>()
+            / by.iter().map(|m| m.weight).sum::<f64>();
+        assert!(
+            (wm - r.mean_annual).abs() < 1.0,
+            "{wm} vs {}",
+            r.mean_annual
+        );
+    }
+
+    #[test]
+    fn todays_climate_is_the_recent_window_and_quant_resamples_the_whole_record() {
+        let f = real("baragan");
+        assert_eq!(f.years.first(), Some(&2001));
+        assert_eq!(f.record_years.first(), Some(&1984));
+        assert!(f.record_years.len() >= 40);
+        // the observed warming trend of the record is positive and used for detrending
+        let sc = resolve_scenario(&f, &SimOptions::default(), &cfg(10));
+        let tr = sc.hist.trend.expect("record trend");
+        assert!((0.02..0.10).contains(&tr.slope), "{tr:?}");
+        assert_eq!(tr.end_year, 2025);
+    }
+
+    #[test]
+    fn input_costs_co_move_with_maize_prices_as_measured() {
+        let f = iowa();
+        let o = SimOptions::default();
+        let years: Vec<i32> = (2026..=2045).collect();
+        let c = QuantConfig {
+            paths: 2000,
+            ..Default::default()
+        };
+        let sc = resolve_scenario(&f, &o, &c);
+        let corr_of = |m: &QuantModel| {
+            let w = build_worlds(&f, &o, &c, m, &sc, &years);
+            let (mut xs, mut ys) = (vec![], vec![]);
+            for p in &w {
+                for t in 1..p.len() {
+                    xs.push((p[t].cost_mult / p[t - 1].cost_mult).ln());
+                    ys.push((p[t].prices[MAIZE] / p[t - 1].prices[MAIZE]).ln());
+                }
+            }
+            let n = xs.len() as f64;
+            let (mx, my) = (xs.iter().sum::<f64>() / n, ys.iter().sum::<f64>() / n);
+            let sxy: f64 = xs.iter().zip(&ys).map(|(a, b)| (a - mx) * (b - my)).sum();
+            let sxx: f64 = xs.iter().map(|a| (a - mx).powi(2)).sum();
+            let syy: f64 = ys.iter().map(|b| (b - my).powi(2)).sum();
+            sxy / (sxx * syy).sqrt()
+        };
+        let measured = default_quant_model();
+        assert!(measured.inputs.price_corr > 0.5);
+        let mut indep = measured.clone();
+        indep.inputs.price_corr = 0.0;
+        let (a, b) = (corr_of(&measured), corr_of(&indep));
+        assert!(a > b + 0.2, "coupled {a} vs independent {b}");
+    }
+
+    #[test]
+    fn regional_warming_does_not_lift_world_prices() {
+        // hot scenario, strong yield-price link: the mean price path must follow inflation only
+        let f = real("baragan");
+        let o = SimOptions::default();
+        let years: Vec<i32> = (2026..=2050).collect();
+        let c = QuantConfig {
+            paths: 3000,
+            ssp: "ssp585".into(),
+            ..Default::default()
+        };
+        let mut m = default_quant_model();
+        m.inputs.drift = 0.0;
+        for p in m.crops.values_mut() {
+            p.yield_corr = -0.6;
+        }
+        let sc = resolve_scenario(&f, &o, &c);
+        let w = build_worlds(&f, &o, &c, &m, &sc, &years);
+        let wheat = CROP_IDS.iter().position(|x| *x == "wheat").unwrap();
+        let mean_at = |t: usize| w.iter().map(|p| p[t].prices[wheat]).sum::<f64>() / w.len() as f64;
+        let p0 = f
+            .meta
+            .prices
+            .get("wheat")
+            .copied()
+            .unwrap_or(m.crops["wheat"].price_mean);
+        for t in [5usize, 15, 24] {
+            let r = mean_at(t) / p0;
+            assert!((r - 1.0).abs() < 0.04, "year {t}: mean wheat price x{r:.3}");
+        }
+    }
+
+    #[test]
+    fn input_costs_stay_mean_reverting_over_the_horizon() {
+        let f = iowa();
+        let o = SimOptions::default();
+        let years: Vec<i32> = (2026..=2050).collect();
+        let c = QuantConfig {
+            paths: 3000,
+            ..Default::default()
+        };
+        let mut m = default_quant_model();
+        m.inputs.jump_prob = 0.0;
+        let sc = resolve_scenario(&f, &o, &c);
+        let w = build_worlds(&f, &o, &c, &m, &sc, &years);
+        let sd_at = |t: usize| {
+            let v: Vec<f64> = w.iter().map(|p| p[t].cost_mult.ln()).collect();
+            let mu = v.iter().sum::<f64>() / v.len() as f64;
+            (v.iter().map(|x| (x - mu).powi(2)).sum::<f64>() / v.len() as f64).sqrt()
+        };
+        let (s10, s24) = (sd_at(9), sd_at(24));
+        // OU: the spread settles at vol / sqrt(1 - φ²) instead of growing like sqrt(t)
+        let stat = m.inputs.vol / (1.0 - (-2.0 * m.inputs.reversion).exp()).sqrt();
+        assert!(s24 < 1.1 * s10, "{s10} -> {s24}");
+        assert!(
+            (s24 / stat - 1.0).abs() < 0.15,
+            "{s24} vs stationary {stat}"
+        );
+        // and the mean cost index follows the drift (mean-preserving)
+        let mean24 = w.iter().map(|p| p[24].cost_mult).sum::<f64>() / w.len() as f64;
+        let expect = ((m.inputs.drift + m.inputs.real_drift) * 25.0).exp();
+        assert!((mean24 / expect - 1.0).abs() < 0.03, "{mean24} vs {expect}");
+    }
+
+    #[test]
+    fn engine_defaults_are_the_shipped_calibration() {
+        let file = QuantModel::from_json(QUANT_PARAMS_JSON).unwrap();
+        let d = default_quant_model();
+        assert_eq!(d.crops["maize"].vol, file.crops["maize"].vol);
+        assert_eq!(d.inputs.price_corr, file.inputs.price_corr);
+        assert!(d.source.contains("Pink Sheet"));
+    }
+
+    #[test]
+    fn subsidy_and_tech_trend_lift_income() {
+        let f = iowa();
+        let base = one(&f, &["maize", "soybean"], &cfg(300));
+        let sub = one(
+            &f,
+            &["maize", "soybean"],
+            &QuantConfig {
+                subsidy_usd_ha: 150.0,
+                ..cfg(300)
+            },
+        );
+        assert!((sub.mean_annual - base.mean_annual - 150.0).abs() < 0.2);
+        let tech = one(
+            &f,
+            &["maize", "soybean"],
+            &QuantConfig {
+                tech_trend_yr: 0.01,
+                ..cfg(300)
+            },
+        );
+        let last = base.income.p50.len() - 1;
+        assert!(tech.income.p50[last] > base.income.p50[last]);
+        assert!(
+            tech.income.p50[last] - base.income.p50[last] > tech.income.p50[0] - base.income.p50[0]
+        );
+    }
+
+    #[test]
+    fn insurance_trades_mean_for_tail_and_credit_lowers_ruin() {
+        let f = real("baragan");
+        let c = QuantConfig {
+            cash_reserve: 150.0,
+            living_cost: 250.0,
+            ..cfg(800)
+        };
+        let none = one(&f, &["maize", "wheat"], &c);
+        let ins = one(
+            &f,
+            &["maize", "wheat"],
+            &QuantConfig {
+                insurance_coverage: 0.75,
+                ..c.clone()
+            },
+        );
+        let st = ins.insurance.as_ref().expect("insurance stats");
+        assert!(st.mean_indemnity > 0.0 && st.p_claim > 0.0);
+        // the farmer pays (1 + load) x (1 - 0.5) of the fair premium, so subsidised cover adds money on average
+        assert!(
+            (st.farmer_premium - st.fair_premium * 1.1 * 0.5).abs() < 1.0,
+            "{st:?}"
+        );
+        assert!(
+            ins.mean_annual > none.mean_annual,
+            "{} {}",
+            ins.mean_annual,
+            none.mean_annual
+        );
+        assert!(
+            ins.cvar95 > none.cvar95 + 10.0,
+            "{} {}",
+            ins.cvar95,
+            none.cvar95
+        );
+        assert!(ins.p_ruin <= none.p_ruin);
+        // unsubsidised, loaded cover costs money on average but still thins the tail
+        let full = one(
+            &f,
+            &["maize", "wheat"],
+            &QuantConfig {
+                insurance_coverage: 0.75,
+                insurance_subsidy: 0.0,
+                insurance_load: 0.2,
+                ..c.clone()
+            },
+        );
+        assert!(full.mean_annual < none.mean_annual);
+        assert!(full.cvar95 > none.cvar95);
+        let yield_only = one(
+            &f,
+            &["maize", "wheat"],
+            &QuantConfig {
+                insurance_coverage: 0.75,
+                insurance_type: "yield".into(),
+                ..c.clone()
+            },
+        );
+        assert_eq!(yield_only.insurance.unwrap().kind, "yield");
+
+        let credit = one(
+            &f,
+            &["maize", "wheat"],
+            &QuantConfig {
+                credit_limit: 600.0,
+                ..c.clone()
+            },
+        );
+        assert!(
+            credit.p_ruin < none.p_ruin,
+            "{} {}",
+            credit.p_ruin,
+            none.p_ruin
+        );
+        assert_eq!(credit.mean_annual, none.mean_annual);
+    }
+
+    #[test]
+    fn tail_attribution_is_exact_and_names_a_driver() {
+        let f = real("baragan");
+        let r = one(
+            &f,
+            &["maize", "wheat"],
+            &QuantConfig {
+                insurance_coverage: 0.7,
+                ..cfg(600)
+            },
+        );
+        let a = r.risk_attribution.as_ref().expect("attribution");
+        let sum: f64 = a.channels.iter().map(|c| c.usd_ha).sum();
+        assert!(
+            (sum - (a.tail_mean - a.mean)).abs() < 1.5,
+            "{sum} vs {}",
+            a.tail_mean - a.mean
+        );
+        assert_eq!(a.channels.len(), 5);
+        let shares: f64 = a.channels.iter().map(|c| c.share).sum();
+        assert!((shares - 1.0).abs() < 0.01, "{shares}");
+        // the insurance channel exists; its sign is not fixed: after insurance the remaining worst years are often
+        // the ones it does not cover (cost spikes, losses above the deductible). That insurance lifts the tail is
+        // checked by `insurance_trades_mean_for_tail_and_credit_lowers_ruin`.
+        assert!(a.channels.iter().any(|c| c.id == "insurance"));
+        assert!(["weather", "prices", "inputCosts", "trend"].contains(&a.top_driver.as_str()));
+        assert!(a.tail_mean < a.mean);
+        let iqr = r.income_iqr.as_ref().unwrap();
+        for t in 0..r.years.len() {
+            assert!(r.income.p10[t] <= iqr.p25[t] && iqr.p25[t] <= r.income.p50[t]);
+            assert!(r.income.p50[t] <= iqr.p75[t] && iqr.p75[t] <= r.income.p90[t]);
+        }
     }
 
     /// 1000 paths x 25 y x 4 rotations (release builds only; see the `report` example for the 10 000-path timing).

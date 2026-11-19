@@ -1,7 +1,7 @@
 use crate::co2;
 use crate::crops::{season_crop, SeasonCrop};
-use crate::et0::et0_day;
 pub use crate::et0::hargreaves_et0;
+use crate::et0::{et0_day_dew, DEW_SHIFT};
 use crate::{round1, round2, PreparedFarm, Result, SimOptions, WeatherYear};
 use serde::{Deserialize, Serialize};
 
@@ -133,12 +133,13 @@ pub fn simulate_season_ctx(
             let dt = opts.d_t_month(m);
             let (tmax, tmin) = (w.tmax + dt, w.tmin + dt);
             let prcp = w.prcp * opts.p_mult_month(m);
-            let et0 = et0_day(
+            let et0 = et0_day_dew(
                 tmax,
                 tmin,
                 w.rad,
                 w.rh,
                 w.wind,
+                w.tdew + DEW_SHIFT * dt,
                 farm.meta.lat,
                 farm.meta.elev,
                 doy_of(wy, d),
@@ -375,12 +376,13 @@ pub fn simulate_season_ctx(
 
         // Reference ET0: FAO-56 Penman-Monteith from POWER T, RH, wind, radiation (Hargreaves if RH/wind are missing);
         // CO2 closes stomata, which lowers the transpiration demand (co2.rs)
-        let et0 = et0_day(
+        let et0 = et0_day_dew(
             tmax,
             tmin,
             w.rad,
             w.rh,
             w.wind,
+            w.tdew + DEW_SHIFT * dt,
             farm.meta.lat,
             farm.meta.elev,
             doy_of(wy, d),

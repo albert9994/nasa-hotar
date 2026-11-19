@@ -70,7 +70,10 @@
     "barley": 200,
     "fallow": 0
   },
-  "calib": {},
+  "calib": {
+    "sorghum": 0.938,
+    "wheat": 0.818
+  },
   "economics": {
     "status": "illustrative",
     "note": "Reference per-hectare costs and farm-gate prices (USD/EUR-equivalent) rounded from the cited public budgets/price series; not extracted programmatically. Edit in the UI."
@@ -80,5 +83,9 @@
     "prices": "https://quickstats.nass.usda.gov/ & https://www.ers.usda.gov/ (USDA NASS Kansas Dryland Marketing Prices)",
     "yields": "https://quickstats.nass.usda.gov/ (USDA NASS Finney County, KS)"
   },
-  "terrainSource": "SRTM 1 arc-sec (OpenTopoData srtm30m), Horn 3x3 gradient at ~90 m spacing, percent"
+  "terrainSource": "SRTM 1 arc-sec (OpenTopoData srtm30m), Horn 3x3 gradient at ~90 m spacing, percent",
+  "yieldVar": {
+    "sorghum": 0.74,
+    "wheat": 0.688
+  }
 }

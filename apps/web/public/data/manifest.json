@@ -1,0 +1,297 @@
+{
+ "generated": "2026-11-19",
+ "version": "0ffd0f5420b23fd0",
+ "files": {
+  "apps/web/public/data/catalog.json": {
+   "sha256": "956f784e93717317f95f08ea66af6971122e6fe001526e077cb34b5d3cffa32b",
+   "bytes": 13120
+  },
+  "apps/web/public/data/catalog.satellite.json": {
+   "sha256": "093d756b86d445c96f384669e6bccbec1e84029bc406dbc2d5cb56a0d6a06dd4",
+   "bytes": 3481
+  },
+  "apps/web/public/data/farms/baragan.json": {
+   "sha256": "3937b8f53b07b01cc7e6e8968556a26cefae646a5a66cf8aad5136f2d63b6f17",
+   "bytes": 571656
+  },
+  "apps/web/public/data/farms/dolj.json": {
+   "sha256": "a72ab6f746a51d8e58be513d4be433c1a6ab94ac9d2a243083ab5f69626abfb7",
+   "bytes": 572242
+  },
+  "apps/web/public/data/farms/index.json": {
+   "sha256": "d08d3fec4f3f1f836e5cca3a5c65bd3e714d4f893764104b78f0de38651b24d7",
+   "bytes": 2154
+  },
+  "apps/web/public/data/farms/iowa.json": {
+   "sha256": "fe7cbb61116a04cb78712694a44813b8cfa76a3e3652b49541a7319419f7f36a",
+   "bytes": 579941
+  },
+  "apps/web/public/data/farms/kansas.json": {
+   "sha256": "99028d1dc91c889a67d124b197620a5313a44a6efc71f74db287994bc2fdfe45",
+   "bytes": 580254
+  },
+  "apps/web/public/data/farms/teleorman.json": {
+   "sha256": "a4c10d6487aec4b7113742939cefcf4503272fbb7a177256d2227435c21f1969",
+   "bytes": 571834
+  },
+  "apps/web/public/data/farms/vaslui.json": {
+   "sha256": "da542e471e46f54374d128e130e81412fb39316c431ff4353ce45ada945671b8",
+   "bytes": 568991
+  },
+  "apps/web/public/data/layers/baragan/cropmap.json": {
+   "sha256": "159246cddb980929cece643f34c47ac397c5f92d4904490df83c7b9332aa63dd",
+   "bytes": 249771
+  },
+  "apps/web/public/data/layers/baragan/cropmap_meta.json": {
+   "sha256": "c33802889fa8c2381161518c6bd4d310c06b73fdf19bf9d31ed2e6c073f8326c",
+   "bytes": 1412
+  },
+  "apps/web/public/data/layers/baragan/hls_ndvi.json": {
+   "sha256": "61eead566852dc471b28c495db3ce37243e20fe2c1e44ca6b65ba371e2316b4e",
+   "bytes": 14367
+  },
+  "apps/web/public/data/layers/baragan/meta.json": {
+   "sha256": "41faa3e0205755603b3e086b7ae5af55b49b619b2ae5a81f1e60fb835de9fea4",
+   "bytes": 2501
+  },
+  "apps/web/public/data/layers/baragan/ndvi.json": {
+   "sha256": "3a60baf6b1d05bc931bca4bf863dcf31cb8b0910ae28a595174cf37fa27ea465",
+   "bytes": 3204,
+   "catalog": "modis_ndvi"
+  },
+  "apps/web/public/data/layers/baragan/scenarios.json": {
+   "sha256": "f11335e21b423fada077b97a03e859a805e9a676da3c379b267e484cd27d7be0",
+   "bytes": 2842,
+   "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/baragan/soil.json": {
+   "sha256": "1d2f20aa7d726ba5335d13459ab3d065c7a1b0b4eda27c06978b766037af653e",
+   "bytes": 1368,
+   "catalog": "soilgrids"
+  },
+  "apps/web/public/data/layers/baragan/terrain.json": {
+   "sha256": "dbbc99615d526c80151bb333f33b31438d2e2587d14449a7e8b78bd994c002e6",
+   "bytes": 136,
+   "catalog": "srtm"
+  },
+  "apps/web/public/data/layers/baragan/weather.json": {
+   "sha256": "7335a6232fe35dfb68aee9dc66f9cddf636cc2383acd11db2e9181823f0b12ba",
+   "bytes": 564155,
+   "catalog": "power"
+  },
+  "apps/web/public/data/layers/baragan/yield_calib.json": {
+   "sha256": "95d7db10c16532ff4b0444be703679efa33c92534fab6f1fa6a9490c113c309b",
+   "bytes": 586
+  },
+  "apps/web/public/data/layers/dolj/meta.json": {
+   "sha256": "a066c811bfadcb8690e8cef0c050f9be95efacd31b2c4dcca01c109a41678922",
+   "bytes": 2545
+  },
+  "apps/web/public/data/layers/dolj/ndvi.json": {
+   "sha256": "0f5b1046465737acd8387274f76bf069ec43c9ae44a65f09075bfb818169b2dd",
+   "bytes": 3204,
+   "catalog": "modis_ndvi"
+  },
+  "apps/web/public/data/layers/dolj/scenarios.json": {
+   "sha256": "717511a30b02cc03bdf3a32ec64d2056d35523052b2615246bb082055336a345",
+   "bytes": 2838,
+   "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/dolj/soil.json": {
+   "sha256": "6199d29ee81985d5cbdb3a962e2b2e246e2430de2d594ad7a1884ad3fc8d8614",
+   "bytes": 1370,
+   "catalog": "soilgrids"
+  },
+  "apps/web/public/data/layers/dolj/terrain.json": {
+   "sha256": "f9486a2dfaa5046207345dbd1380117fc3062faa0bf3ee722f63f0091bb4efe9",
+   "bytes": 137,
+   "catalog": "srtm"
+  },
+  "apps/web/public/data/layers/dolj/weather.json": {
+   "sha256": "89ad5aa3da8a1ac37125c1a9ff21880e621cd808842f62d0191e35377d0fb064",
+   "bytes": 564711,
+   "catalog": "power"
+  },
+  "apps/web/public/data/layers/dolj/yield_calib.json": {
+   "sha256": "7cea98ddb8ff1427a23f03acbbc7aca21b3e2ce44b9c8aefc7987f44ff8fb4c8",
+   "bytes": 634
+  },
+  "apps/web/public/data/layers/iowa/cropmap.json": {
+   "sha256": "879b4ee5ad07cac829f8f240055e3279fc3e555d2de26ee53155dc4eac8f99e1",
+   "bytes": 254678
+  },
+  "apps/web/public/data/layers/iowa/cropmap_meta.json": {
+   "sha256": "2a907921609dd236a378e2c277f12899c28fcc97b3be2bc0593642a54f13c338",
+   "bytes": 1222
+  },
+  "apps/web/public/data/layers/iowa/hls_ndvi.json": {
+   "sha256": "b5546a4fe3f0955f24c41991d5d34ec6dc78ebaf9cf434961164ecea11f2664f",
+   "bytes": 10874
+  },
+  "apps/web/public/data/layers/iowa/meta.json": {
+   "sha256": "327711b446f5275a10ded69ac59497ee8f7ce7ac962de46a7791b890574d1dcb",
+   "bytes": 2232
+  },
+  "apps/web/public/data/layers/iowa/ndvi.json": {
+   "sha256": "3100e5ed4d8944963d5a63b76d70ce89b528bed1dcae23554ecc2670dec80560",
+   "bytes": 3201,
+   "catalog": "modis_ndvi"
+  },
+  "apps/web/public/data/layers/iowa/scenarios.json": {
+   "sha256": "b2b06406585de67519f5f28c80cb1e1f427802f9b265e3dc8c93a495facf0738",
+   "bytes": 2827,
+   "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/iowa/soil.json": {
+   "sha256": "60190c3910407cef2d482867bf74ffae41827d831cd1c3a89087a54bbc5c0c9a",
+   "bytes": 1370,
+   "catalog": "soilgrids"
+  },
+  "apps/web/public/data/layers/iowa/terrain.json": {
+   "sha256": "e8d2236852d1b1defa6b675fab0d1dab1926e9199a6d68ce8f046a564914d2f4",
+   "bytes": 137,
+   "catalog": "srtm"
+  },
+  "apps/web/public/data/layers/iowa/weather.json": {
+   "sha256": "e06b7b30b404614612fc73c92d13ddfd94730f1b9853c66431c996f5e3aa7c96",
+   "bytes": 572657,
+   "catalog": "power"
+  },
+  "apps/web/public/data/layers/iowa/yield_calib.json": {
+   "sha256": "a6b93f3eb5914960e1eec1ed2ad4896f98e91c951673a1df7f8a7c906246874c",
+   "bytes": 425
+  },
+  "apps/web/public/data/layers/kansas/meta.json": {
+   "sha256": "1b8652a0d12023d837c00fd1f902a928edd78bc85c46fe3014d5c5c6503f04ee",
+   "bytes": 2251
+  },
+  "apps/web/public/data/layers/kansas/ndvi.json": {
+   "sha256": "ef10ed8234867c6507824450c01ea323c69490a5ddaa3e25b9478a456c230102",
+   "bytes": 3198,
+   "catalog": "modis_ndvi"
+  },
+  "apps/web/public/data/layers/kansas/scenarios.json": {
+   "sha256": "99a5e3678f9176475cd53b54bab89e1b65dcb6845f52b669f82d1d398446fdfc",
+   "bytes": 2835,
+   "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/kansas/soil.json": {
+   "sha256": "76272e6184660a0f3f8aa10987d03e8d87f19b601ed9b1c60004aa70e5e95218",
+   "bytes": 1369,
+   "catalog": "soilgrids"
+  },
+  "apps/web/public/data/layers/kansas/terrain.json": {
+   "sha256": "09ec64cb55e143e3825bcc38f7c9c7bf1d40208cae67e0e3e785da7ca23f1753",
+   "bytes": 137,
+   "catalog": "srtm"
+  },
+  "apps/web/public/data/layers/kansas/weather.json": {
+   "sha256": "a882fe13758cbc2e99a8b5de2dc3ffbb84e802c67df811f2472414ff10a53688",
+   "bytes": 572962,
+   "catalog": "power"
+  },
+  "apps/web/public/data/layers/kansas/yield_calib.json": {
+   "sha256": "8d7c02932a4d467f475b43349a03112ac31ec2cbfc51d4f3e1ccf65d408b353a",
+   "bytes": 425
+  },
+  "apps/web/public/data/layers/teleorman/meta.json": {
+   "sha256": "3a1988bd2f679db6faafcbaaba55b19e25e9e21185acb46fb6676d6cf3b5f14e",
+   "bytes": 2463
+  },
+  "apps/web/public/data/layers/teleorman/ndvi.json": {
+   "sha256": "1593982b79d06482dc3f73cf3eb5c6fda73b6231b7830c6ffbcc2cff23fcf4b1",
+   "bytes": 3197,
+   "catalog": "modis_ndvi"
+  },
+  "apps/web/public/data/layers/teleorman/scenarios.json": {
+   "sha256": "c84a5b3f2d899c99467729e2845cd27b7ad8b5423ddf64eb44dce79ed011715c",
+   "bytes": 2838,
+   "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/teleorman/soil.json": {
+   "sha256": "dcb52df640fa7fdf1d80d767939b78f1c6251fb6adada5eadd21a31c00e9a55a",
+   "bytes": 1370,
+   "catalog": "soilgrids"
+  },
+  "apps/web/public/data/layers/teleorman/terrain.json": {
+   "sha256": "ac564ad235a4c323e4310916c70809f61fee483b4fd955e425e2d2d1d3da2a4e",
+   "bytes": 136,
+   "catalog": "srtm"
+  },
+  "apps/web/public/data/layers/teleorman/weather.json": {
+   "sha256": "da3c71ed419edb5aab0a02ebb14e1b9da58b3265b964504e023f1973f6810485",
+   "bytes": 564368,
+   "catalog": "power"
+  },
+  "apps/web/public/data/layers/teleorman/yield_calib.json": {
+   "sha256": "06a5df70e49e04d2fecd26f40e192d60e516231bca60487d3a2523a7b0b82c75",
+   "bytes": 548
+  },
+  "apps/web/public/data/layers/vaslui/meta.json": {
+   "sha256": "7fcbdfc71e96101bc0d41aa664331175bfd0fbfd3da452b85d9954c6869d4c47",
+   "bytes": 2465
+  },
+  "apps/web/public/data/layers/vaslui/scenarios.json": {
+   "sha256": "f542c426d4ae3352ca2a9d9d170af4533086cf460c38e95b2aea25f0beb206e5",
+   "bytes": 2843,
+   "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/vaslui/soil.json": {
+   "sha256": "33286553bb65a2999702dfdb29821fe4e1a9c4b5b3e85a1ad246f52166ebe2d4",
+   "bytes": 1369,
+   "catalog": "soilgrids"
+  },
+  "apps/web/public/data/layers/vaslui/terrain.json": {
+   "sha256": "f44420227a9dc737623e9798f65c2118dc3778411510978f4805850a0a6ee448",
+   "bytes": 137,
+   "catalog": "srtm"
+  },
+  "apps/web/public/data/layers/vaslui/weather.json": {
+   "sha256": "4cbf96cb9642c7872cc4daa47f3ec185e87f6d971569208b57586fdad4e9bab4",
+   "bytes": 564736,
+   "catalog": "power"
+  },
+  "apps/web/public/data/layers/vaslui/yield_calib.json": {
+   "sha256": "0481942b962fad0ba4bc67d7724b34a6634a72323e2540c7cf568ab3f6584199",
+   "bytes": 590
+  },
+  "apps/web/public/data/quant_params.json": {
+   "sha256": "1782ca888c17fe0849039166d17db7214092331d55def817aaebf2fe82b135d6",
+   "bytes": 3909,
+   "catalog": "quant_params"
+  },
+  "apps/web/public/data/validation/baragan.json": {
+   "sha256": "2b847f59c9a6b2d6467ec42c702da866142bd30029625d6f813b7fa18bc171af",
+   "bytes": 10875
+  },
+  "apps/web/public/data/validation/dolj.json": {
+   "sha256": "892e98b95c503b7c65f7506f93f546d525fa7b04a4ebad835654ace506af080f",
+   "bytes": 10179
+  },
+  "apps/web/public/data/validation/iowa.json": {
+   "sha256": "c40460375c7502b1a0ad603119f7addb3accced610b78482c99df7db154607f7",
+   "bytes": 1552
+  },
+  "apps/web/public/data/validation/kansas.json": {
+   "sha256": "0598fe095fd381f288b582ae20bde1ad027ffdfc99cf9817cce55be0a8ef284a",
+   "bytes": 1513
+  },
+  "apps/web/public/data/validation/summary.json": {
+   "sha256": "6b2c2e14252c1363885d40ddf03d8240a1d97850b827d8de382001529858ceb8",
+   "bytes": 10621
+  },
+  "apps/web/public/data/validation/teleorman.json": {
+   "sha256": "50f5b5553c9594cf1d4815a5cf1e07deb3bb3b7df3d2b4f0782548a29dc43199",
+   "bytes": 10319
+  },
+  "apps/web/public/data/validation/vaslui.json": {
+   "sha256": "4b364e30bd56578c3d39b436497cf2f28d9d9e37d88179bf97c4b4f1a0f6b4c8",
+   "bytes": 9256
+  },
+  "pipeline/quant/data/pinksheet_annual.json": {
+   "sha256": "5c8e5ff085390d282926b3c3aadd7dd9eacb39d03b6f2df7a806e6ef6173fa38",
+   "bytes": 38796,
+   "catalog": "quant_params"
+  }
+ }
+}

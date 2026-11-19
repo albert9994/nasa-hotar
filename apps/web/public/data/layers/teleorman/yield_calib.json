@@ -1,0 +1,19 @@
+{
+  "calib": {
+    "barley": 0.83,
+    "maize": 1.079,
+    "pea": 0.788,
+    "sunflower": 0.885,
+    "wheat": 0.769
+  },
+  "calibMethod": "recent 2016-2025 observed / simulated mean, log-ratio shrunk by n/(n+5), 0.5..2.0",
+  "source": "hotar-core examples/calibrate_yields.rs vs validation/<farm>.json (county yields)",
+  "yieldVar": {
+    "maize": 0.746,
+    "pea": 1.098,
+    "sorghum": 2.0,
+    "soybean": 0.716,
+    "sunflower": 1.274
+  },
+  "yieldVarMethod": "cvObs(quadratic-detrended county) x 1.4 / cvSim, 0.3..2.0, n >= 10 and r >= 0.2"
+}

@@ -143,12 +143,64 @@ pub fn et0_day(
     }
 }
 
+/// Share of a temperature shift carried by the dew point: over land, relative humidity falls as the climate warms
+/// (specific humidity rises less than Clausius-Clapeyron; Byrne & O'Gorman 2018, PNAS 115:4863), so a +1 C shift
+/// moves the dew point by about +0.8 C.
+pub const DEW_SHIFT: f64 = 0.8;
+
+/// `et0_day` with the actual vapour pressure from the dew point when it is known (FAO-56 Eq. 14, the preferred
+/// method), else from the mean relative humidity (Eq. 19).
+#[allow(clippy::too_many_arguments)]
+pub fn et0_day_dew(
+    tmax: f64,
+    tmin: f64,
+    rad: f64,
+    rh: f64,
+    wind: f64,
+    tdew: f64,
+    lat_deg: f64,
+    elev_m: f64,
+    doy: usize,
+) -> f64 {
+    if !(tdew.is_finite() && wind.is_finite()) {
+        return et0_day(tmax, tmin, rad, rh, wind, lat_deg, elev_m, doy);
+    }
+    let tmean = 0.5 * (tmax + tmin);
+    if tmean <= -5.0 {
+        return 0.0;
+    }
+    let es = 0.5 * (sat_vp(tmax) + sat_vp(tmin));
+    let ea = sat_vp(tdew.min(tmax)).min(es);
+    let ra = extraterrestrial_radiation(lat_deg, doy as f64);
+    (penman_monteith_with_ea(tmax, tmin, ea, wind, rad, ra, elev_m).clamp(0.0, 12.0)
+        * POWER_ET0_BIAS)
+        .clamp(0.1, 12.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     /// FAO-56 Example 18: Brussels (50.80 N, 100 m), 6 July. Tmax 21.5, Tmin 12.3, ea 1.409 kPa, u2 2.078 m/s,
     /// Rs 22.07 MJ m-2 d-1, Ra 41.09: ET0 = 3.9 mm/day.
+    #[test]
+    fn dew_point_form_matches_fao56_example_and_rises_with_drier_air() {
+        // FAO-56 Example 18 has ea = 1.409 kPa, i.e. a dew point of about 12.0 C
+        let ra = extraterrestrial_radiation(50.80, 187.0);
+        let book =
+            penman_monteith_with_ea(21.5, 12.3, 1.409, 2.078, 22.07, ra, 100.0) * POWER_ET0_BIAS;
+        let dew = et0_day_dew(21.5, 12.3, 22.07, f64::NAN, 2.078, 12.0, 50.80, 100.0, 187);
+        assert!((dew - book).abs() < 0.1, "{dew} vs {book}");
+        let drier = et0_day_dew(21.5, 12.3, 22.07, f64::NAN, 2.078, 6.0, 50.80, 100.0, 187);
+        assert!(drier > dew);
+        // without a dew point it falls back to the RH form
+        let rh = et0_day(21.5, 12.3, 22.07, 73.5, 2.078, 50.80, 100.0, 187);
+        assert_eq!(
+            et0_day_dew(21.5, 12.3, 22.07, 73.5, 2.078, f64::NAN, 50.80, 100.0, 187),
+            rh
+        );
+    }
+
     #[test]
     fn fao56_example_18() {
         let ra = extraterrestrial_radiation(50.80, 187.0);
