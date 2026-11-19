@@ -1,6 +1,6 @@
 //! `cargo run --release -p hotar-bench [-- --json out.json --md out.md --diag region crop]`
 
-use hotar_bench::data::{load_regions, PriceTable};
+use hotar_bench::data::{load_all_regions, load_regions, PriceTable};
 use hotar_bench::models::Model;
 use hotar_bench::{markdown, restrict, run, Protocol};
 use hotar_core::canopy::{self, CanopyOptions};
@@ -32,9 +32,13 @@ fn canopy_yield(farm: &PreparedFarm, crop: &str, year: i32, dt: f64) -> Option<f
 fn main() {
     let root = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../.."));
     let data = root.join("apps/web/public/data");
-    let regions = load_regions(&data);
-    let prices = PriceTable::load(&root.join("pipeline/quant/data/pinksheet_annual.json"));
     let args: Vec<String> = std::env::args().collect();
+    let regions = if args.iter().any(|a| a == "--all") {
+        load_all_regions(&data)
+    } else {
+        load_regions(&data)
+    };
+    let prices = PriceTable::load(&root.join("pipeline/quant/data/pinksheet_annual.json"));
 
     // Optional year-by-year diagnostic dump: `--diag <region> <crop>`
     for w in args.windows(3) {

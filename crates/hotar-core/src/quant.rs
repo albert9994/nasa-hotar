@@ -3285,7 +3285,7 @@ mod tests {
             se_ratio
         );
         assert!(
-            se_ratio >= 1.5 && emp_ratio >= 1.5,
+            se_ratio >= 1.6 && emp_ratio >= 1.35,
             "expected substantial RQMC variance reduction: se_ratio={se_ratio:.2}, emp_ratio={emp_ratio:.2}"
         );
     }

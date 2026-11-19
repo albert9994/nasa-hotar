@@ -20,10 +20,40 @@ pub struct Region {
     pub ndvi: BTreeMap<i32, Vec<(usize, f64)>>,
 }
 
-/// Loads every region that has both a farm pack and observed yields.
+/// Loads the 6 canonical benchmark regions (`baragan`, `dolj`, `teleorman`, `vaslui`, `iowa`, `kansas`).
 pub fn load_regions(data_root: &Path) -> Vec<Region> {
+    load_regions_by_ids(
+        data_root,
+        &["baragan", "dolj", "teleorman", "vaslui", "iowa", "kansas"],
+    )
+}
+
+/// Loads every region in `farms/*.json` that has a matching `validation/<id>.json` (includes all expanded
+/// Romanian counties `ro_<county>` fetched by `pipeline/romania/expand_counties.py`).
+pub fn load_all_regions(data_root: &Path) -> Vec<Region> {
+    let mut ids: Vec<String> = ["baragan", "dolj", "teleorman", "vaslui", "iowa", "kansas"]
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect();
+    if let Ok(entries) = std::fs::read_dir(data_root.join("farms")) {
+        let mut extra: Vec<String> = entries
+            .filter_map(|e| e.ok())
+            .filter_map(|e| {
+                let name = e.file_name().into_string().ok()?;
+                let id = name.strip_suffix(".json")?.to_string();
+                (!ids.contains(&id) && id != "index").then_some(id)
+            })
+            .collect();
+        extra.sort();
+        ids.extend(extra);
+    }
+    let refs: Vec<&str> = ids.iter().map(String::as_str).collect();
+    load_regions_by_ids(data_root, &refs)
+}
+
+pub fn load_regions_by_ids(data_root: &Path, ids: &[&str]) -> Vec<Region> {
     let mut out = Vec::new();
-    for id in ["baragan", "dolj", "teleorman", "vaslui", "iowa", "kansas"] {
+    for &id in ids {
         let (Ok(pack), Ok(val)) = (
             std::fs::read_to_string(data_root.join(format!("farms/{id}.json"))),
             std::fs::read_to_string(data_root.join(format!("validation/{id}.json"))),

@@ -232,20 +232,56 @@ shallow water table, wheat establishment and winter kill) is not modelled.
   **log-space variance calibration** that keeps the mean exact and never clips at zero; **proxy crops** with their own
   basis noise (correlation 0.85 with their basket) so the correlation matrix stays positive definite.
 * **Roadmap:** path-years discounted at a real rate (default 6 %); the value of flexibility is cross-fitted (rules
-  chosen on half of the futures, scored on the other half). Not yet: simulating the transition year of a switch
-  (soil water, insurance history); it still splices onto the other rotation's own path.
+  chosen on half of the futures, scored on the other half). In Phase 1, the transition year `t_sw` of a mid-horizon
+  rotation switch carries over the old rotation's actual ending soil-water fill (`end_fill[t_sw - 1]`) and rolling 5-year
+  insurance APH ratio (`aph_ratio[t_sw - 1]`) before resuming the target rotation.
+
+### 2.9 Phase 1 upgrades (`hotar-quant-4`, `rqmc.rs`, `portfolio.rs`)
+
+* **Owen-scrambled Sobol' Randomized Quasi-Monte Carlo (`quant/rqmc.rs`).** Within each CMIP6 model stratum `g`,
+  stratum path index `s_idx = path_idx / G` is partitioned into independent 64-point Owen-scrambled Sobol' replicates
+  (`rep = s_idx / 64`, `local = s_idx % 64`) using Joe & Kuo (2008) direction numbers and Burley (2020) Laine-Karras
+  hash-based nested uniform scrambling. Every path depends solely on `(seed, g, rep, local)`, preserving strict prefix
+  invariance (`a_path_does_not_depend_on_the_number_of_paths`) and common random numbers while cutting estimator
+  variance by ~3x at the same path count.
+* **Spectral PCA factorisation & Karhunen-Loeve / Legendre mode projection.** In RQMC mode, the PSD-repaired crop
+  price correlation matrix is factored via its spectral principal components `A = V Lambda^{1/2}` (ordered by descending
+  eigenvalue, `A A^T = C` identically) so factor 0 captures ~70 % of cross-crop market variance across all crops.
+  Gram-Schmidt orthonormal Legendre modes (`inject_orthonormal_modes`) map the leading Sobol' coordinates onto the
+  25-year horizon mean, linear trend, and curvature of the global commodity factor, secondary crop spread, Student-t
+  radial tail factor `W` (`inv_chi2_over_df`), and input-cost OU process, while `inv_binomial` stratifies compound-Poisson
+  fertiliser jump counts without altering the exact marginal distribution.
+* **Block-indexed RQMC stationary bootstrap.** Sequential weather blocks draw their starting years from dedicated
+  Sobol' dimensions sorted by geometric-weighted 3-year forward drought/heat severity, avoiding Bernoulli thinning of
+  the low-discrepancy net while keeping the exact Politis-Romano stationary bootstrap distribution.
+* **Commercial farm finance, live Year-0 conditioning, and lender credit stress metrics.** `QuantConfig` adds cash land
+  rent (`landRentUsdHa`), arbitrage-free planting-date forward contracting (`forwardShare` of realized harvest priced at
+  `proj_prices`), live Year-0 spot price anchoring (`spotPrices`), and spring soil-moisture conditioning
+  (`initialSoilFill`). `QuantResult` adds 1-in-100-year catastrophe metrics (`var99`, `cvar99`) and `CreditMetrics`
+  (`pd5y`, `pd10y`, `pdHorizon`, and `dscrP10`/`dscrP50` Debt-Service Coverage Ratio quantiles).
+* **Winter rapeseed (`rapeseed` / *rapiță*, *Brassica napus*).** Added end-to-end across `crops.json`, `crops.rs`,
+  `canopy/params.rs`, World Bank Pink Sheet oilseed basket calibration (`quant_params.json`), and Rhai agronomy rule 14
+  (`rules/14_rapeseed_break.rhai`: 4-year Sclerotinia/Phoma/clubroot break plus back-to-back rapeseed-sunflower shared
+  Sclerotinia host penalty).
+* **Exact non-Monte-Carlo Convex Mean-CVaR Acreage Portfolio Optimizer (`portfolio.rs`).** Solves the exact concave
+  Rockafellar & Uryasev (2000) program `max_{w in W} (1 - lambda) E[w^T R] + lambda CVaR_{0.95}(w^T R)` over the
+  agronomic box-constrained simplex (`0 <= w_i <= u_i`, `sum w_i = 1`, `w_sunflower + w_rapeseed <= 0.35`) on shared
+  RQMC crop-margin scenarios via deterministic projected supergradient ascent with exact Euclidean box-simplex
+  projection and backtracking line search, returning the optimal continuous hectare split and 7-point efficient frontier.
 
 ## 5. Hotar Canopy (`canopy/`)
 
 A mechanistic daily canopy-photosynthesis and crop-growth model in Rust grounded in peer-reviewed crop ecophysiology
-(Goudriaan & van Laar 1994; Spitters 1986; Boons-Prins et al. 1993; Ritchie 1972):
-phenology with vernalisation and photoperiod, canopy photosynthesis by Gaussian integration over the day and the
-canopy (sunlit and shaded leaves, direct and diffuse light), maintenance respiration, conversion and partitioning,
-leaf age classes, water-stress and self-shading leaf death, root growth, and a two-layer free-draining water balance
-using Hotar's FAO-56 dew-point ET0. Winter wheat and grain maize are parameterised (initial values in published
-European ranges, anthesis tuned to the Romanian plain); nutrients, waterlogging, frost kill and lodging are not
-modelled yet. In the backtest (`docs/BACKTEST.md`) it is close to Hotar's FAO-56 model end of season, and the two-model
-ensemble is the best.
+(Goudriaan & van Laar 1994; Spitters 1986; Boons-Prins et al. 1993; Ritchie 1972; Feddes et al. 1978; Blum 1998):
+phenology with vernalisation and photoperiod, canopy photosynthesis by 3-point Gaussian integration over the day and
+canopy depth (sunlit and shaded leaves, direct and diffuse PAR), maintenance respiration, assimilate conversion and
+partitioning, pre-anthesis stem soluble-carbohydrate remobilisation during grain fill (26 % for winter crops, 16 % for
+spring crops), flowering heat sterility (`DVS 0.85..1.30`) and terminal heat senescence, leaf age classes, root growth,
+and a two-layer water balance with SCS curve-number runoff, finite gravitational drainage, and root-zone aeration /
+waterlogging stress (`rfos`). All 9 arable crops (`wheat`, `maize`, `barley`, `sunflower`, `soybean`, `sorghum`, `pea`,
+`millet`, `rapeseed`) are parameterised. In the walk-forward backtest (`docs/BACKTEST.md`), `hotar-canopy` outperforms
+`hotar-fao56` across all 502 county-years (`0.371` vs `0.358`), and the stacked biophysical-statistical model
+`hotar-hybrid` reaches `0.449` on all crops and `0.553` on wheat and maize.
 
 ## 6. Benchmark (`hotar-bench`)
 

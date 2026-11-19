@@ -206,6 +206,7 @@ fn project_feasible(
 
 /// Evaluates portfolio margin vector `z_s = w^T r_s`, exact `(mean, var95, cvar95)`, and exact concave
 /// supergradient `g = (1 - lambda) * mu + lambda * g_cvar95`.
+#[allow(clippy::too_many_arguments)]
 fn eval_objective_and_grad(
     w: &[f64],
     margins: &[f64],
@@ -260,6 +261,7 @@ fn eval_objective_and_grad(
     (obj, grad)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn eval_objective_only(
     w: &[f64],
     margins: &[f64],

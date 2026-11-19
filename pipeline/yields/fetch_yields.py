@@ -36,6 +36,7 @@ RO_CROPS: dict[str, str] = {
     "barley": "Orz si orzoaica",
     "maize": "Porumb boabe",
     "sunflower": "Floarea soarelui",
+    "rapeseed": "Rapita",
     "soybean": "Soia boabe",
     "pea": "Mazare boabe",
     "sorghum": "Sorg",
