@@ -9,7 +9,7 @@ Acest document conține răspunsurile scurte, directe și susținute de cifre la
 
 ## Cele 12 Întrebări Grele ale Juriului (Short, Punchy Answers)
 
-### 1. „Isn't this just another crop model? Why not just run DSSAT, APSIM, or AquaCrop?"
+### 1. „Isn't this just another crop model? Why not just run a traditional plot-level research crop simulator?"
 **Answer:** Traditional crop models answer *"How many tons/ha will I get next year?"*—and they take seconds per run on a desktop. Hotar answers a fundamentally different question: **"How much climate and market stress can your rotation absorb before your farm breaks?"** (the **Adaptation Margin**). Because our FAO-56/33 + Schlenker–Roberts engine is compiled to **Rust/WASM**, it simulates a 25-year rotation in **< 2 milliseconds** right in the browser, enabling live warming sliders, an 11×11 failure frontier (121 climates), a ~250-rotation optimizer, and **1,000 Monte Carlo futures (2026–2050)** in under 2 seconds—something impossible with heavyweight desktop crop models.
 
 ### 2. „How accurate is a simplified water-and-heat screening model compared to real farm yields?"

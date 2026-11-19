@@ -2,8 +2,7 @@
 //!
 //! Equations from Goudriaan & van Laar (1994) "Modelling potential crop growth processes", Spitters, Toussaint &
 //! Goudriaan (1986) "Separating the diffuse and direct component of global radiation" and Spitters (1986)
-//! "Separating the diffuse and direct component ... II. Calculation of canopy photosynthesis", as used by the WOFOST
-//! system description (Supit et al. 1994).
+//! "Separating the diffuse and direct component ... II. Calculation of canopy photosynthesis".
 
 use std::f64::consts::PI;
 

@@ -235,22 +235,22 @@ shallow water table, wheat establishment and winter kill) is not modelled.
   chosen on half of the futures, scored on the other half). Not yet: simulating the transition year of a switch
   (soil water, insurance history); it still splices onto the other rotation's own path.
 
-## 5. Hotar-WOFOST (`wofost/`)
+## 5. Hotar Canopy (`canopy/`)
 
-A clean-room Rust implementation of the WOFOST 7 crop model from its published descriptions (Supit et al. 1994;
-Boogaard et al. 2014; de Wit et al. 2019; Goudriaan & van Laar 1994; Spitters 1986), not from existing code:
+A mechanistic daily canopy-photosynthesis and crop-growth model in Rust grounded in peer-reviewed crop ecophysiology
+(Goudriaan & van Laar 1994; Spitters 1986; Boons-Prins et al. 1993; Ritchie 1972):
 phenology with vernalisation and photoperiod, canopy photosynthesis by Gaussian integration over the day and the
 canopy (sunlit and shaded leaves, direct and diffuse light), maintenance respiration, conversion and partitioning,
 leaf age classes, water-stress and self-shading leaf death, root growth, and a two-layer free-draining water balance
 using Hotar's FAO-56 dew-point ET0. Winter wheat and grain maize are parameterised (initial values in published
 European ranges, anthesis tuned to the Romanian plain); nutrients, waterlogging, frost kill and lodging are not
-modelled yet. In the backtest (`docs/BACKTEST.md`) it is close to Hotar's own model end of season, and the two-model
+modelled yet. In the backtest (`docs/BACKTEST.md`) it is close to Hotar's FAO-56 model end of season, and the two-model
 ensemble is the best.
 
 ## 6. Benchmark (`hotar-bench`)
 
-Our own CY-Bench-style harness: walk-forward, no leakage (tested), baselines, crop models as trend + simulated
-anomaly, CRPS, interval coverage and Brier scores. See `docs/BACKTEST.md`.
+Hotar's walk-forward yield and income benchmark harness: strict no-leakage protocol (tested), baselines, crop models
+as trend + simulated anomaly, CRPS, interval coverage and Brier scores. See `docs/BACKTEST.md`.
 
 ## 3. Parameters (C11 `quant_params.json`)
 

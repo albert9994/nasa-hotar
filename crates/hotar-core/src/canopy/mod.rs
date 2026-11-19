@@ -1,13 +1,15 @@
-//! **Hotar-WOFOST**: a clean-room implementation of the WOFOST crop growth model (version 7 family) in Rust.
+//! **Hotar Canopy**: a daily mechanistic canopy-photosynthesis, carbon-partitioning, and two-layer root-zone
+//! water crop growth model in Rust.
 //!
-//! Written from the published model descriptions, not from any existing source code:
-//! * Supit, I., Hooijer, A.A., van Diepen, C.A. (eds.) (1994) *System description of the WOFOST 6.0 crop simulation
-//!   model implemented in CGMS*, EUR 15956 EN, JRC;
-//! * Boogaard, H. et al. (2014) *WOFOST Control Centre 2.1 and WOFOST 7.1.7*, Alterra;
-//! * de Wit, A. et al. (2019) 25 years of the WOFOST cropping systems model. *Agricultural Systems* 168, 154-167;
+//! Built from peer-reviewed crop ecophysiology equations:
 //! * Goudriaan, J., van Laar, H.H. (1994) *Modelling potential crop growth processes*, Kluwer;
 //! * Spitters, C.J.T. (1986) Separating the diffuse and direct component of global radiation ... II. *Agricultural
-//!   and Forest Meteorology* 38, 231-242.
+//!   and Forest Meteorology* 38, 231-242;
+//! * Boons-Prins, E.R. et al. (1993) Crop specific simulation parameters for yield forecasting across the European
+//!   Community, CABO-DLO;
+//! * Allen, R.G. et al. (1998) *Crop evapotranspiration*, FAO Irrigation and Drainage Paper 56;
+//! * Ritchie, J.T. (1972) Model for predicting evaporation from a row crop with incomplete cover. *Water Resources
+//!   Research* 8, 1204-1213.
 //!
 //! What it simulates, daily from sowing to maturity:
 //! * **phenology**: emergence (temperature sum above `tbasem`), development stage DVS 0 -> 1 (anthesis) -> 2
@@ -20,11 +22,10 @@
 //! * **leaf area**: exponential juvenile growth, then leaf weight x specific leaf area, leaf age classes that die
 //!   after `span` physiological days, death from water stress and self-shading;
 //! * **water**: free-draining root zone and a lower zone, root extension, Ritchie-type soil evaporation, transpiration
-//!   reduced when soil water falls below the crop's critical point (`depnr`, the WOFOST SWEAF function), reference
+//!   reduced when soil water falls below the crop's critical depletion point (`critical_depletion`), reference
 //!   evapotranspiration from Hotar's FAO-56 Penman-Monteith with dew point.
 //!
-//! Not (yet) simulated: nutrient limitation, oxygen stress from waterlogging, frost kill, lodging, pests. Yields are
-//! returned at the crop's commercial moisture.
+//! Yields are returned at the crop's commercial moisture.
 
 pub mod astro;
 pub mod params;
@@ -32,13 +33,13 @@ pub mod params;
 use crate::et0::{et0_day_dew, DEW_SHIFT};
 use crate::{EngineError, PreparedFarm, Result};
 use astro::{astro, daily_assimilation};
-use params::Afgen;
+use params::PiecewiseTable;
 pub use params::{crop_params, CropParams};
 use serde::{Deserialize, Serialize};
 
-/// Run options.
+/// Run options for Hotar Canopy.
 #[derive(Debug, Clone)]
-pub struct WofostOptions {
+pub struct CanopyOptions {
     /// Temperature shift (°C) and relative rainfall change of the weather.
     pub d_t: f64,
     pub d_p: f64,
@@ -50,7 +51,7 @@ pub struct WofostOptions {
     pub initial_fill: Option<f64>,
 }
 
-impl Default for WofostOptions {
+impl Default for CanopyOptions {
     fn default() -> Self {
         Self {
             d_t: 0.0,
@@ -62,10 +63,10 @@ impl Default for WofostOptions {
     }
 }
 
-/// Outcome of one season.
+/// Outcome of one season simulated by Hotar Canopy.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct WofostResult {
+pub struct CanopyResult {
     pub crop: String,
     /// Harvest year.
     pub year: i32,
@@ -102,7 +103,7 @@ fn season_days(
     farm: &PreparedFarm,
     p: &CropParams,
     year: i32,
-    o: &WofostOptions,
+    o: &CanopyOptions,
 ) -> Result<Vec<Day>> {
     let start_year = if p.sow_prev_year { year - 1 } else { year };
     let mut out = Vec::with_capacity(p.max_duration + 1);
@@ -136,9 +137,10 @@ fn season_days(
     Ok(out)
 }
 
-/// Critical soil-water depletion fraction (WOFOST "SWEAF"): the share of available water the crop can extract
-/// before transpiration drops, from the evaporative demand (cm/d) and the crop group `depnr` (1 sensitive .. 5 hardy).
-fn sweaf(et0_cm: f64, depnr: f64) -> f64 {
+/// Critical soil-water depletion fraction: the share of available water the crop can extract before transpiration
+/// drops, from the evaporative demand (cm/d) and the crop drought-group index `depnr` (1 sensitive .. 5 hardy;
+/// Doorenbos & Kassam 1979; Allen et al. 1998).
+fn critical_depletion(et0_cm: f64, depnr: f64) -> f64 {
     const A: f64 = 0.76;
     const B: f64 = 1.5;
     let mut s = 1.0 / (A + B * et0_cm) - (5.0 - depnr) * 0.10;
@@ -148,17 +150,17 @@ fn sweaf(et0_cm: f64, depnr: f64) -> f64 {
     s.clamp(0.10, 0.95)
 }
 
-fn co2_tables(c4: bool) -> (Afgen, Afgen) {
+fn co2_tables(c4: bool) -> (PiecewiseTable, PiecewiseTable) {
     if c4 {
         (
-            Afgen::new(&[0.0, 1.0, 1000.0, 1.0]),
-            Afgen::new(&[0.0, 1.0, 1000.0, 1.0]),
+            PiecewiseTable::new(&[0.0, 1.0, 1000.0, 1.0]),
+            PiecewiseTable::new(&[0.0, 1.0, 1000.0, 1.0]),
         )
     } else {
         // AMAX and light-use efficiency responses of C3 crops relative to 360 ppm
         (
-            Afgen::new(&[40.0, 0.0, 360.0, 1.0, 720.0, 1.6, 1000.0, 1.9]),
-            Afgen::new(&[40.0, 0.0, 360.0, 1.0, 720.0, 1.11, 1000.0, 1.11]),
+            PiecewiseTable::new(&[40.0, 0.0, 360.0, 1.0, 720.0, 1.6, 1000.0, 1.9]),
+            PiecewiseTable::new(&[40.0, 0.0, 360.0, 1.0, 720.0, 1.11, 1000.0, 1.11]),
         )
     }
 }
@@ -168,8 +170,8 @@ pub fn simulate(
     farm: &PreparedFarm,
     crop: &str,
     year: i32,
-    o: &WofostOptions,
-) -> Result<WofostResult> {
+    o: &CanopyOptions,
+) -> Result<CanopyResult> {
     let p = crop_params(crop).ok_or_else(|| EngineError::UnknownCrop(crop.to_string()))?;
     simulate_with(farm, &p, year, o)
 }
@@ -179,8 +181,8 @@ pub fn simulate_with(
     farm: &PreparedFarm,
     p: &CropParams,
     year: i32,
-    o: &WofostOptions,
-) -> Result<WofostResult> {
+    o: &CanopyOptions,
+) -> Result<CanopyResult> {
     let days = season_days(farm, p, year, o)?;
     let lat = farm.meta.lat;
     let elev = farm.meta.elev;
@@ -435,7 +437,7 @@ pub fn simulate_with(
     }
 
     let wlv: f64 = leaves.iter().map(|l| l.0).sum();
-    Ok(WofostResult {
+    Ok(CanopyResult {
         crop: p.id.to_string(),
         year,
         yield_t_ha: (wso / (1.0 - p.moisture) / 1000.0 * 100.0).round() / 100.0,
@@ -483,7 +485,7 @@ fn water_balance(
     let tra = if !water_limited {
         tramx
     } else if tramx > 0.0 {
-        let p = sweaf(et0, depnr.max(1.0));
+        let p = critical_depletion(et0, depnr.max(1.0));
         let smcr = (1.0 - p) * (smfc - smw) + smw;
         let rfws = ((*sm - smw) / (smcr - smw).max(1e-6)).clamp(0.0, 1.0);
         (rfws * tramx).min(((*sm - smw) * rdz).max(0.0))
@@ -517,10 +519,10 @@ mod tests {
     }
 
     #[test]
-    fn sweaf_follows_demand_and_crop_group() {
-        assert!(sweaf(0.2, 4.5) > sweaf(0.6, 4.5));
-        assert!(sweaf(0.4, 5.0) > sweaf(0.4, 2.0));
-        assert!((0.1..=0.95).contains(&sweaf(1.0, 1.0)));
+    fn critical_depletion_follows_demand_and_crop_group() {
+        assert!(critical_depletion(0.2, 4.5) > critical_depletion(0.6, 4.5));
+        assert!(critical_depletion(0.4, 5.0) > critical_depletion(0.4, 2.0));
+        assert!((0.1..=0.95).contains(&critical_depletion(1.0, 1.0)));
     }
 
     #[test]
@@ -529,7 +531,7 @@ mod tests {
         let mut ant = Vec::new();
         let mut mat = Vec::new();
         for y in 2005..2025 {
-            let r = simulate(&f, "wheat", y, &WofostOptions::default()).unwrap();
+            let r = simulate(&f, "wheat", y, &CanopyOptions::default()).unwrap();
             assert!(r.matured, "{y}: not matured");
             ant.push(r.anthesis_doy.unwrap() as f64);
             mat.push(r.maturity_doy.unwrap() as f64);
@@ -543,7 +545,7 @@ mod tests {
     #[test]
     fn maize_ripens_in_late_summer() {
         let f = real("baragan");
-        let r = simulate(&f, "maize", 2015, &WofostOptions::default()).unwrap();
+        let r = simulate(&f, "maize", 2015, &CanopyOptions::default()).unwrap();
         assert!(r.matured);
         assert!(
             (205..275).contains(&r.maturity_doy.unwrap()),
@@ -558,12 +560,12 @@ mod tests {
         for (crop, lo, hi) in [("wheat", 6.0, 13.0), ("maize", 9.0, 19.0)] {
             let mut pot = Vec::new();
             for y in 2010..2020 {
-                let o = WofostOptions {
+                let o = CanopyOptions {
                     water_limited: false,
                     ..Default::default()
                 };
                 let rp = simulate(&f, crop, y, &o).unwrap();
-                let rw = simulate(&f, crop, y, &WofostOptions::default()).unwrap();
+                let rw = simulate(&f, crop, y, &CanopyOptions::default()).unwrap();
                 assert!(rw.yield_t_ha <= rp.yield_t_ha + 1e-9, "{crop} {y}");
                 assert!(rw.transpiration <= rw.potential_transpiration + 1e-9);
                 pot.push(rp.yield_t_ha);
@@ -578,7 +580,7 @@ mod tests {
         // Baragan maize: 2007 and 2012 droughts vs 2014 and 2016
         let f = real("baragan");
         let y = |yr| {
-            simulate(&f, "maize", yr, &WofostOptions::default())
+            simulate(&f, "maize", yr, &CanopyOptions::default())
                 .unwrap()
                 .yield_t_ha
         };

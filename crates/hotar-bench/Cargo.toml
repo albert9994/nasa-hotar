@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
-description = "Hotar yield and income benchmark: public data, walk-forward protocol, probabilistic scores (our own CY-Bench-style harness)"
+description = "Hotar yield and income benchmark: public data, walk-forward protocol, probabilistic scores"
 
 [dependencies]
 hotar-core = { workspace = true, features = ["parallel"] }

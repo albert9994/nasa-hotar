@@ -4,7 +4,7 @@ use hotar_bench::data::{load_regions, PriceTable};
 use hotar_bench::models::Model;
 use hotar_bench::{markdown, restrict, run, Protocol};
 use hotar_core::season::simulate_season;
-use hotar_core::wofost::{self, WofostOptions};
+use hotar_core::canopy::{self, CanopyOptions};
 use hotar_core::{PreparedFarm, SimOptions};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -23,12 +23,12 @@ fn fao56(farm: &PreparedFarm, crop: &str, year: i32, dt: f64) -> Option<f64> {
         .map(|r| r.yield_t_ha)
 }
 
-fn wofost_yield(farm: &PreparedFarm, crop: &str, year: i32, dt: f64) -> Option<f64> {
-    let o = WofostOptions {
+fn canopy_yield(farm: &PreparedFarm, crop: &str, year: i32, dt: f64) -> Option<f64> {
+    let o = CanopyOptions {
         d_t: dt,
-        ..WofostOptions::default()
+        ..CanopyOptions::default()
     };
-    wofost::simulate(farm, crop, year, &o)
+    canopy::simulate(farm, crop, year, &o)
         .ok()
         .map(|r| r.yield_t_ha)
 }
@@ -55,7 +55,7 @@ fn main() {
                         / ys.len() as f64;
                     let mw = ys
                         .iter()
-                        .filter_map(|&y| wofost_yield(farm, crop, y, 0.0))
+                        .filter_map(|&y| canopy_yield(farm, crop, y, 0.0))
                         .sum::<f64>()
                         / ys.len() as f64;
                     means.lock().ok()?.insert(key, (mf, mw));
@@ -65,7 +65,7 @@ fn main() {
         };
         let (f, w) = (
             fao56(farm, crop, year, dt)?,
-            wofost_yield(farm, crop, year, dt)?,
+            canopy_yield(farm, crop, year, dt)?,
         );
         if m.0 <= 0.0 || m.1 <= 0.0 {
             return None;
@@ -76,11 +76,11 @@ fn main() {
         Model::Average,
         Model::Trend,
         Model::sim("hotar-fao56", Arc::new(fao56)),
-        Model::sim("hotar-wofost", Arc::new(wofost_yield)),
+        Model::sim("hotar-canopy", Arc::new(canopy_yield)),
         Model::sim("hotar-ensemble", Arc::new(ensemble)),
     ];
     let t = std::time::Instant::now();
-    // all crops (WOFOST covers wheat and maize so far) and the like-for-like comparison on wheat + maize
+    // all crops (Hotar Canopy covers wheat and maize so far) and the like-for-like comparison on wheat + maize
     let all = run(&regions, &models[..3], &prices, &Protocol::default());
     let wm = run(
         &restrict(&regions, &["wheat", "maize"]),

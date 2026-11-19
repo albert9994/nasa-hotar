@@ -18,7 +18,7 @@ pub mod soil;
 pub mod soil_health;
 pub mod stress;
 pub mod validate;
-pub mod wofost;
+pub mod canopy;
 
 /// Structured, language-neutral companion of an engine-produced English reason string: a stable `code` plus its
 /// variables (camelCase keys, flattened next to `code`). The UI renders it through i18n and falls back to the English text.

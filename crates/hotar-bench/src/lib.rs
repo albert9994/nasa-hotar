@@ -1,11 +1,11 @@
-//! **hotar-bench**: Hotar's own yield and income benchmark (in the spirit of CY-Bench, Paudel et al. 2025, built
-//! from primary public sources and our own protocol code).
+//! **hotar-bench**: Hotar's own yield and income benchmark (built from primary public sources and our own
+//! walk-forward protocol).
 //!
 //! * **Data** (`data`): every region with observed sub-national yields (`validation/<farm>.json`: INS TEMPO for
 //!   Romanian counties, USDA NASS for US counties), its weather record and soil (the farm pack, *with its yield
 //!   calibration removed* so nothing fitted on the test years leaks in), and World Bank Pink Sheet real prices.
 //! * **Tasks**:
-//!   * `endOfSeason` - estimate the yield of year Y knowing Y's weather (the CY-Bench task);
+//!   * `endOfSeason` - estimate the yield of year Y knowing Y's weather;
 //!   * `preSeason` - a probabilistic forecast of Y with no weather of Y (what Hotar's futures do);
 //!   * `revenue` - pre-season forecast of gross revenue (yield x real price), with price uncertainty.
 //! * **Protocol**: walk-forward. For each test year Y, models see only observed yields of years < Y (at least

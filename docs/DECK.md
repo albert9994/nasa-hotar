@@ -113,4 +113,4 @@ Real yield skill of the Rust engine against county yields: **TODO** (not yet com
 - **Free Light Site:** Instant browser WASM demo + 1-page printable plan for farmers worldwide.
 - **Farmer Pro (`~€199/yr`) & Advisor (`~€990/yr`):** Multi-parcel farm polygons, 10,000-path quant risk, bank/APIA PDF reports.
 - **Enterprise Terminal (`€10k–30k/yr`):** Regional VaR/CVaR portfolio map for agricultural banks, crop insurers, and input cooperatives.
-- **Next Technical Milestones:** Field boundary ingestion on HLS 30 m, `OpenET` irrigation cross-check, daily quantile-mapped CMIP6 + `CO₂` fertilization toggle, and swapping the screening core with `AquaCrop-OS` for parcel-level prescription.
+- **Next Technical Milestones:** Field boundary ingestion on HLS 30 m, `OpenET` irrigation cross-check, daily quantile-mapped CMIP6 + `CO₂` fertilization toggle, and expanding Hotar Canopy (`hotar-canopy`) for full parcel-level prescription.

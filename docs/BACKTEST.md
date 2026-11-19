@@ -1,7 +1,7 @@
 # Hotar backtest
 
-Out-of-sample test of every Hotar yield model against observed county yields, run by `hotar-bench`, our own
-CY-Bench-style harness (`crates/hotar-bench`). Re-run it with:
+Out-of-sample test of every Hotar yield model against observed county yields, run by `hotar-bench` (`crates/hotar-bench`).
+Re-run it with:
 
 ```bash
 cargo run --release -p hotar-bench -- --json docs/backtest.json --md docs/BACKTEST.tables.md
@@ -17,12 +17,12 @@ Data version (`apps/web/public/data/manifest.json`): `0ffd0f5420b23fd0`.
   and, pre-season, only weather before Y. The farm packs' own yield calibration (`calib`, `yieldVar`) is removed, since it
   was fitted on years that include the test years. A test checks that changing future yields does not change a forecast.
 * **Tasks:**
-  * end of season: yield of Y given Y's weather (the CY-Bench task);
+  * end of season: yield of Y given Y's weather;
   * pre-season: probability distribution of Y's yield with no weather of Y (what the app's futures do);
   * revenue: pre-season distribution of yield x real price (World Bank Pink Sheet, AR(1) price forecast from years before Y).
 * **Models:**
   * `average` and `trend` (OLS on the last 15 training years) as baselines;
-  * `hotar-fao56`, `hotar-wofost` and `hotar-ensemble`, each as **trend + simulated anomaly**: the technology
+  * `hotar-fao56`, `hotar-canopy` and `hotar-ensemble`, each as **trend + simulated anomaly**: the technology
     trend from observed yields, the year-to-year deviation from the crop model, scaled by a factor fitted on training
     years only (the JRC MARS decomposition).
 
@@ -76,7 +76,7 @@ Protocol: walk-forward 2006-2025, >= 12 training years, bad year < 85 % of trend
 | average | 183 | 36.9 | -0.049 | 20.4 | 0.585 | 0.71 | 0.22 |
 | hotar-ensemble | 183 | 25.6 | 0.494 | 14.5 | 0.792 | 0.847 | 0.134 |
 | hotar-fao56 | 183 | 26.2 | 0.473 | 14.5 | 0.743 | 0.809 | 0.124 |
-| hotar-wofost | 183 | 26.6 | 0.453 | 15 | 0.743 | 0.836 | 0.141 |
+| hotar-canopy | 183 | 26.6 | 0.453 | 15 | 0.743 | 0.836 | 0.141 |
 | trend | 183 | 36 | 0 | 19.5 | 0.716 | 0.82 | 0.206 |
 
 #### Pre-season (probabilistic, no weather of the year)
@@ -86,7 +86,7 @@ Protocol: walk-forward 2006-2025, >= 12 training years, bad year < 85 % of trend
 | average | 183 | 36.9 | -0.049 | 20.4 | 0.585 | 0.71 | 0.22 |
 | hotar-ensemble | 183 | 35.9 | 0.009 | 19.2 | 0.776 | 0.913 | 0.201 |
 | hotar-fao56 | 183 | 35.6 | 0.026 | 19.2 | 0.776 | 0.918 | 0.203 |
-| hotar-wofost | 183 | 36.1 | -0.003 | 19.2 | 0.77 | 0.907 | 0.202 |
+| hotar-canopy | 183 | 36.1 | -0.003 | 19.2 | 0.77 | 0.907 | 0.202 |
 | trend | 183 | 36 | 0 | 19.5 | 0.716 | 0.82 | 0.206 |
 
 #### Pre-season gross revenue (yield x real price)
@@ -96,14 +96,14 @@ Protocol: walk-forward 2006-2025, >= 12 training years, bad year < 85 % of trend
 | average | 183 | 39 | 0.054 | 22 | 0.683 | 0.76 | - |
 | hotar-ensemble | 183 | 39.9 | 0.01 | 21.9 | 0.77 | 0.852 | - |
 | hotar-fao56 | 183 | 39.6 | 0.025 | 21.9 | 0.787 | 0.858 | - |
-| hotar-wofost | 183 | 40.2 | -0.002 | 21.9 | 0.765 | 0.852 | - |
+| hotar-canopy | 183 | 40.2 | -0.002 | 21.9 | 0.765 | 0.852 | - |
 | trend | 183 | 40.1 | 0 | 22.2 | 0.76 | 0.831 | - |
 
 
 ## Reading
 
 * **The crop models carry real weather information.** End of season, `hotar-fao56` beats the trend by 36 % in MSE on
-  all crops (502 county-years) and 47 % on wheat and maize. The clean-room WOFOST, still uncalibrated, reaches 45 %. The
+  all crops (502 county-years) and 47 % on wheat and maize. Hotar Canopy, still uncalibrated, reaches 45 %. The
   two-model ensemble is the best on wheat and maize (49 %, CRPS 14.5 % of the mean yield) and has the best-calibrated
   intervals.
 * **Pre-season, nobody beats the trend by much**, as expected: without the season's weather, the trend and the
