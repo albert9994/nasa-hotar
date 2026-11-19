@@ -16,6 +16,8 @@ pub struct Region {
     pub farm: PreparedFarm,
     /// crop -> year -> observed yield, t/ha.
     pub observed: BTreeMap<String, BTreeMap<i32, f64>>,
+    /// year -> sorted `(doy, ndvi)` pairs from MODIS MOD13Q1 (empty when unavailable).
+    pub ndvi: BTreeMap<i32, Vec<(usize, f64)>>,
 }
 
 /// Loads every region that has both a farm pack and observed yields.
@@ -28,6 +30,30 @@ pub fn load_regions(data_root: &Path) -> Vec<Region> {
         ) else {
             continue;
         };
+        let pack_json: serde_json::Value = serde_json::from_str(&pack).unwrap_or_default();
+        let mut ndvi: BTreeMap<i32, Vec<(usize, f64)>> = BTreeMap::new();
+        if let Some(obj) = pack_json.get("ndvi").and_then(|n| n.as_object()) {
+            for (ys, arr) in obj {
+                let Ok(y) = ys.trim().parse::<i32>() else {
+                    continue;
+                };
+                if let Some(items) = arr.as_array() {
+                    let mut pts: Vec<(usize, f64)> = items
+                        .iter()
+                        .filter_map(|p| {
+                            let a = p.as_array()?;
+                            let doy = a.first()?.as_u64()? as usize;
+                            let val = a.get(1)?.as_f64()?;
+                            val.is_finite().then_some((doy, val))
+                        })
+                        .collect();
+                    pts.sort_by_key(|p| p.0);
+                    if !pts.is_empty() {
+                        ndvi.insert(y, pts);
+                    }
+                }
+            }
+        }
         let Ok(farm) = prepare_farm_json(&pack) else {
             continue;
         };
@@ -53,6 +79,7 @@ pub fn load_regions(data_root: &Path) -> Vec<Region> {
             id: id.to_string(),
             farm,
             observed,
+            ndvi,
         });
     }
     out

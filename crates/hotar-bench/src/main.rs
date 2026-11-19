@@ -1,17 +1,13 @@
-//! `cargo run --release -p hotar-bench [-- --json out.json --md out.md]`
+//! `cargo run --release -p hotar-bench [-- --json out.json --md out.md --diag region crop]`
 
 use hotar_bench::data::{load_regions, PriceTable};
 use hotar_bench::models::Model;
 use hotar_bench::{markdown, restrict, run, Protocol};
-use hotar_core::season::simulate_season;
 use hotar_core::canopy::{self, CanopyOptions};
+use hotar_core::season::simulate_season;
 use hotar_core::{PreparedFarm, SimOptions};
-use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
-
-/// Per (region, crop): mean yield of each model over the record, for the ensemble's relative anomalies.
-type MeanCache = Arc<Mutex<HashMap<(String, String), (f64, f64)>>>;
+use std::sync::Arc;
 
 fn fao56(farm: &PreparedFarm, crop: &str, year: i32, dt: f64) -> Option<f64> {
     let o = SimOptions {
@@ -38,50 +34,63 @@ fn main() {
     let data = root.join("apps/web/public/data");
     let regions = load_regions(&data);
     let prices = PriceTable::load(&root.join("pipeline/quant/data/pinksheet_annual.json"));
-    // two-model ensemble: each model's yield relative to its own mean over the record, averaged
-    let means: MeanCache = Arc::new(Mutex::new(HashMap::new()));
-    let ensemble = move |farm: &PreparedFarm, crop: &str, year: i32, dt: f64| -> Option<f64> {
-        let key = (farm.meta.id.clone(), crop.to_string());
-        let m = {
-            let cached = means.lock().ok()?.get(&key).copied();
-            match cached {
-                Some(m) => m,
-                None => {
-                    let ys: Vec<i32> = farm.record_years.clone();
-                    let mf = ys
-                        .iter()
-                        .filter_map(|&y| fao56(farm, crop, y, 0.0))
-                        .sum::<f64>()
-                        / ys.len() as f64;
-                    let mw = ys
-                        .iter()
-                        .filter_map(|&y| canopy_yield(farm, crop, y, 0.0))
-                        .sum::<f64>()
-                        / ys.len() as f64;
-                    means.lock().ok()?.insert(key, (mf, mw));
-                    (mf, mw)
+    let args: Vec<String> = std::env::args().collect();
+
+    // Optional year-by-year diagnostic dump: `--diag <region> <crop>`
+    for w in args.windows(3) {
+        if w[0] == "--diag" {
+            let (reg_id, crop) = (&w[1], &w[2]);
+            if let Some(r) = regions.iter().find(|r| &r.id == reg_id) {
+                println!(
+                    "DIAG {reg_id} {crop}: year  obs   fao56 canopy  ant  mat  tra/pot  vpd  heat  wlog  exc_mm"
+                );
+                if let Some(obs) = r.observed.get(crop) {
+                    for (&y, &ov) in obs {
+                        let f = fao56(&r.farm, crop, y, 0.0).unwrap_or(0.0);
+                        let c = canopy::simulate(&r.farm, crop, y, &CanopyOptions::default()).ok();
+                        let (cy, ant, mat, tr, vpd, hd, wl, exc) = c.map_or(
+                            (0.0, 0, 0, 0.0, 0.0, 0, 0, 0.0),
+                            |c| {
+                                let tr = if c.potential_transpiration > 1.0 {
+                                    c.transpiration / c.potential_transpiration
+                                } else {
+                                    0.0
+                                };
+                                (
+                                    c.yield_t_ha,
+                                    c.anthesis_doy.unwrap_or(0),
+                                    c.maturity_doy.unwrap_or(0),
+                                    tr,
+                                    c.flower_vpd_kpa,
+                                    c.heat_stress_days,
+                                    c.waterlog_days,
+                                    c.excess_water_mm,
+                                )
+                            },
+                        );
+                        println!(
+                            "  {y}  {ov:5.2}  {f:5.2}  {cy:5.2}  {ant:3}  {mat:3}   {tr:4.2}   {vpd:4.2}  {hd:3}   {wl:3}  {exc:6.1}"
+                        );
+                    }
                 }
             }
-        };
-        let (f, w) = (
-            fao56(farm, crop, year, dt)?,
-            canopy_yield(farm, crop, year, dt)?,
-        );
-        if m.0 <= 0.0 || m.1 <= 0.0 {
-            return None;
+            return;
         }
-        Some(0.5 * (f / m.0 + w / m.1))
-    };
+    }
+
+    let fao_fn: hotar_bench::models::SimFn = Arc::new(fao56);
+    let can_fn: hotar_bench::models::SimFn = Arc::new(canopy_yield);
     let models = vec![
         Model::Average,
         Model::Trend,
-        Model::sim("hotar-fao56", Arc::new(fao56)),
-        Model::sim("hotar-canopy", Arc::new(canopy_yield)),
-        Model::sim("hotar-ensemble", Arc::new(ensemble)),
+        Model::sim("hotar-fao56", fao_fn.clone()),
+        Model::sim("hotar-canopy", can_fn.clone()),
+        Model::ensemble("hotar-ensemble", fao_fn, can_fn),
+        Model::hybrid("hotar-hybrid"),
     ];
     let t = std::time::Instant::now();
-    // all crops (Hotar Canopy covers wheat and maize so far) and the like-for-like comparison on wheat + maize
-    let all = run(&regions, &models[..3], &prices, &Protocol::default());
+    // All models now cover every arable crop in the benchmark (all 9 crops in hotar-canopy + hotar-fao56)
+    let all = run(&regions, &models, &prices, &Protocol::default());
     let wm = run(
         &restrict(&regions, &["wheat", "maize"]),
         &models,
@@ -96,10 +105,11 @@ fn main() {
     );
     let rep = serde_json::json!({ "allCrops": all, "wheatMaize": wm });
     print!("{md}");
-    let args: Vec<String> = std::env::args().collect();
     for w in args.windows(2) {
         match w[0].as_str() {
-            "--json" => std::fs::write(&w[1], serde_json::to_string_pretty(&rep).unwrap()).unwrap(),
+            "--json" => {
+                std::fs::write(&w[1], serde_json::to_string_pretty(&rep).unwrap()).unwrap()
+            }
             "--md" => std::fs::write(&w[1], &md).unwrap(),
             _ => {}
         }

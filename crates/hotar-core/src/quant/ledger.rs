@@ -67,6 +67,10 @@ pub(crate) struct LedgerCfg<'a> {
     pub yield_var: &'a [f64],
     pub tech_trend_yr: f64,
     pub subsidy_usd_ha: f64,
+    /// Annual cash land rent, $/ha/year in today's money (fixed operating outflow).
+    pub land_rent_usd_ha: f64,
+    /// Fraction of expected harvest pre-sold at planting (`proj_prices`), 0.0..=0.80.
+    pub forward_share: f64,
     pub coverage: f64,
     pub revenue: bool,
     pub load: f64,
@@ -78,6 +82,10 @@ pub(crate) struct LedgerCfg<'a> {
 
 pub(crate) struct Ledger {
     pub nets: Vec<f64>,
+    /// Farm-average gross crop revenue (today's money, $/ha) `[path][year]` for policy transition carry-over.
+    pub gross_rev: Vec<f64>,
+    /// Rolling APH yield ratio vs initial baseline `[path][year]` (1.0 when uninsured).
+    pub aph_ratio: Vec<f64>,
     pub insurance: Option<InsuranceStats>,
     pub attribution: Option<RiskAttribution>,
 }
@@ -139,6 +147,7 @@ pub(crate) fn build_ledger(lc: &LedgerCfg, sp: &SeasonPaths, worlds: &[Vec<World
     let mut indem = Vec::new();
     let mut premium = vec![0.0; ny * k];
     let mut fair = vec![0.0; ny * k];
+    let mut aph_ratio = vec![1.0_f64; np * ny];
     if insured {
         let warm = APH_YEARS.min(ny);
         // the starting APH is the path-weighted mean of the first years (a 2 %-weight model must not count 20 %)
@@ -154,6 +163,7 @@ pub(crate) fn build_ledger(lc: &LedgerCfg, sp: &SeasonPaths, worlds: &[Vec<World
             })
             .collect();
         indem = vec![0.0; np * ny * k];
+        aph_ratio.fill(0.0);
         for p in 0..np {
             for s in 0..k {
                 let c = lc.crop_idx[s];
@@ -161,6 +171,11 @@ pub(crate) fn build_ledger(lc: &LedgerCfg, sp: &SeasonPaths, worlds: &[Vec<World
                 hist.fill(base_aph[s]);
                 for t in 0..ny {
                     let aph = hist.iter().sum::<f64>() / APH_YEARS as f64;
+                    if base_aph[s] > 1e-6 {
+                        aph_ratio[p * ny + t] += (aph / base_aph[s]) / kf;
+                    } else {
+                        aph_ratio[p * ny + t] += 1.0 / kf;
+                    }
                     let wy = &worlds[p][t];
                     let (proj, harv) = (wy.proj_prices[c], wy.prices[c]);
                     let y = y_adj(p, t, s);
@@ -193,18 +208,37 @@ pub(crate) fn build_ledger(lc: &LedgerCfg, sp: &SeasonPaths, worlds: &[Vec<World
             0.0
         }
     };
+    // Realised-production forward contract: fixes `fwd` share of harvested crop at planting (`proj_prices`),
+    // eliminating harvest-price volatility on that share without artificial short-squeeze buyback on total wipeouts
+    // and with zero arbitrage bias (E[proj] = E[harv]).
+    let fwd = lc.forward_share.clamp(0.0, 0.80);
+    let eff_rev = |y: f64, _t: usize, s: usize, wy: &WorldYear| -> f64 {
+        let c = lc.crop_idx[s];
+        let harv = wy.prices[c];
+        if fwd <= 0.0 {
+            return y * harv;
+        }
+        let proj = wy.proj_prices[c];
+        y * (fwd * proj + (1.0 - fwd) * harv)
+    };
 
     // ---- nets ----
     let mut nets = Vec::with_capacity(np * ny);
+    let mut gross_rev = Vec::with_capacity(np * ny);
+    let fixed_shift = lc.subsidy_usd_ha - lc.land_rent_usd_ha.max(0.0);
     for (p, path) in worlds.iter().enumerate() {
         for (t, wy) in path.iter().enumerate() {
             let mut sum = 0.0;
+            let mut rev_sum = 0.0;
             for s in 0..k {
                 let y = y_adj(p, t, s);
+                let rev = eff_rev(y, t, s, wy);
                 let cost = sp.costs[sp.idx(p, t, s)];
-                sum += y * wy.prices[lc.crop_idx[s]] - cost * wy.cost_mult + ins_net(p, t, s);
+                rev_sum += rev;
+                sum += rev - cost * wy.cost_mult + ins_net(p, t, s);
             }
-            nets.push(round1(sum / kf * wy.deflator + lc.subsidy_usd_ha));
+            gross_rev.push(rev_sum / kf * wy.deflator);
+            nets.push(round1(sum / kf * wy.deflator + fixed_shift));
         }
     }
 
@@ -242,6 +276,8 @@ pub(crate) fn build_ledger(lc: &LedgerCfg, sp: &SeasonPaths, worlds: &[Vec<World
         (lc.attribution && np >= 20).then(|| attribute(lc, sp, worlds, &nets, &y_adj, &ins_net));
     Ledger {
         nets,
+        gross_rev,
+        aph_ratio,
         insurance,
         attribution,
     }

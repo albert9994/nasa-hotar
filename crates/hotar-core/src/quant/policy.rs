@@ -13,8 +13,10 @@
 //! * `switchWhenCash` - switch the year after cash falls below a threshold (share of the starting reserve);
 //! * `switchAfterBadYears` - switch the year after `k` bad years in the last 5 (the farmer's own failure rule).
 //!
-//! Every change of rotation (including `static`) costs `switch_cost` $/ha once (equipment, learning, marketing). After a switch the path uses `A`'s own
-//! simulated seasons of that path and year (the transient carry-over of the first year after the change is ignored).
+//! Every change of rotation (including `static`) costs `switch_cost` $/ha once (equipment, learning, marketing).
+//! On a mid-horizon switch (`t > 0`), the first transition year carries over the prior rotation's realized ending
+//! soil-water fill and APH loss history (`TransitionState`), avoiding unrealistic teleportation onto the alternative's
+//! standalone path.
 //! Score: `(1 - λ) mean + λ CVaR95` of annual income (λ = risk aversion, 0.5 by default; Rockafellar & Uryasev 2000
 //! mean-CVaR), with path-years discounted at a real rate (default 6 %), reported with P(ruin). The value of
 //! flexibility is cross-fitted (Chernozhukov et al. 2018 style sample splitting): rules are chosen on half of the
@@ -82,12 +84,23 @@ pub(crate) struct PolicyCfg {
     pub discount_rate: f64,
 }
 
+/// Per-rotation state carried across the transition year of a mid-horizon switch (`[path][year]`).
+pub(crate) struct TransitionState {
+    /// Farm-average ending soil-water fill fraction (0..1).
+    pub end_fill: Vec<f64>,
+    /// Farm-average gross revenue (today's money, $/ha) used to scale soil/APH carry-over impact.
+    pub gross_rev: Vec<f64>,
+    /// Rolling realized APH yield relative to baseline (1.0 when insurance is off).
+    pub aph_ratio: Vec<f64>,
+}
+
 /// `nets[r]` = annual nets `[path][year]` of rotation `r` (0 = current), `w` = path weights.
 pub(crate) fn plan(
     nets: &[Vec<f64>],
     w: &[f64],
     years: &[i32],
     pc: &PolicyCfg,
+    trans: Option<&[TransitionState]>,
 ) -> Option<AdaptationPlan> {
     let ny = years.len();
     let np = w.len();
@@ -117,6 +130,21 @@ pub(crate) fn plan(
                 let mut net = nets[r][p * ny + t];
                 if switched_at[p] == Some(t) {
                     net -= pc.switch_cost; // every change of rotation costs once
+                    // Mid-horizon switch: carry prior rotation's soil moisture and realized APH into transition year
+                    if t > 0 {
+                        if let (Some(ts), Some(a)) = (trans, target) {
+                            if a < ts.len() {
+                                let prev = p * ny + (t - 1);
+                                let cur = p * ny + t;
+                                let dfill = ts[0].end_fill[prev] - ts[a].end_fill[prev];
+                                let daph = (ts[0].aph_ratio[prev] - ts[a].aph_ratio[prev]).min(0.0);
+                                let rev = ts[a].gross_rev[cur].max(0.0);
+                                let soil_adj = (0.45 * dfill).clamp(-0.22, 0.12) * rev;
+                                let aph_adj = (0.25 * daph).clamp(-0.12, 0.0) * rev;
+                                net += soil_adj + aph_adj;
+                            }
+                        }
+                    }
                 }
                 row.push(net);
                 if pc.credit > 0.0 && cash < 0.0 {
@@ -303,7 +331,7 @@ mod tests {
             .flat_map(|_| (0..10).map(|t| if t < 5 { 100.0 } else { -100.0 }))
             .collect();
         let alt: Vec<f64> = vec![50.0; np * 10];
-        let p = plan(&[cur, alt], &vec![1.0; np], &years, &pc()).unwrap();
+        let p = plan(&[cur, alt], &vec![1.0; np], &years, &pc(), None).unwrap();
         assert_eq!(p.best.kind, "switchAt");
         assert_eq!(p.best.param, Some(2030.0));
         assert!(p.value_of_flexibility > 0.0);
@@ -320,7 +348,7 @@ mod tests {
             .flat_map(|_| (0..20).map(|t| if t < 10 { 120.0 } else { 20.0 }))
             .collect();
         let alt = vec![70.0; np * 20];
-        let flat = plan(&[cur.clone(), alt.clone()], &vec![1.0; np], &years, &pc()).unwrap();
+        let flat = plan(&[cur.clone(), alt.clone()], &vec![1.0; np], &years, &pc(), None).unwrap();
         let disc = plan(
             &[cur, alt],
             &vec![1.0; np],
@@ -329,6 +357,7 @@ mod tests {
                 discount_rate: 0.08,
                 ..pc()
             },
+            None,
         )
         .unwrap();
         assert!(disc.keep.objective > flat.keep.objective);
@@ -349,7 +378,7 @@ mod tests {
         };
         let a: Vec<f64> = (0..np * 20).map(|_| 100.0 + draw()).collect();
         let b: Vec<f64> = (0..np * 20).map(|_| 100.0 + draw()).collect();
-        let p = plan(&[a, b], &vec![1.0; np], &years, &pc()).unwrap();
+        let p = plan(&[a, b], &vec![1.0; np], &years, &pc(), None).unwrap();
         assert!(p.value_of_flexibility < 8.0, "{}", p.value_of_flexibility);
     }
 
@@ -359,9 +388,40 @@ mod tests {
         let np = 3;
         let cur = vec![10.0; np * 10];
         let alt = vec![80.0; np * 10];
-        let p = plan(&[cur, alt], &vec![1.0; np], &years, &pc()).unwrap();
+        let p = plan(&[cur, alt], &vec![1.0; np], &years, &pc(), None).unwrap();
         assert_eq!(p.best_static.kind, "static");
         assert!((p.best.objective - 80.0).abs() < 1e-9);
         assert_eq!(p.value_of_flexibility, 0.0);
+    }
+
+    #[test]
+    fn transition_year_carries_prior_soil_water_deficit() {
+        let years: Vec<i32> = (2026..2032).collect();
+        let np = 10;
+        let ny = years.len();
+        let cur = vec![50.0; np * ny];
+        let alt = vec![60.0; np * ny];
+        // Prior rotation leaves soil 0.30 drier than alternative's steady state -> transition year loses revenue
+        let ts = vec![
+            TransitionState {
+                end_fill: vec![0.35; np * ny],
+                gross_rev: vec![1000.0; np * ny],
+                aph_ratio: vec![0.85; np * ny],
+            },
+            TransitionState {
+                end_fill: vec![0.65; np * ny],
+                gross_rev: vec![1000.0; np * ny],
+                aph_ratio: vec![1.0; np * ny],
+            },
+        ];
+        let no_t = plan(&[cur.clone(), alt.clone()], &vec![1.0; np], &years, &pc(), None).unwrap();
+        let with_t = plan(&[cur, alt], &vec![1.0; np], &years, &pc(), Some(&ts)).unwrap();
+        // Switch-at-year-2 curve point must be strictly lower with the dry soil & lower APH carry-over
+        assert!(
+            with_t.switch_year_curve[0][1] < no_t.switch_year_curve[0][1] - 5.0,
+            "{:?} vs {:?}",
+            with_t.switch_year_curve[0],
+            no_t.switch_year_curve[0]
+        );
     }
 }

@@ -2,17 +2,17 @@
 //! walk-forward protocol).
 //!
 //! * **Data** (`data`): every region with observed sub-national yields (`validation/<farm>.json`: INS TEMPO for
-//!   Romanian counties, USDA NASS for US counties), its weather record and soil (the farm pack, *with its yield
-//!   calibration removed* so nothing fitted on the test years leaks in), and World Bank Pink Sheet real prices.
+//!   Romanian counties, USDA NASS for US counties), its weather record, MODIS NDVI, and soil (the farm pack, *with
+//!   its yield calibration removed* so nothing fitted on the test years leaks in), and World Bank Pink Sheet prices.
 //! * **Tasks**:
 //!   * `endOfSeason` - estimate the yield of year Y knowing Y's weather;
+//!   * `inSeason` - mid-season forecast using observed weather & MODIS NDVI up to cutoff DOY + ESP weather ensemble;
 //!   * `preSeason` - a probabilistic forecast of Y with no weather of Y (what Hotar's futures do);
 //!   * `revenue` - pre-season forecast of gross revenue (yield x real price), with price uncertainty.
 //! * **Protocol**: walk-forward. For each test year Y, models see only observed yields of years < Y (at least
-//!   `min_train`), and pre-season models only weather of years < Y.
-//! * **Models** (`models`): `average`, `trend` (OLS on the last 15 training years, ensemble = trend x past relative
-//!   residuals), and any crop simulator wrapped as *trend + simulated anomaly* (the JRC MARS decomposition: technology
-//!   in the trend, weather in the anomaly).
+//!   `min_train`), pre-season models only weather of years < Y, and in-season models only weather/NDVI <= cutoff DOY.
+//! * **Models** (`models`): `average`, `trend`, single crop simulators (`hotar-fao56`, `hotar-canopy`), leak-free
+//!   `hotar-ensemble`, and `hotar-hybrid` (cross-region Empirical-Bayes Ridge + biophysical diagnostics + LOO conformal).
 //! * **Scores** (`metrics`): RMSE, NRMSE, MAPE, skill vs trend, CRPS, 80 % / 90 % interval coverage, Brier score of
 //!   a bad year (yield below 85 % of the trend expectation).
 
@@ -26,6 +26,14 @@ use models::{fit_trend, Model, Task};
 use rayon::prelude::*;
 use serde::Serialize;
 use std::collections::BTreeMap;
+
+/// All four tasks scored by the benchmark.
+pub const ALL_TASKS: [Task; 4] = [
+    Task::EndOfSeason,
+    Task::InSeason,
+    Task::PreSeason,
+    Task::Revenue,
+];
 
 /// Benchmark settings.
 #[derive(Debug, Clone)]
@@ -73,7 +81,6 @@ pub struct Report {
 
 /// Runs every model on every region, crop and test year.
 pub fn run(regions: &[Region], models: &[Model], prices: &PriceTable, pr: &Protocol) -> Report {
-    // one job per (region, crop)
     let jobs: Vec<(usize, String)> = regions
         .iter()
         .enumerate()
@@ -81,7 +88,7 @@ pub fn run(regions: &[Region], models: &[Model], prices: &PriceTable, pr: &Proto
         .collect();
     let groups: Vec<Vec<(String, Task, Scores)>> = jobs
         .par_iter()
-        .map(|(ri, crop)| score_group(&regions[*ri], crop, models, prices, pr))
+        .map(|(ri, crop)| score_group(&regions[*ri], crop, models, prices, pr, regions))
         .collect();
 
     let mut rows = Vec::new();
@@ -129,14 +136,16 @@ fn score_group(
     models: &[Model],
     prices: &PriceTable,
     pr: &Protocol,
+    all_regions: &[Region],
 ) -> Vec<(String, Task, Scores)> {
     let obs = &region.observed[crop];
     let mut out: Vec<(String, Task, Scores)> = Vec::new();
     for m in models {
-        for task in [Task::EndOfSeason, Task::PreSeason, Task::Revenue] {
+        for task in ALL_TASKS {
             out.push((m.name().to_string(), task, Scores::default()));
         }
     }
+    let nt = ALL_TASKS.len();
     for y in pr.first_test..=pr.last_test {
         let Some(&truth) = obs.get(&y) else { continue };
         let train: BTreeMap<i32, f64> = obs.range(..y).map(|(k, v)| (*k, *v)).collect();
@@ -149,14 +158,12 @@ fn score_group(
         let bad = truth < bad_line;
         let price = prices.forecast(crop, y);
         for (mi, m) in models.iter().enumerate() {
-            for (ti, task) in [Task::EndOfSeason, Task::PreSeason, Task::Revenue]
-                .into_iter()
-                .enumerate()
-            {
-                let slot = &mut out[mi * 3 + ti].2;
+            for (ti, task) in ALL_TASKS.into_iter().enumerate() {
+                let slot = &mut out[mi * nt + ti].2;
                 match task {
-                    Task::EndOfSeason | Task::PreSeason => {
-                        let Some(f) = m.forecast(region, crop, &train, &trend, y, task) else {
+                    Task::EndOfSeason | Task::InSeason | Task::PreSeason => {
+                        let Some(f) = m.forecast(region, crop, &train, &trend, y, task, all_regions)
+                        else {
                             continue;
                         };
                         let p_bad = f.members.iter().filter(|v| **v < bad_line).count() as f64
@@ -171,7 +178,15 @@ fn score_group(
                     }
                     Task::Revenue => {
                         let (Some(f), Some(pf)) = (
-                            m.forecast(region, crop, &train, &trend, y, Task::PreSeason),
+                            m.forecast(
+                                region,
+                                crop,
+                                &train,
+                                &trend,
+                                y,
+                                Task::PreSeason,
+                                all_regions,
+                            ),
                             price.as_ref(),
                         ) else {
                             continue;
@@ -179,8 +194,6 @@ fn score_group(
                         let Some(p_true) = prices.actual(crop, y) else {
                             continue;
                         };
-                        // every yield member with every price quantile (independent: the regional yield barely moves
-                        // world prices; see docs)
                         let mut rev = Vec::with_capacity(f.members.len() * pf.len());
                         for a in &f.members {
                             for b in pf {
@@ -215,7 +228,7 @@ pub fn restrict(regions: &[Region], crops: &[&str]) -> Vec<Region> {
 pub fn markdown(rep: &Report) -> String {
     let mut s = String::new();
     s.push_str(&format!("Protocol: {}.\n\n", rep.protocol));
-    for task in [Task::EndOfSeason, Task::PreSeason, Task::Revenue] {
+    for task in ALL_TASKS {
         s.push_str(&format!("### {}\n\n", task.title()));
         s.push_str("| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |\n");
         s.push_str("|---|---:|---:|---:|---:|---:|---:|---:|\n");
