@@ -10,6 +10,7 @@ Missing values (-999) are replaced by carrying the previous valid day forward.
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import sys
 from pathlib import Path
 from typing import Any
@@ -64,23 +65,56 @@ def clean_series(raw_values: list[float], decimals: int, default_val: float) -> 
     return cleaned
 
 
+# A variable with more imputed (-999 / absent) days than this fraction of the record is an upstream outage, not a gap.
+MAX_IMPUTED_FRACTION = 0.10
+
+
+def _calendar(keys: set[str]) -> list[str]:
+    """Contiguous YYYYMMDD calendar from the first to the last date present in the payload (any parameter)."""
+    days = sorted(dt.date(int(k[:4]), int(k[4:6]), int(k[6:8])) for k in keys)
+    if not days:
+        return []
+    n = (days[-1] - days[0]).days + 1
+    return [(days[0] + dt.timedelta(days=i)).strftime("%Y%m%d") for i in range(n)]
+
+
 def parse_power_response(
     payload: dict[str, Any],
     start_year: int = 2001,
     end_year: int = 2025,
 ) -> tuple[dict[str, dict[str, list[float]]], float | None]:
-    """Transform NASA POWER JSON payload into C1 `weather` year-keyed structure."""
+    """Transform NASA POWER JSON payload into C1 `weather` year-keyed structure.
+
+    The record is calendar-complete: a date that is absent from the payload (for one parameter or for all) becomes a
+    missing day and is carried forward like a -999 value, so day-of-year indexing never shifts and a year has exactly
+    365/366 entries. A requested parameter absent from the payload, or a series that is entirely missing, raises
+    (it would otherwise be a constant fallback for the whole record); imputed-day counts above MAX_IMPUTED_FRACTION
+    (on records of a year or more) raise, and any imputation is reported on stderr.
+    """
     params = payload.get("properties", {}).get("parameter", {})
     coords = payload.get("geometry", {}).get("coordinates", [])
     elev = round(float(coords[2]), 2) if len(coords) >= 3 and coords[2] is not None else None
 
-    sample_param = next(iter(params.values()), {})
-    sorted_dates = sorted(sample_param.keys())
+    absent = [k for k in PARAM_MAP if k not in params]
+    if absent:
+        raise ValueError(f"NASA POWER payload is missing parameter(s): {', '.join(absent)}")
+    dates = _calendar({d for k in PARAM_MAP for d in params[k]})
+    if not dates:
+        raise ValueError("NASA POWER payload contains no dates")
 
     cleaned_by_key: dict[str, list[float]] = {}
     for power_key, (out_key, decimals) in PARAM_MAP.items():
-        series_dict = params.get(power_key, {})
-        raw_list = [float(series_dict.get(d, -999.0)) for d in sorted_dates]
+        series_dict = params[power_key]
+        raw_list = [
+            float(v) if (v := series_dict.get(d)) is not None else -999.0 for d in dates
+        ]
+        missing = sum(1 for v in raw_list if v <= -900.0)
+        if missing == len(raw_list):
+            raise ValueError(f"NASA POWER series {power_key} has no valid values")
+        if missing:
+            print(f"[power] {power_key}: {missing}/{len(raw_list)} days missing, carried forward", file=sys.stderr)
+        if len(raw_list) >= 365 and missing / len(raw_list) > MAX_IMPUTED_FRACTION:  # fraction is meaningless on a stub
+            raise ValueError(f"NASA POWER series {power_key}: {missing}/{len(raw_list)} days missing (> {MAX_IMPUTED_FRACTION:.0%})")
         cleaned_list = clean_series(raw_list, decimals, FALLBACK_DEFAULTS[out_key])
         if out_key == "prcp":
             cleaned_list = [max(0.0, v) for v in cleaned_list]
@@ -91,7 +125,7 @@ def parse_power_response(
     weather_by_year: dict[str, dict[str, list[float]]] = {}
     for year in range(start_year, end_year + 1):
         y_str = str(year)
-        indices = [i for i, d in enumerate(sorted_dates) if d.startswith(y_str)]
+        indices = [i for i, d in enumerate(dates) if d.startswith(y_str)]
         if not indices:
             continue
         weather_by_year[y_str] = {

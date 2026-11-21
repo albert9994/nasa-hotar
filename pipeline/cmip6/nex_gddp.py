@@ -92,7 +92,10 @@ def list_files(model: str, scenario: str, variable: str) -> dict[int, str]:
     """Map year -> THREDDS urlPath for one model/scenario/variable (any variant label)."""
     cache = CACHE_DIR / "catalog" / f"{model}_{scenario}_{variable}.json"
     if cache.exists():
-        return {int(k): v for k, v in json.loads(cache.read_text()).items()}
+        try:
+            return {int(k): v for k, v in json.loads(cache.read_text()).items()}
+        except (json.JSONDecodeError, ValueError):
+            cache.unlink(missing_ok=True)  # truncated by an interrupted run: refetch
     base = f"{CATALOG}/{model}/{scenario}"
     root = ET.fromstring(_get(f"{base}/catalog.xml").content)
     variants = [
@@ -111,8 +114,7 @@ def list_files(model: str, scenario: str, variable: str) -> dict[int, str]:
             m = re.search(r"_(\d{4})(?:_v[\d.]+)?\.nc$", path)
             if m:
                 out[int(m.group(1))] = path
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(out))
+    atomic_write_json(cache, out)
     return out
 
 
@@ -132,9 +134,12 @@ def fetch_year(
     for cell in cells:
         cache = _cache_file(model, scenario, variable, year, cell)
         if cache.exists():
-            out[cell] = json.loads(cache.read_text())
-        else:
-            missing.append(cell)
+            try:
+                out[cell] = json.loads(cache.read_text())
+                continue
+            except json.JSONDecodeError:
+                cache.unlink(missing_ok=True)  # truncated by an interrupted run: refetch
+        missing.append(cell)
     if not missing:
         return out
     lats = [c[0] for c in cells]
@@ -161,8 +166,7 @@ def fetch_year(
             # tasmax: K -> degC ; pr: kg m-2 s-1 -> mm/day
             conv = series - 273.15 if variable == "tasmax" else series * 86400.0
             rec = {"m": months, "v": [round(float(v), 3) for v in conv]}
-            _cache_file(model, scenario, variable, year, cell).parent.mkdir(parents=True, exist_ok=True)
-            _cache_file(model, scenario, variable, year, cell).write_text(json.dumps(rec, separators=(",", ":")))
+            atomic_write_json(_cache_file(model, scenario, variable, year, cell), rec)
             out[cell] = rec
     return out
 

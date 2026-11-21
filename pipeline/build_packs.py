@@ -24,6 +24,7 @@ from pipeline.common import (
     FARMS_DIR,
     LAYERS_DIR,
     MOCK_DIR,
+    SCHEMA_VERSION,
     atomic_write_json,
     load_farms,
 )
@@ -75,7 +76,7 @@ def build_single_pack(
     if meta is None:
         return None
 
-    pack: dict[str, Any] = {"meta": dict(meta)}
+    pack: dict[str, Any] = {"schemaVersion": SCHEMA_VERSION, "meta": dict(meta)}
 
     for layer_key in ("weather", "soil", "ndvi", "scenarios"):
         layer_data = _read_optional_json(farm_layer_dir / f"{layer_key}.json")

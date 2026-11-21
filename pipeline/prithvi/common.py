@@ -9,6 +9,8 @@ import rasterio
 from pyproj import Transformer
 from rasterio.windows import Window
 
+from pipeline.common import atomic_write_text
+
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "pipeline" / "cache"
 OUT = ROOT / "apps" / "web" / "public" / "data" / "layers"
@@ -84,5 +86,4 @@ def load_json(p: Path):
 
 
 def dump_json(p: Path, obj, compact: bool = True):
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(obj, separators=(",", ":") if compact else None, ensure_ascii=False))
+    atomic_write_text(p, json.dumps(obj, separators=(",", ":") if compact else None, ensure_ascii=False))

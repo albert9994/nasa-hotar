@@ -23,7 +23,7 @@ import requests
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from pipeline.common import VALIDATION_DIR, atomic_write_json, load_farms
+from pipeline.common import SCHEMA_VERSION, VALIDATION_DIR, atomic_write_json, load_farms
 from pipeline.yields.us_curated import US_CURATED, US_REGIONS
 
 TEMPO_PIVOT = "http://statistici.insse.ro:8077/tempo-ins/pivot"
@@ -205,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             continue
         path = VALIDATION_DIR / f"{fid}.json"
-        atomic_write_json(path, data, indent=1)
+        atomic_write_json(path, {"schemaVersion": SCHEMA_VERSION, **data}, indent=1)
         summary = ", ".join(c + "(" + str(len(v["years"])) + "y)" for c, v in data["crops"].items())
         print(f"[yields] {fid}: {summary}")
     return 0

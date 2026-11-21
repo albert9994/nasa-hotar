@@ -15,6 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import rasterio
 
+from pipeline.common import atomic_write_text
+
 from .common import BANDS, CACHE, FARMS, NODATA, catalog, clear_mask, read_band
 
 
@@ -85,7 +87,7 @@ def main():
         print("scene", meta[-1])
     x = np.stack(stack).astype("float32")  # (T, C, H, W), NaN = nodata/cloud-free check done at selection
     np.save(CACHE / f"hls_{a.farm}_{a.year}.npy", x)
-    (CACHE / f"hls_{a.farm}_{a.year}.json").write_text(json.dumps({
+    atomic_write_text(CACHE / f"hls_{a.farm}_{a.year}.json", json.dumps({
         "farm": a.farm, "year": a.year, "n_px": a.n_px, "crs": crs, "transform": list(transform)[:6],
         "scenes": meta, "bands": ["blue", "green", "red", "nir_narrow", "swir1", "swir2"],
         "fetched": dt.datetime.now(dt.UTC).isoformat(timespec="seconds")}, indent=1))

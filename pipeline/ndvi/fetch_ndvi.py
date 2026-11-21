@@ -54,7 +54,10 @@ def _request(lat: float, lon: float, band: str, year: int, d0: int, d1: int) -> 
 def fetch_window(farm_id: str, lat: float, lon: float, year: int, d0: int, d1: int) -> list[list[Any]]:
     cache = CACHE_DIR / farm_id / f"{year}_{d0}_{d1}.json"
     if cache.exists():
-        return json.loads(cache.read_text())
+        try:
+            return json.loads(cache.read_text())
+        except json.JSONDecodeError:
+            cache.unlink(missing_ok=True)  # truncated by an interrupted run: refetch
     ndvi = _request(lat, lon, "250m_16_days_NDVI", year, d0, d1)
     rel = _request(lat, lon, "250m_16_days_pixel_reliability", year, d0, d1)
     rel_by_date = {r["modis_date"]: (r["data"][0] if r.get("data") else -1) for r in rel}
@@ -65,8 +68,7 @@ def fetch_window(farm_id: str, lat: float, lon: float, year: int, d0: int, d1: i
         reliability = rel_by_date.get(item["modis_date"], -1)
         bad = raw <= -2000 or reliability < 0 or reliability >= 2
         out.append([doy, None if bad else round(raw * 0.0001, 3)])
-    cache.parent.mkdir(parents=True, exist_ok=True)
-    cache.write_text(json.dumps(out))
+    atomic_write_json(cache, out)
     return out
 
 

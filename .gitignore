@@ -245,3 +245,6 @@ pipeline/cache/
 pipeline/raw/
 # --- editors ---
 .idea/
+
+# --- local audit output ---
+.committee-audit/

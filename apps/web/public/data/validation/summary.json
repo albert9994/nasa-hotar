@@ -1,4 +1,5 @@
 {
+ "schemaVersion": 1,
  "_note": "Correlations of detrended relative county-yield anomalies with measured NASA POWER rainfall/Tmax and MODIS peak NDVI. Engine skill (modelled vs observed) is reported separately once the Rust engine is wired in; no modelled numbers appear here.",
  "engine": null,
  "iowa": {

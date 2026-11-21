@@ -1,4 +1,5 @@
 {
+ "schemaVersion": 1,
  "farm": "iowa",
  "region": "Story County, IA",
  "source": "USDA NASS Quick Stats county yields (curated table, not machine-verified)",

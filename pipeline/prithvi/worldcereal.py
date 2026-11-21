@@ -19,6 +19,8 @@ from rasterio.enums import Resampling
 from rasterio.transform import Affine
 from rasterio.vrt import WarpedVRT
 
+from pipeline.common import atomic_write_text
+
 from .common import CACHE
 
 ZENODO = "https://zenodo.org/api/records/7875105/files/{name}/content"
@@ -61,10 +63,13 @@ class HttpRangeFile(io.RawIOBase):
 def list_entries(zip_name: str) -> list[zipfile.ZipInfo]:
     cache = CACHE / (zip_name + ".entries.json")
     if cache.exists():
-        return [json.loads(l) for l in cache.read_text().splitlines()]
+        try:
+            return [json.loads(l) for l in cache.read_text().splitlines()]
+        except json.JSONDecodeError:
+            cache.unlink(missing_ok=True)  # truncated by an interrupted run: refetch
     with zipfile.ZipFile(HttpRangeFile(ZENODO.format(name=zip_name))) as z:
         rows = [{"name": i.filename, "stored": i.compress_type == 0, "size": i.file_size} for i in z.infolist()]
-    cache.write_text("\n".join(json.dumps(r) for r in rows))
+    atomic_write_text(cache, "\n".join(json.dumps(r) for r in rows))
     return rows
 
 

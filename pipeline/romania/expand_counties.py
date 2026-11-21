@@ -6,8 +6,13 @@ country-wide coverage:
      agro-climatic zone reference pack).
   2. Live INS TEMPO-Online yield & cultivated-area fetcher (matrices AGR110A & AGR108A, 1990-2025) across
      all 8 Romanian arable crops including Winter Rapeseed (`Rapita`).
-  3. Live NASA POWER daily agro-meteorology fetcher (1984-2025: T2M_MAX, T2M_MIN, PRECTOTCORR,
-     ALLSKY_SFC_SW_DWN, RH2M, WS2M, GWETROOT) + ISRIC SoilGrids 2.0 250 m profile fetcher.
+  3. Live NASA POWER daily agro-meteorology fetcher (1984-2025, the same C1 layout as the six curated farms,
+     via pipeline.power.fetch_weather).
+
+Provenance: a county pack carries its own coordinates, topography and daily weather only. Its soil, MODIS NDVI and
+CMIP6 scenario layers are copied from the agro-climatic zone template pack and are listed in `meta.inherited` (with
+`meta.inheritedFrom`) so downstream code can refuse NDVI/soil-dependent results for them. There is no per-county
+SoilGrids / MODIS fetcher in this module.
 
 Usage:
   python -m pipeline.romania.expand_counties --list
@@ -25,12 +30,11 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import requests
-
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from pipeline.common import FARMS_DIR, VALIDATION_DIR, atomic_write_json
+from pipeline.common import FARMS_DIR, SCHEMA_VERSION, VALIDATION_DIR, atomic_write_json
+from pipeline.power.fetch_weather import fetch_farm_weather
 from pipeline.yields.fetch_yields import MIN_AREA_HA, TEMPO_URL, _matrix, _option_ids, _query, _summarise
 
 # Complete 41-county Romanian arable centroid registry:
@@ -90,55 +94,13 @@ RO_CROPS_EXPANDED: dict[str, str] = {
     "sorghum": "Sorg",
 }
 
-POWER_URL = "https://power.larc.nasa.gov/api/temporal/daily/point"
-POWER_PARAMS = "T2M_MAX,T2M_MIN,PRECTOTCORR,ALLSKY_SFC_SW_DWN,RH2M,WS2M,GWETROOT"
-
-
 def fetch_nasa_power_daily(lat: float, lon: float, start_year: int = 1984, end_year: int = 2025) -> dict[str, Any]:
-    """Fetches daily NASA POWER agro-meteorology for (lat, lon) and packs into Hotar C1 `weather` layout."""
-    resp = requests.get(
-        POWER_URL,
-        params={
-            "parameters": POWER_PARAMS,
-            "community": "AG",
-            "longitude": round(lon, 4),
-            "latitude": round(lat, 4),
-            "start": f"{start_year}0101",
-            "end": f"{end_year}1231",
-            "format": "JSON",
-        },
-        timeout=120,
-    )
-    resp.raise_for_status()
-    param = resp.json()["properties"]["parameter"]
-    by_year: dict[str, dict[str, list[float]]] = {}
+    """Fetch daily NASA POWER agro-meteorology for (lat, lon) in the Hotar C1 `weather` layout (incl. `tdew`).
 
-    def clean(val: float, prev: float, default: float) -> float:
-        return prev if val is None or val < -900 else float(val)
-
-    last = {"tmax": 15.0, "tmin": 5.0, "prcp": 0.0, "rad": 14.0, "rh": 65.0, "wind": 2.5, "gwet": 0.55}
-    for date_key in sorted(param["T2M_MAX"].keys()):
-        yr = date_key[:4]
-        rec = by_year.setdefault(
-            yr, {"tmax": [], "tmin": [], "prcp": [], "rad": [], "rh": [], "wind": [], "gwet": []}
-        )
-        mapping = [
-            ("tmax", "T2M_MAX"),
-            ("tmin", "T2M_MIN"),
-            ("prcp", "PRECTOTCORR"),
-            ("rad", "ALLSKY_SFC_SW_DWN"),
-            ("rh", "RH2M"),
-            ("wind", "WS2M"),
-            ("gwet", "GWETROOT"),
-        ]
-        for k, pk in mapping:
-            raw = param.get(pk, {}).get(date_key, -999.0)
-            v = clean(raw, last[k], last[k])
-            if k == "prcp":
-                v = max(0.0, v)
-            last[k] = v
-            rec[k].append(round(v, 3 if k == "gwet" else 2))
-    return by_year
+    Delegates to pipeline.power.fetch_weather, the single POWER parser (calendar-complete, -999 carried forward).
+    """
+    weather, _elev = fetch_farm_weather(lat, lon, start_year=start_year, end_year=end_year)
+    return weather
 
 
 def fetch_tempo_county_yields(
@@ -150,7 +112,11 @@ def fetch_tempo_county_yields(
     if tempo_label not in y_counties:
         raise KeyError(f"County label {tempo_label!r} not in INS TEMPO AGR110A: {sorted(y_counties.keys())[:10]}")
     y_crops, a_crops = _option_ids(y_meta, 1), _option_ids(a_meta, 1)
+    if tempo_label not in a_counties:
+        raise KeyError(f"County label {tempo_label!r} not in INS TEMPO AGR108A: {sorted(a_counties.keys())[:10]}")
     active_crops = {c: lbl for c, lbl in RO_CROPS_EXPANDED.items() if lbl in y_crops and lbl in a_crops}
+    if not active_crops:
+        raise ValueError("none of the expected INS TEMPO crop labels are present in AGR110A/AGR108A")
     area = _query("AGR108A", [a_crops[lbl] for lbl in active_crops.values()], a_counties[tempo_label], a_meta)
     yld = _query("AGR110A", [y_crops[lbl] for lbl in active_crops.values()], y_counties[tempo_label], y_meta)
     crops: dict[str, Any] = {}
@@ -167,6 +133,8 @@ def fetch_tempo_county_yields(
             areas[str(year)] = ha
         if len(years) >= 8:
             crops[crop] = {"unit": "t/ha", "years": years, "areaHa": areas, **_summarise(years)}
+    if not crops:
+        raise ValueError(f"INS TEMPO returned fewer than 8 usable years for every crop in {tempo_label!r}")
     return {
         "farm": f"ro_{slug}",
         "region": f"{display_name} (România)",
@@ -179,8 +147,11 @@ def fetch_tempo_county_yields(
 
 
 def build_county_pack(slug: str, fetch_live_weather: bool = True) -> dict[str, Any]:
-    """Builds a C1 farm pack for `ro_<slug>`, inheriting CMIP6 scenario shapes and soil defaults from its
-    agro-climatic zone reference pack while substituting county coordinates, topography, and daily weather."""
+    """Builds a C1 farm pack for `ro_<slug>`: county coordinates, topography and (optionally) daily weather, with the
+    soil, MODIS NDVI and CMIP6 scenario layers copied from the agro-climatic zone reference pack.
+
+    Every layer that is copied rather than measured for the county is listed in `meta.inherited` and the donor pack in
+    `meta.inheritedFrom`; `weather` is listed too when `fetch_live_weather` is False."""
     tempo_label, display_name, lat, lon, elev, slope, template_id = ROMANIA_41_COUNTIES[slug]
     template_path = FARMS_DIR / f"{template_id}.json"
     base = copy.deepcopy(json.loads(template_path.read_text(encoding="utf-8")))
@@ -194,9 +165,14 @@ def build_county_pack(slug: str, fetch_live_weather: bool = True) -> dict[str, A
     base["meta"]["slope"] = slope
     base["meta"]["calib"] = {}
     base["meta"]["yieldVar"] = {}
+    inherited = [layer for layer in ("soil", "ndvi", "scenarios") if layer in base]
     if fetch_live_weather:
         base["weather"] = fetch_nasa_power_daily(lat, lon)
-    return base
+    else:
+        inherited.insert(0, "weather")
+    base["meta"]["inherited"] = inherited
+    base["meta"]["inheritedFrom"] = template_id
+    return {"schemaVersion": SCHEMA_VERSION, **{k: v for k, v in base.items() if k != "schemaVersion"}}
 
 
 def main() -> int:
@@ -252,7 +228,7 @@ def main() -> int:
         print(f"[Stage 1D] Fetching INS TEMPO yields + NASA POWER daily weather for {display_name} (ro_{slug})...")
         val_doc = fetch_tempo_county_yields(slug, tempo_label, display_name, y_meta, a_meta)
         pack_doc = build_county_pack(slug, fetch_live_weather=True)
-        atomic_write_json(VALIDATION_DIR / f"ro_{slug}.json", val_doc)
+        atomic_write_json(VALIDATION_DIR / f"ro_{slug}.json", {"schemaVersion": SCHEMA_VERSION, **val_doc})
         atomic_write_json(FARMS_DIR / f"ro_{slug}.json", pack_doc)
         print(f"  -> wrote ro_{slug}.json ({len(val_doc['crops'])} crops, {len(pack_doc['weather'])} weather years)")
     return 0

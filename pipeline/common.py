@@ -16,6 +16,9 @@ MOCK_DIR = PUBLIC_DATA_DIR / "mock"
 VALIDATION_DIR = PUBLIC_DATA_DIR / "validation"
 PRESETS_PATH = REPO_ROOT / "pipeline" / "presets.json"
 
+# Top-level `schemaVersion` written into farm packs and validation files (major version; readers reject unknown majors).
+SCHEMA_VERSION = 1
+
 DEFAULT_FARMS: list[dict[str, Any]] = [
     {
         "id": "iowa",
@@ -172,13 +175,25 @@ DEFAULT_FARMS: list[dict[str, Any]] = [
 ]
 
 
-def atomic_write_json(
-    path: Path,
-    data: Any,
-    *,
-    indent: int | None = None,
-) -> None:
-    """Write JSON atomically via a temporary file in the target directory."""
+def _fsync_dir(directory: Path) -> None:
+    """fsync a directory so a rename inside it survives a crash (no-op where unsupported, e.g. Windows)."""
+    try:
+        fd = os.open(str(directory), os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(fd)
+    except OSError:
+        pass
+    finally:
+        os.close(fd)
+
+
+def atomic_write_text(path: Path, text: str) -> None:
+    """Write text atomically and durably: temp file in the target directory, flush+fsync, rename, fsync the directory.
+
+    An interrupted run leaves either the previous file or the complete new one, never a truncated file.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(
         dir=str(path.parent),
@@ -186,18 +201,31 @@ def atomic_write_json(
         suffix=".tmp",
     )
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            if indent is None:
-                json.dump(data, handle, ensure_ascii=False, separators=(",", ":"))
-            else:
-                json.dump(data, handle, ensure_ascii=False, indent=indent)
-                handle.write("\n")
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
         os.chmod(tmp_name, 0o644)
         os.replace(tmp_name, path)
-    except Exception:
+    except BaseException:
         if os.path.exists(tmp_name):
             os.unlink(tmp_name)
         raise
+    _fsync_dir(path.parent)
+
+
+def atomic_write_json(
+    path: Path,
+    data: Any,
+    *,
+    indent: int | None = None,
+) -> None:
+    """Write JSON atomically and durably (see atomic_write_text). Compact separators when indent is None."""
+    if indent is None:
+        text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    else:
+        text = json.dumps(data, ensure_ascii=False, indent=indent) + "\n"
+    atomic_write_text(path, text)
 
 
 def load_farms(presets_path: Path | None = None) -> list[dict[str, Any]]:

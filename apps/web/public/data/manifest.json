@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-19",
- "version": "0ffd0f5420b23fd0",
+ "generated": "2026-11-21",
+ "version": "6f623f8a2c1f6615",
  "files": {
   "apps/web/public/data/catalog.json": {
    "sha256": "956f784e93717317f95f08ea66af6971122e6fe001526e077cb34b5d3cffa32b",
@@ -11,32 +11,32 @@
    "bytes": 3481
   },
   "apps/web/public/data/farms/baragan.json": {
-   "sha256": "3937b8f53b07b01cc7e6e8968556a26cefae646a5a66cf8aad5136f2d63b6f17",
-   "bytes": 571656
+   "sha256": "ef01cfe8b15464a58fb93d66bf7f66cce713ac75d6a08d58555e458c7867bfea",
+   "bytes": 571758
   },
   "apps/web/public/data/farms/dolj.json": {
-   "sha256": "a72ab6f746a51d8e58be513d4be433c1a6ab94ac9d2a243083ab5f69626abfb7",
-   "bytes": 572242
+   "sha256": "1ae6884c66440a16e4e18347ca142cd205b3c8af4efee69a6208df0ee025b859",
+   "bytes": 572344
   },
   "apps/web/public/data/farms/index.json": {
    "sha256": "d08d3fec4f3f1f836e5cca3a5c65bd3e714d4f893764104b78f0de38651b24d7",
    "bytes": 2154
   },
   "apps/web/public/data/farms/iowa.json": {
-   "sha256": "fe7cbb61116a04cb78712694a44813b8cfa76a3e3652b49541a7319419f7f36a",
-   "bytes": 579941
+   "sha256": "6b3cf5b999147866a6584547ba13e9d906081cd432d40bdfa6cd562e9c1c61b7",
+   "bytes": 579959
   },
   "apps/web/public/data/farms/kansas.json": {
-   "sha256": "99028d1dc91c889a67d124b197620a5313a44a6efc71f74db287994bc2fdfe45",
-   "bytes": 580254
+   "sha256": "5baafa9e58785cab136673c9e02800645f9fbbc77a5a25e5fff29323adb89a29",
+   "bytes": 580272
   },
   "apps/web/public/data/farms/teleorman.json": {
-   "sha256": "a4c10d6487aec4b7113742939cefcf4503272fbb7a177256d2227435c21f1969",
-   "bytes": 571834
+   "sha256": "c1c81b329987e373b8922d09948c5239581c48ceee42f4dd553b8171c72c62df",
+   "bytes": 571936
   },
   "apps/web/public/data/farms/vaslui.json": {
-   "sha256": "da542e471e46f54374d128e130e81412fb39316c431ff4353ce45ada945671b8",
-   "bytes": 568991
+   "sha256": "71645d41c892fc650f5bb25d5c17e766e318c435487878a6257bd4425d0cce44",
+   "bytes": 569093
   },
   "apps/web/public/data/layers/baragan/cropmap.json": {
    "sha256": "159246cddb980929cece643f34c47ac397c5f92d4904490df83c7b9332aa63dd",
@@ -256,37 +256,37 @@
    "bytes": 590
   },
   "apps/web/public/data/quant_params.json": {
-   "sha256": "1782ca888c17fe0849039166d17db7214092331d55def817aaebf2fe82b135d6",
-   "bytes": 3909,
+   "sha256": "0e3c4560a121c5f8257a4f0eef4824a44a06f4066b8276a3b08664a8e8705a5f",
+   "bytes": 4482,
    "catalog": "quant_params"
   },
   "apps/web/public/data/validation/baragan.json": {
-   "sha256": "2b847f59c9a6b2d6467ec42c702da866142bd30029625d6f813b7fa18bc171af",
-   "bytes": 10875
+   "sha256": "5f1d0bf91f5de989a23b1f4b7845c26b002c4b87b082532fc8655b527f52d238",
+   "bytes": 10896
   },
   "apps/web/public/data/validation/dolj.json": {
-   "sha256": "892e98b95c503b7c65f7506f93f546d525fa7b04a4ebad835654ace506af080f",
-   "bytes": 10179
+   "sha256": "d254bec935be4959aa1dc002a49429503fbdeb602a682f3256cc3d9f8c87eecb",
+   "bytes": 10200
   },
   "apps/web/public/data/validation/iowa.json": {
-   "sha256": "c40460375c7502b1a0ad603119f7addb3accced610b78482c99df7db154607f7",
-   "bytes": 1552
+   "sha256": "404bb47be402aebd4eed2dfbeb72d63a4906fc743d018a25e8de88383ed1f788",
+   "bytes": 1573
   },
   "apps/web/public/data/validation/kansas.json": {
-   "sha256": "0598fe095fd381f288b582ae20bde1ad027ffdfc99cf9817cce55be0a8ef284a",
-   "bytes": 1513
+   "sha256": "346bf58eb59d734871789759dd080ceb1d356fdcdb2bb2b14beb83cbae01c302",
+   "bytes": 1534
   },
   "apps/web/public/data/validation/summary.json": {
-   "sha256": "6b2c2e14252c1363885d40ddf03d8240a1d97850b827d8de382001529858ceb8",
-   "bytes": 10621
+   "sha256": "3fae5e91be675d6bf15d1096f8cf1747143f1dd01862d263b08449b70d5304a4",
+   "bytes": 10642
   },
   "apps/web/public/data/validation/teleorman.json": {
-   "sha256": "50f5b5553c9594cf1d4815a5cf1e07deb3bb3b7df3d2b4f0782548a29dc43199",
-   "bytes": 10319
+   "sha256": "786a946905991a2a94bfd5a79dd3770a019a63167c0a6e845c6265f75c9571ce",
+   "bytes": 10340
   },
   "apps/web/public/data/validation/vaslui.json": {
-   "sha256": "4b364e30bd56578c3d39b436497cf2f28d9d9e37d88179bf97c4b4f1a0f6b4c8",
-   "bytes": 9256
+   "sha256": "13289646ec09357238653776121e6d3ecda93455ad2cc685e3482c584aedf339",
+   "bytes": 9277
   },
   "pipeline/quant/data/pinksheet_annual.json": {
    "sha256": "5c8e5ff085390d282926b3c3aadd7dd9eacb39d03b6f2df7a806e6ef6173fa38",

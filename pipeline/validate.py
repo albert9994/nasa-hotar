@@ -26,7 +26,7 @@ import numpy as np
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pipeline.common import LAYERS_DIR, VALIDATION_DIR, atomic_write_json, load_farms
+from pipeline.common import LAYERS_DIR, SCHEMA_VERSION, VALIDATION_DIR, atomic_write_json, load_farms
 
 # critical window as (first day-of-year, last day-of-year)
 WINDOWS: dict[str, tuple[int, int]] = {
@@ -96,6 +96,7 @@ def summarise_farm(farm_id: str) -> dict[str, Any]:
 
 def main() -> int:
     summary: dict[str, Any] = {
+        "schemaVersion": SCHEMA_VERSION,
         "_note": (
             "Correlations of detrended relative county-yield anomalies with measured NASA POWER rainfall/Tmax "
             "and MODIS peak NDVI. Engine skill (modelled vs observed) is reported separately once the Rust "
