@@ -108,6 +108,8 @@ export interface RankedRotation {
   score: number; parts: Record<string, number>; viable: boolean;
   /** Stage-2 tail risk on shared Monte Carlo futures (native / server optimizer only). */
   tail?: { paths: number; meanAnnual: number; cvar95: number; pRuin: number; worstModelCvar95?: number };
+  /** Rules that failed to run for this candidate (`"<rule id>: <error>"`); absent when every rule ran. */
+  ruleErrors?: string[];
 }
 export type PickLabel = "Best balance" | "Drought shield" | "Soil builder";
 /** Language-neutral companion of an engine reason string: a stable `code` plus its variables (rendered through i18n, `reasons.ts`). */
@@ -260,6 +262,11 @@ export interface PortfolioResult {
   solver: string;
   /** `"mock"` when produced by the TypeScript stand-in (never set by the Rust engine). */
   engine?: string;
+  /** Rust engine: `true` when the requested share caps could not hold the whole farm (or the shared Sclerotinia cap left no
+   *  feasible mix) and were relaxed; `allocations[].maxShare` shows the caps actually enforced. Absent on the mock / old engines. */
+  constraintsRelaxed?: boolean;
+  /** Human-readable note per relaxation applied (English; empty / absent when nothing was relaxed). */
+  relaxationNotes?: string[];
 }
 /** `validate` result per crop (C5 county yields vs simulated). `pairs` = [year, observed, simulated]. */
 export interface CropValidation {
@@ -305,6 +312,8 @@ export interface ScoreResult {
   excludedBy: string | null;
   llm: { delta: number; reason: string; confidence: string } | null;
   waterfall: [string, number][];
+  /** Rules that failed to run for this rotation (`"<rule id>: <error>"`); absent when every rule ran. */
+  warnings?: string[];
 }
 
 // ---------- the interface the UI uses ----------

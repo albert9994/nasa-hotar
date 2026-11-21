@@ -1,6 +1,6 @@
 //! Agronomy and feasibility rules (C12).
 //!
-//! The 13 Rhai rule files in `/rules` are embedded at compile time and run through one shared engine.
+//! The 14 Rhai rule files in `/rules` are embedded at compile time and run through one shared engine.
 //! Each file defines `fn apply(rot, farm, profile) -> #{ exclude, delta, reason }`:
 //!
 //! * `rot`     array of `{ crop, cover, family, legume }`
@@ -69,6 +69,10 @@ pub struct RulesEvaluation {
     pub fits_budget: bool,
     pub missing_equipment: Vec<String>,
     pub avg_cost_per_ha: f64,
+    /// Rules that failed to compile or raised a Rhai runtime error for this rotation (`"<rule id>: <error>"`). Such a rule
+    /// contributes nothing to `rules` / `total_delta`; the callers surface the list (score `warnings`, ranked `ruleErrors`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rule_errors: Vec<String>,
 }
 
 struct Compiled {
@@ -93,7 +97,7 @@ pub fn rule_ids() -> Vec<&'static str> {
     RULE_SOURCES.iter().map(|(id, _)| *id).collect()
 }
 
-/// Compile errors of embedded rules (empty when all 13 parse).
+/// Compile errors of embedded rules (empty when all 14 parse).
 pub fn rule_compile_errors() -> Vec<String> {
     RULES
         .scripts
@@ -177,7 +181,92 @@ fn dynamic_to_json(v: &Dynamic) -> Option<serde_json::Value> {
     }
 }
 
-/// Runs the 13 rule scripts plus the numeric feasibility checks for one rotation.
+/// Runs every compiled script on one rotation. Compile failures and runtime errors are returned (never swallowed): a rule
+/// that errors contributes no hit.
+fn run_scripts(
+    compiled: &Compiled,
+    rot_arr: &Array,
+    farm_m: &Map,
+    profile_m: &Map,
+    excluded_by: &mut Option<String>,
+) -> (Vec<RuleHit>, Vec<String>) {
+    let mut hits: Vec<RuleHit> = Vec::new();
+    let mut rule_errors: Vec<String> = Vec::new();
+    for (id, ast) in &compiled.scripts {
+        let ast = match ast {
+            Ok(ast) => ast,
+            Err(e) => {
+                rule_errors.push(format!("{id}: compile error: {e}"));
+                continue;
+            }
+        };
+        let mut scope = Scope::new();
+        let res = compiled.engine.call_fn::<Map>(
+            &mut scope,
+            ast,
+            "apply",
+            (
+                rot_arr.clone(),
+                Dynamic::from_map(farm_m.clone()),
+                Dynamic::from_map(profile_m.clone()),
+            ),
+        );
+        let map = match res {
+            Ok(map) => map,
+            Err(e) => {
+                rule_errors.push(format!("{id}: {e}"));
+                continue;
+            }
+        };
+        let exclude = map
+            .get("exclude")
+            .and_then(|v| v.as_bool().ok())
+            .unwrap_or(false);
+        let delta = map
+            .get("delta")
+            .and_then(|v| {
+                v.as_int()
+                    .ok()
+                    .or_else(|| v.as_float().ok().map(|f| f.round() as i64))
+            })
+            .unwrap_or(0)
+            .clamp(-100, 100) as i32;
+        let reason = map
+            .get("reason")
+            .and_then(|v| v.clone().into_string().ok())
+            .unwrap_or_default();
+        let code = map
+            .get("code")
+            .and_then(|v| v.clone().into_string().ok())
+            .filter(|c| !c.is_empty());
+        let vars: BTreeMap<String, serde_json::Value> = map
+            .get("vars")
+            .and_then(|v| v.clone().try_cast::<Map>())
+            .map(|m| {
+                m.into_iter()
+                    .filter_map(|(k, v)| dynamic_to_json(&v).map(|j| (k.to_string(), j)))
+                    .collect()
+            })
+            .unwrap_or_default();
+        if exclude || delta != 0 {
+            if exclude && excluded_by.is_none() {
+                *excluded_by = Some((*id).to_string());
+            }
+            hits.push(RuleHit {
+                id: (*id).to_string(),
+                delta,
+                reason,
+                code,
+                vars,
+                exclude,
+            });
+        }
+    }
+
+    (hits, rule_errors)
+}
+
+/// Runs the 14 rule scripts plus the numeric feasibility checks for one rotation.
 pub fn evaluate_rules(
     farm: &PreparedFarm,
     rot: &ResolvedRotation,
@@ -227,67 +316,14 @@ pub fn evaluate_rules(
         });
     }
 
-    let rot_arr = rot_array(rot);
-    let farm_m = farm_map(farm);
-    let profile_m = profile_map(constraints);
-    for (id, ast) in &RULES.scripts {
-        let Ok(ast) = ast else { continue };
-        let mut scope = Scope::new();
-        let res = RULES.engine.call_fn::<Map>(
-            &mut scope,
-            ast,
-            "apply",
-            (
-                rot_arr.clone(),
-                Dynamic::from_map(farm_m.clone()),
-                Dynamic::from_map(profile_m.clone()),
-            ),
-        );
-        let Ok(map) = res else { continue };
-        let exclude = map
-            .get("exclude")
-            .and_then(|v| v.as_bool().ok())
-            .unwrap_or(false);
-        let delta = map
-            .get("delta")
-            .and_then(|v| {
-                v.as_int()
-                    .ok()
-                    .or_else(|| v.as_float().ok().map(|f| f.round() as i64))
-            })
-            .unwrap_or(0)
-            .clamp(-100, 100) as i32;
-        let reason = map
-            .get("reason")
-            .and_then(|v| v.clone().into_string().ok())
-            .unwrap_or_default();
-        let code = map
-            .get("code")
-            .and_then(|v| v.clone().into_string().ok())
-            .filter(|c| !c.is_empty());
-        let vars: BTreeMap<String, serde_json::Value> = map
-            .get("vars")
-            .and_then(|v| v.clone().try_cast::<Map>())
-            .map(|m| {
-                m.into_iter()
-                    .filter_map(|(k, v)| dynamic_to_json(&v).map(|j| (k.to_string(), j)))
-                    .collect()
-            })
-            .unwrap_or_default();
-        if exclude || delta != 0 {
-            if exclude && excluded_by.is_none() {
-                excluded_by = Some((*id).to_string());
-            }
-            hits.push(RuleHit {
-                id: (*id).to_string(),
-                delta,
-                reason,
-                code,
-                vars,
-                exclude,
-            });
-        }
-    }
+    let (script_hits, rule_errors) = run_scripts(
+        &RULES,
+        &rot_array(rot),
+        &farm_map(farm),
+        &profile_map(constraints),
+        &mut excluded_by,
+    );
+    hits.extend(script_hits);
 
     let total: i32 = hits.iter().map(|h| h.delta).sum();
     RulesEvaluation {
@@ -297,6 +333,7 @@ pub fn evaluate_rules(
         fits_budget,
         missing_equipment: missing.into_iter().collect(),
         avg_cost_per_ha,
+        rule_errors,
     }
 }
 
@@ -355,10 +392,8 @@ mod tests {
             &SimOptions::default(),
             &Constraints::default(),
         );
-        assert!(e2
-            .rules
-            .iter()
-            .any(|r| r.id == "14_rapeseed_break" && r.code.as_deref() == Some("rapeseed_sunflower_adjacent")));
+        assert!(e2.rules.iter().any(|r| r.id == "14_rapeseed_break"
+            && r.code.as_deref() == Some("rapeseed_sunflower_adjacent")));
     }
 
     #[test]
@@ -434,5 +469,42 @@ mod tests {
             .rules
             .iter()
             .any(|r| r.id == "13_groundwater_irrigation_risk"));
+    }
+
+    #[test]
+    fn broken_scripts_are_reported_not_swallowed() {
+        let engine = Engine::new();
+        let sources: [(&'static str, &str); 3] = [
+            ("ok", "fn apply(rot, farm, profile) { #{ exclude: false, delta: 3, reason: \"fine\" } }"),
+            ("runtime", "fn apply(rot, farm, profile) { let x = rot.nope.crop; #{ exclude: false, delta: 1, reason: x } }"),
+            ("syntax", "fn apply(rot, farm, profile) { #{ "),
+        ];
+        let scripts = sources
+            .iter()
+            .map(|&(id, src)| (id, engine.compile(src).map_err(|e| e.to_string())))
+            .collect();
+        let compiled = Compiled { engine, scripts };
+        let f = farm("iowa", 2.0);
+        let mut excluded = None;
+        let (hits, errors) = run_scripts(
+            &compiled,
+            &rot_array(&rot(&[("maize", false)])),
+            &farm_map(&f),
+            &profile_map(&Constraints::default()),
+            &mut excluded,
+        );
+        assert_eq!(hits.len(), 1);
+        assert_eq!(hits[0].id, "ok");
+        assert_eq!(errors.len(), 2, "{errors:?}");
+        assert!(
+            errors.iter().any(|e| e.starts_with("runtime:")),
+            "{errors:?}"
+        );
+        assert!(
+            errors
+                .iter()
+                .any(|e| e.starts_with("syntax: compile error")),
+            "{errors:?}"
+        );
     }
 }

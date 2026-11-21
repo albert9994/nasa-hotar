@@ -845,7 +845,7 @@ fn stage_two_reranks_leaders_on_tail_risk_and_the_score_uses_it() {
     let w = Weights::default();
     let baseline = rot(&[("maize", false), ("wheat", false)]);
     let mut ranked = optimize(&f, &[], &o, &w, &baseline, &Constraints::default()).unwrap();
-    rerank_by_tail_risk(&f, &mut ranked, &o, &w, &baseline, 8, 200).unwrap();
+    rerank_by_tail_risk(&f, &mut ranked, &o, &w, &baseline, 8, 200, None).unwrap();
     let with_tail: Vec<_> = ranked.iter().filter(|r| r.tail.is_some()).collect();
     assert!(with_tail.len() >= 8, "{}", with_tail.len());
     // the re-ranked viable leaders are ordered by their updated score

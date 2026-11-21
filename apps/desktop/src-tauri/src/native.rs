@@ -140,12 +140,21 @@ pub fn dispatch(reg: &Registry, method: &str, p: Value) -> Result<Value, String>
             let weights: Weights = req(&p, "w")?;
             let baseline: Vec<RotationStep> = req(&p, "baseline")?;
             let constraints: Constraints = req(&p, "c")?;
-            let mut ranked =
-                core_optimize::optimize(&f, &pool, &opts, &weights, &baseline, &constraints)
-                    .map_err(err)?;
-            // stage 2: re-rank the leaders on shared Monte Carlo futures (tail risk)
-            core_optimize::rerank_by_tail_risk(&f, &mut ranked, &opts, &weights, &baseline, 10, 400)
-                .map_err(err)?;
+            // C11 parameters are optional (literature defaults otherwise)
+            let model: Option<QuantModel> = match opt::<Value>(&p, "quantParams")? {
+                Some(v) => Some(QuantModel::from_json(&v.to_string()).map_err(err)?),
+                None => None,
+            };
+            let ranked = core_optimize::optimize_ranked(
+                &f,
+                &pool,
+                &opts,
+                &weights,
+                &baseline,
+                &constraints,
+                model.as_ref(),
+            )
+            .map_err(err)?;
             to_json(&ranked)
         }
         "pick_three" => {

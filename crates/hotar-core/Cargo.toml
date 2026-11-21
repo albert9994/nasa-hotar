@@ -23,3 +23,7 @@ rayon = { workspace = true, optional = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 rhai = { workspace = true, features = ["no_time", "wasm-bindgen"] }
+
+[dev-dependencies]
+minilp = "0.2.2"
+proptest = "1.12.0"

@@ -181,6 +181,51 @@ async fn quant_accepts_inline_c11_params_and_new_fields() {
     .await;
     assert_eq!(s, StatusCode::OK, "{b}");
     let p: Value = serde_json::from_str(&b).unwrap();
-    assert_eq!(p["solver"], "exact-convex-cvar");
+    assert_eq!(p["solver"], "projected-supergradient");
+    assert_eq!(p["constraintsRelaxed"], false);
     assert_eq!(p["frontier"].as_array().unwrap().len(), 7);
+}
+
+/// R04 parity: the server route and the core entry point that the WASM `optimize` export and the desktop app also call
+/// (`optimize_ranked`) return the identical ranking on the iowa fixture.
+#[tokio::test]
+async fn optimize_route_matches_the_shared_core_entry_point() {
+    use hotar_core::optimize::{optimize_ranked, pick_three};
+    use hotar_core::{prepare_farm_json, Constraints, RotationStep, SimOptions, Weights};
+
+    let pack = format!(
+        "{}/../../apps/web/public/data/farms/iowa.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let farm = prepare_farm_json(&std::fs::read_to_string(pack).unwrap()).unwrap();
+    let baseline = vec![RotationStep::new("maize", false), RotationStep::new("soybean", false)];
+    let pool: Vec<String> = ["maize", "soybean", "wheat", "sorghum", "pea", "sunflower"]
+        .map(String::from)
+        .to_vec();
+    let ranked = optimize_ranked(
+        &farm,
+        &pool,
+        &SimOptions::default(),
+        &Weights::default(),
+        &baseline,
+        &Constraints::default(),
+        None,
+    )
+    .unwrap();
+    let picks = pick_three(&ranked, &baseline);
+
+    let (s, b) = call(
+        "POST",
+        "/api/optimize",
+        json!({ "farmId": "iowa", "cropPool": pool, "baselineRot": [{"crop":"maize"},{"crop":"soybean"}] }),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let v: Value = serde_json::from_str(&b).unwrap();
+    let want = serde_json::to_value(&ranked).unwrap();
+    assert_eq!(v["ranked"], want, "server ranking differs from optimize_ranked");
+    assert_eq!(v["picks"], serde_json::to_value(&picks).unwrap());
+    // the leaders carry the stage-2 tail risk on both paths
+    assert!(v["ranked"].as_array().unwrap().iter().any(|r| r["tail"]["cvar95"].is_number()));
+    assert_eq!(v["picks"].as_array().unwrap().len(), 3);
 }

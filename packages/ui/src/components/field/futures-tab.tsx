@@ -431,7 +431,7 @@ function CreditPanel({ q }: { q: QuantResult }) {
   );
 }
 
-/** Exact convex Mean–CVaR acreage portfolio split across the farm's candidate crop pool. */
+/** Mean–CVaR (projected supergradient) acreage portfolio split across the farm's candidate crop pool. */
 function PortfolioPanel({ p }: { p: PortfolioResult | null }) {
   const t = useT();
   const f = useF();

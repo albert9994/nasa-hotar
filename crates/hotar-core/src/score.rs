@@ -76,6 +76,9 @@ pub struct ScoreResult {
     pub excluded_by: Option<String>,
     pub llm: Option<LlmAdjustment>,
     pub waterfall: Vec<(String, i32)>,
+    /// Rules that failed to run for this rotation (`"<rule id>: <error>"`); absent when all rules ran.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub warnings: Vec<String>,
 }
 
 /// Splits the four UI priority sliders into the six score weights (sum to 1).
@@ -194,6 +197,7 @@ pub fn score_from_parts(
             ("llm".to_string(), llm_delta),
             ("final".to_string(), final_score),
         ],
+        warnings: rules.rule_errors.clone(),
     }
 }
 
@@ -235,6 +239,8 @@ pub fn scoring_quant_config(paths: usize) -> QuantConfig {
         from_year: 2026,
         to_year: 2045,
         attribution: false,
+        // internal runs (score, optimizer stage 2) never read the standard errors, so skip the 8 independent re-runs
+        mc_se_rerandomise: false,
         ..Default::default()
     }
 }

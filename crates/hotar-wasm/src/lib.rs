@@ -5,7 +5,7 @@
 //! are plain JS objects (serde-wasm-bindgen) with exactly the shapes of `apps/web/lib/engine/types.ts`.
 
 use hotar_core::explain::{build_fact_sheet, FactSheet};
-use hotar_core::optimize::{optimize, pick_three, PickResult, RankedRotation};
+use hotar_core::optimize::{optimize_ranked, pick_three, PickResult, RankedRotation};
 use hotar_core::portfolio::{optimize_portfolio, PortfolioConstraints, PortfolioResult};
 use hotar_core::quant::{quant_simulate, QuantConfig, QuantModel, QuantResult};
 use hotar_core::rotation::{simulate_rotation, RotationResult};
@@ -152,7 +152,7 @@ pub fn optimize_js(
     let weights: Weights = de(weights, "weights")?;
     let baseline: Vec<RotationStep> = de(baseline, "baseline rotation")?;
     let constraints: Constraints = de(constraints, "constraints")?;
-    let r: Vec<RankedRotation> = core(optimize(
+    let r: Vec<RankedRotation> = core(optimize_core(
         &f,
         &pool,
         &opts,
@@ -161,6 +161,19 @@ pub fn optimize_js(
         &constraints,
     ))?;
     out(&r)
+}
+
+/// What the `optimize` export runs: the shared two-stage optimizer (`hotar_core::optimize::optimize_ranked`, the same
+/// call the server and the desktop app make). The browser passes no C11 parameters, so the literature defaults apply.
+pub fn optimize_core(
+    farm: &PreparedFarm,
+    pool: &[String],
+    opts: &SimOptions,
+    weights: &Weights,
+    baseline: &[RotationStep],
+    constraints: &Constraints,
+) -> Result<Vec<RankedRotation>, EngineError> {
+    optimize_ranked(farm, pool, opts, weights, baseline, constraints, None)
 }
 
 #[wasm_bindgen(js_name = pickThree)]
@@ -228,7 +241,7 @@ pub fn quant_simulate_js(
     out(&r)
 }
 
-/// Exact convex Mean–CVaR acreage portfolio optimizer across `pool` on shared RQMC scenarios.
+/// Mean–CVaR (projected-supergradient) acreage portfolio optimizer across `pool` on shared RQMC scenarios.
 #[wasm_bindgen(js_name = optimizePortfolio)]
 pub fn optimize_portfolio_js(
     handle: u32,
@@ -342,4 +355,40 @@ pub fn score_js(
     };
     let r: ScoreResult = core(compute_score(&f, &rot, &opts, &weights, &constraints, llm))?;
     out(&r)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hotar_core::optimize::optimize_ranked;
+    use hotar_core::prepare_farm_json;
+
+    /// R04 parity (WASM leg): the logic behind the `optimize` export gives exactly what the server and the desktop app get from
+    /// `optimize_ranked` on the iowa fixture (the server test `optimize_route_matches_the_shared_core_entry_point` pins the
+    /// other leg), with and without rayon (this crate builds hotar-core without `parallel`).
+    #[test]
+    fn optimize_export_logic_matches_the_shared_entry_point_on_iowa() {
+        let pack = format!(
+            "{}/../../apps/web/public/data/farms/iowa.json",
+            env!("CARGO_MANIFEST_DIR")
+        );
+        let farm = prepare_farm_json(&std::fs::read_to_string(pack).unwrap()).unwrap();
+        let baseline = vec![RotationStep::new("maize", false), RotationStep::new("soybean", false)];
+        let pool: Vec<String> = ["maize", "soybean", "wheat", "sorghum", "pea", "sunflower"]
+            .map(String::from)
+            .to_vec();
+        let (opts, weights, constraints) = (SimOptions::default(), Weights::default(), Constraints::default());
+        let via_wasm = optimize_core(&farm, &pool, &opts, &weights, &baseline, &constraints).unwrap();
+        let direct = optimize_ranked(&farm, &pool, &opts, &weights, &baseline, &constraints, None).unwrap();
+        assert_eq!(
+            serde_json::to_string(&via_wasm).unwrap(),
+            serde_json::to_string(&direct).unwrap()
+        );
+        let top3: Vec<String> = pick_three(&via_wasm, &baseline)
+            .iter()
+            .map(|p| format!("{}:{}", p.label, hotar_core::rotation_label(&p.rot)))
+            .collect();
+        assert_eq!(top3.len(), 3);
+        assert!(via_wasm.iter().any(|r| r.tail.is_some()), "stage-2 tail risk reaches the browser too");
+    }
 }

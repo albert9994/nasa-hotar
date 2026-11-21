@@ -3,9 +3,13 @@
 //! Candidates: the farmer's baseline, every single crop (± rye), every 2-crop and 3-crop cyclic rotation
 //! without back-to-back repeats (± rye). Each is simulated today and under +2 °C / -20 % rain, run through
 //! the rules and scored. All candidates see the same weather years (common random numbers by construction).
+//!
+//! The candidate set is complete: it is built directly from rotation-equivalence (necklace) classes, one per class, so
+//! there is no cap and no dependence on the order of the crop pool. For a pool of `k` non-fallow crops plus `h` (0 or 1)
+//! fallow it holds `2k + 4·C(k,2) + 2kh + 8·C(k,3) + 6·C(k,2)h` rotations (1068 for the 10-crop pool).
 
 use crate::crops::{canonical_id, CROP_IDS};
-use crate::quant::quant_simulate;
+use crate::quant::{quant_simulate, QuantModel};
 use crate::rotation::{simulate_resolved, RotationResult};
 use crate::rules::evaluate_rules;
 use crate::score::{
@@ -19,7 +23,10 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub const MAX_CANDIDATES: usize = 520;
+/// Stage 2 of `optimize_ranked`: how many leading viable candidates are re-ranked on Monte Carlo futures ...
+pub const TAIL_RERANK_TOP_N: usize = 10;
+/// ... and how many shared futures that re-rank uses.
+pub const TAIL_RERANK_PATHS: usize = 400;
 
 /// C3 `RankedRotation`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -36,6 +43,9 @@ pub struct RankedRotation {
     /// `rerank_by_tail_risk`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tail: Option<TailRisk>,
+    /// Rules that failed to run for this candidate (`"<rule id>: <error>"`); absent when every rule ran.
+    #[serde(default, rename = "ruleErrors", skip_serializing_if = "Vec::is_empty")]
+    pub rule_errors: Vec<String>,
 }
 
 /// Tail risk of a candidate rotation on the shared futures (2026-2045), $/ha in today's money.
@@ -85,6 +95,11 @@ pub fn canonicalize_rotation(rot: &[RotationStep]) -> Vec<RotationStep> {
 }
 
 /// Candidate rotations for a crop pool (canonical ids; unknown ids are an error).
+///
+/// One canonical (cyclic-minimum) representative per rotation-equivalence class, sorted by key, so the result does not
+/// depend on the order of `pool`. Families: single crops (`a`, `a+`; never a bare-fallow monoculture), every unordered pair
+/// with every cover pattern, and every 3-crop cycle (both cyclic orders) with no cover or exactly one covered step.
+/// Fallow never carries a cover crop.
 pub fn enumerate_candidates(pool: &[String]) -> Result<Vec<Vec<RotationStep>>> {
     let mut crops: Vec<&'static str> = Vec::new();
     for c in pool {
@@ -96,44 +111,45 @@ pub fn enumerate_candidates(pool: &[String]) -> Result<Vec<Vec<RotationStep>>> {
     if crops.is_empty() {
         crops = CROP_IDS.to_vec();
     }
-    let mut seen = BTreeSet::new();
-    let mut out: Vec<Vec<RotationStep>> = Vec::new();
-    let mut push = |rot: Vec<RotationStep>| {
-        if out.len() >= MAX_CANDIDATES {
-            return;
-        }
-        let canon = canonicalize_rotation(&rot);
-        if seen.insert(key(&canon)) {
-            out.push(canon);
-        }
-    };
+    crops.sort_unstable();
     let st = |c: &str, cover: bool| RotationStep::new(c, cover);
+    let mut out: Vec<Vec<RotationStep>> = Vec::new();
 
     for &a in crops.iter().filter(|&&c| c != "fallow") {
-        push(vec![st(a, false)]);
-        push(vec![st(a, true)]);
+        out.push(vec![st(a, false)]);
+        out.push(vec![st(a, true)]);
     }
     for (i, &a) in crops.iter().enumerate() {
         for &b in &crops[i + 1..] {
-            push(vec![st(a, false), st(b, false)]);
-            if b != "fallow" {
-                push(vec![st(a, false), st(b, true)]);
-            }
-            if a != "fallow" && b != "fallow" {
-                push(vec![st(a, true), st(b, true)]);
-            }
-        }
-    }
-    for &a in &crops {
-        for &b in crops.iter().filter(|&&b| b != a) {
-            for &c in crops.iter().filter(|&&c| c != a && c != b) {
-                push(vec![st(a, false), st(b, false), st(c, false)]);
-                if c != "fallow" {
-                    push(vec![st(a, false), st(b, false), st(c, true)]);
+            for ca in [false, true] {
+                for cb in [false, true] {
+                    if (ca && a == "fallow") || (cb && b == "fallow") {
+                        continue;
+                    }
+                    out.push(canonicalize_rotation(&[st(a, ca), st(b, cb)]));
                 }
             }
         }
     }
+    for (i, &a) in crops.iter().enumerate() {
+        for (j, &b) in crops.iter().enumerate().skip(i + 1) {
+            for &c in &crops[j + 1..] {
+                // the two cyclic orders of a 3-set: a→b→c and a→c→b
+                for order in [[a, b, c], [a, c, b]] {
+                    out.push(canonicalize_rotation(&order.map(|x| st(x, false))));
+                    for covered in 0..3 {
+                        if order[covered] != "fallow" {
+                            let mut steps = order.map(|x| st(x, false));
+                            steps[covered].cover = true;
+                            out.push(canonicalize_rotation(&steps));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out.sort_by_cached_key(|r| key(r));
+    debug_assert!(out.windows(2).all(|w| key(&w[0]) != key(&w[1])));
     Ok(out)
 }
 
@@ -189,10 +205,11 @@ fn evaluate_candidate(
         parts,
         viable,
         tail: None,
+        rule_errors: rules.rule_errors,
     })
 }
 
-/// Ranks candidate rotations (viable first, then by score). Unknown crop ids in `pool` / `baseline` are errors.
+/// Stage 1: ranks all candidate rotations deterministically (viable first, then by score). Unknown crop ids in `pool` / `baseline` are errors.
 pub fn optimize(
     farm: &PreparedFarm,
     pool: &[String],
@@ -226,10 +243,37 @@ pub fn optimize(
     Ok(ranked)
 }
 
+/// The optimizer as every front door (WASM, server, desktop) runs it: the deterministic screen of all candidates, then
+/// the stage-2 tail-risk re-rank of the leaders (`TAIL_RERANK_TOP_N` candidates on `TAIL_RERANK_PATHS` shared futures).
+/// `model` is the resolved C11 quant model (`None` = literature defaults).
+pub fn optimize_ranked(
+    farm: &PreparedFarm,
+    pool: &[String],
+    opts: &SimOptions,
+    weights: &Weights,
+    baseline: &[RotationStep],
+    constraints: &Constraints,
+    model: Option<&QuantModel>,
+) -> Result<Vec<RankedRotation>> {
+    let mut ranked = optimize(farm, pool, opts, weights, baseline, constraints)?;
+    rerank_by_tail_risk(
+        farm,
+        &mut ranked,
+        opts,
+        weights,
+        baseline,
+        TAIL_RERANK_TOP_N,
+        TAIL_RERANK_PATHS,
+        model,
+    )?;
+    Ok(ranked)
+}
+
 /// Stage 2 of the optimizer: the `top_n` best viable candidates (and the baseline, if ranked) are re-evaluated on
 /// `paths` shared Monte Carlo futures (common random numbers, so differences between candidates are not noise). Their
 /// financial-risk sub-score is replaced by the stochastic one (CVaR95, P(ruin), bad-year odds), the score updated,
 /// and the re-ranked block re-sorted. The deterministic screen stays the first stage (cheap, all candidates).
+#[allow(clippy::too_many_arguments)]
 pub fn rerank_by_tail_risk(
     farm: &PreparedFarm,
     ranked: &mut [RankedRotation],
@@ -238,6 +282,7 @@ pub fn rerank_by_tail_risk(
     baseline: &[RotationStep],
     top_n: usize,
     paths: usize,
+    model: Option<&QuantModel>,
 ) -> Result<()> {
     let base_key = key(&canonicalize_rotation(baseline));
     let mut idx: Vec<usize> = (0..ranked.len())
@@ -257,7 +302,7 @@ pub fn rerank_by_tail_risk(
     }
     let rots: Vec<Vec<RotationStep>> = idx.iter().map(|&i| ranked[i].rot.clone()).collect();
     let cfg = scoring_quant_config(paths);
-    let qs = quant_simulate(farm, &rots, opts, &cfg, None)?;
+    let qs = quant_simulate(farm, &rots, opts, &cfg, model)?;
     let w = normalize_weights(weights)
         .get("financialRisk")
         .copied()
