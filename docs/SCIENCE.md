@@ -74,8 +74,9 @@ Each of N paths is one possible future (default 2026-2050). All rotations are ev
 ### 2.1 Weather
 
 * **Stationary bootstrap** (Politis & Romano 1994): geometric block lengths with mean 3 years; a block that reaches the
-  last historical year restarts instead of wrapping around. Real simulated seasons are resampled, so the distribution
-  of droughts and heat waves stays physical.
+  last historical year continues with the first (circular indexing), so every record year has marginal frequency
+  exactly `1/n` (the earlier non-circular variant drew the first years at ~0.36x their share). Real simulated seasons
+  are resampled, so the distribution of droughts and heat waves stays physical.
 * **CMIP6 model per path**: weighted draw (v2, §2.6) from `scenarios.<ssp>.perModel` (each with its own ΔT/ΔP trajectory and optional
   monthly shape). Without per-model data: ΔT and ΔP of 2050 are drawn from a skewed normal matched to the ensemble
   p10/p50/p90 (warm-dry correlation −0.5) and the ensemble trajectory is scaled to the draw.
@@ -107,7 +108,9 @@ mean over all path-years) and of cumulative income at the horizon; **probability
 (`cash_t = reserve + Σ(net - debtService - livingCost) < 0` at any year-end; `debtService`, `livingCost` in $/ha/yr, default 0);
 median maximum drawdown in $/ha and as a share of the running peak wealth; margin-year p10/p50/p90 (first year with more than
 `failShare` bad years in a 5-year window); mean, sd, Sharpe-like `mean/sd`.
-**Monte-Carlo standard errors** (batch means over 20 groups of paths) for the mean, VaR, CVaR and P(ruin).
+**Monte-Carlo standard errors** for the mean, VaR, CVaR and P(ruin): batch means over 20 groups of paths for the plain
+PRNG mode; under RQMC the batches are the independent Owen-scrambled replicates (`G x 64` paths each) once at least 4
+fit, else the standard deviation of 8 independent re-randomisations of the run divided by `sqrt(8)` (§2.10).
 `sensitivity: true` adds tornado rows: price volatility ×1.5, warming +0.5 °C, jump size ×2 (same random numbers).
 
 ### 2.5 Reproducibility and speed
@@ -172,11 +175,12 @@ a fixed seed and Monte-Carlo standard errors); the large errors were in the mode
   measured on historical weather scales weather variability only, never the spread between climate models (in v2 a
   factor of 0.35 compressed Iowa's model spread by 65 %).
 * **Measured market model.** `pipeline/quant/calibrate.py` on the World Bank Pink Sheet real annual prices 1990-2025:
-  detrended log prices, AR(1) with the Kendall (1954) small-sample correction `φ + (1 + 3φ)/n`, exact OU conversion;
+  log prices with the secular trend and the AR(1) fitted jointly (§2.10), exact OU conversion; every crop uses the
+  years its own series covers (barley and sorghum end in 2020 where the World Bank stopped publishing them);
   correlations from the AR(1) residuals; yield-price correlations from detrended county yields shrunk toward -0.25 with
   weight `n / (n + 10)`. Input costs: index `0.55 + 0.35 fertiliser + 0.10 crude oil`, AR(1) persistence -> jump
-  persistence, residuals > mean + 1.5 sd -> jumps. Measured: maize reverts slower than assumed (κ 0.32 vs 0.42-0.55),
-  annual real volatility 13-18 %, and **input-cost shocks correlate 0.69 with maize price shocks** (`inputs.priceCorr`,
+  persistence, residuals > mean + 1.5 sd -> jumps. Measured: prices revert slowly (jointly fitted κ 0.05-0.23, half-life
+  3-14 years, with wide intervals: see `fit.<crop>.reversionCi95`), annual real volatility 13-20 %, and **input-cost shocks correlate 0.69 with maize price shocks** (`inputs.priceCorr`,
   new): fertiliser and grain spike together (2008, 2022), which v1/v2 treated as independent.
 * **Longer record, observed detrending.** NASA POWER 1984-2025 (42 years; radiation starts 1984) with dew point. The
   deterministic engine keeps 2001-2025 as "today's climate" (`PreparedFarm::years`); the quant engine resamples the
@@ -253,7 +257,10 @@ shallow water table, wheat establishment and winter kill) is not modelled.
   fertiliser jump counts without altering the exact marginal distribution.
 * **Block-indexed RQMC stationary bootstrap.** Sequential weather blocks draw their starting years from dedicated
   Sobol' dimensions sorted by geometric-weighted 3-year forward drought/heat severity, avoiding Bernoulli thinning of
-  the low-discrepancy net while keeping the exact Politis-Romano stationary bootstrap distribution.
+  the low-discrepancy net while keeping the exact (circular) Politis-Romano stationary bootstrap distribution. The
+  allocation of the 32 Sobol' dimensions is one table (`SobolMap` in `quant/worlds.rs`) with a budget test; without
+  per-model trajectories the first two dimensions drive the fallback climate draw and the two lowest-priority inputs
+  (`g_pc2` level and weather block 15) use the PRNG by design.
 * **Commercial farm finance, live Year-0 conditioning, and lender credit stress metrics.** `QuantConfig` adds cash land
   rent (`landRentUsdHa`), arbitrage-free planting-date forward contracting (`forwardShare` of realized harvest priced at
   `proj_prices`), live Year-0 spot price anchoring (`spotPrices`), and spring soil-moisture conditioning
@@ -268,6 +275,38 @@ shallow water table, wheat establishment and winter kill) is not modelled.
   agronomic box-constrained simplex (`0 <= w_i <= u_i`, `sum w_i = 1`, `w_sunflower + w_rapeseed <= 0.35`) on shared
   RQMC crop-margin scenarios via deterministic projected supergradient ascent with exact Euclidean box-simplex
   projection and backtracking line search, returning the optimal continuous hectare split and 7-point efficient frontier.
+
+
+### 2.10 Stochastic-core fidelity (`hotar-quant-4`, audit R02 / R07 / R18)
+
+* **Joint trend + AR(1) fit with a mean-unbiased persistence.** Detrending the log price first and fitting an AR(1) on
+  the residual leaves φ biased low: at n = 36 and a true φ of 0.75 the previous estimate averaged 0.66. `calibrate.py` now
+  fits `y_t = c + d t + φ y_{t-1} + e_t` by OLS and inverts the simulated expectation of the raw estimate at the sample
+  size (Kendall 1954; Andrews 1993, mean-unbiased; the first-order `(2 + 4φ)/n` correction still leaves a bias of
+  -0.03 to -0.07). Result: φ 0.80-0.95 (maize 0.83, wheat 0.86), κ roughly halves against the earlier
+  detrend-then-fit numbers (maize 0.32 -> 0.19), and the stationary price spread grows with it. φ is clipped to
+  [0.02, 0.95], the engine's own floor κ >= 0.05.
+* **Parameter uncertainty.** A joint stationary block bootstrap (B = 200, mean block 3 years) of the AR(1) innovations
+  re-simulates and re-fits every crop with the same resampled years (the cross-crop dependence of the estimation error
+  is kept), written as `crops.<crop>.draws = {vol: [...], reversion: [...]}` with 95 % intervals in `fit`. With a
+  model that carries them (and `paramUncertainty`, default true) the engine draws one replicate index per path from a
+  stream of its own (`mix(seed ^ salt, path)`: the weather, price and cost streams of a path are unchanged, a path
+  still depends only on `(seed, path)`), uses that replicate's `(vol, reversion)` for every crop, and obtains the shock
+  MGF of the projected insurance price by interpolation over the replicates' innovation range. The `priceVol` stress
+  scales the replicates too. A model without `draws`, or `paramUncertainty: false`, reproduces the point-estimate run
+  bit for bit. Mean wheat price stays within ~2 % of its inflation path with replicates (the wider stationary spread
+  meets the 0.3-3.5 price clamps and lifts it slightly).
+* **Honest RQMC standard errors.** The replicate error needs complete 64-point nets: `paths >= 4 x 64 x n_models` (1 280 with
+  5 GCMs). Below that the default run (1 000 paths) used batch means of a single net, which share the scramble and are
+  not an error estimate. Now `mcSe` comes from 8 independent re-randomisations (`seed' = mix(seed, r)`, `paths / 8` each,
+  same rotations, options and model), `sd / sqrt(8)`; on Iowa at 192 paths the reported error of the mean was 7.7 against
+  an empirical 8.5 over 24 seeds (batch means: 11.0). It costs about one extra run of the same size, so `mcSeRerandomise:
+  false` switches it off for callers that ignore `mcSe` (stage-two rerank, score).
+* **Bounded inputs.** `toYear - fromYear + 1` is capped at 60 years (`HorizonTooLong`, also for a reversed range an
+  error instead of a one-year run) and `paths x years x rotation steps` (x 4 with `sensitivity`; one step per crop for
+  the portfolio kernel) at 50 000 x 60 x 32 (`WorkBudgetExceeded`), so one request cannot allocate without bound in any
+  front door (WASM, Tauri, server, bench). `rngMode`, `gcmWeighting`, `insuranceType` and `ssp` are enums: a typo is a
+  deserialisation error, not a silent default; unknown keys are still ignored (forward compatibility).
 
 ## 5. Hotar Canopy (`canopy/`)
 
@@ -294,7 +333,8 @@ Read by the server from `apps/web/public/data/quant_params.json` (or `HOTAR_QUAN
 `quantSimulate` in WASM (the browser adapter fetches `/data/quant_params.json`), or inline as `params.quantParams` in
 `POST /api/stress`. Missing file or crops fall back to literature defaults (FAO GIEWS / World Bank Pink Sheet: annual
 log-price volatility 20-26 %, reversion 0.5-0.55 /yr, yield-price correlation −0.2…−0.3). Additions to C11 (all optional):
-`inputs.vol`, `inputs.realDrift`, `inputs.jumpPersistence`.
+`inputs.vol`, `inputs.realDrift`, `inputs.jumpPersistence`, and per crop `draws` (`{vol: [...], reversion: [...]}`: bootstrap
+replicates of the parameters, §2.10; absent = point estimates).
 
 ## 4. Calibration report (`validate.rs`)
 
@@ -332,6 +372,7 @@ C5 county yields: Pearson `r`, RMSE and bias (simulated − observed, t/ha), `ca
 * Shapley, L.S. (1953) A value for n-person games. *Contributions to the Theory of Games* II, 307-317.
 * Cochran, W.G. (1977) *Sampling Techniques*, 3rd ed. Wiley (stratified sampling, ch. 5).
 * Kendall, M.G. (1954) Note on bias in the estimation of autocorrelation. *Biometrika* 41, 403-404.
+* Andrews, D.W.K. (1993) Exactly median-unbiased estimation of first order autoregressive/unit root models. *Econometrica* 61, 139-165.
 * World Bank (2026) Commodity Markets: Pink Sheet historical data (annual). CC BY 4.0.
 * Byrne, M.P., O'Gorman, P.A. (2018) Trends in continental temperature and humidity directly linked to ocean warming.
   *PNAS* 115, 4863-4868.

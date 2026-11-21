@@ -1,6 +1,6 @@
 {
  "generated": "2026-11-21",
- "version": "6f623f8a2c1f6615",
+ "version": "2188e1fab0a6bc99",
  "files": {
   "apps/web/public/data/catalog.json": {
    "sha256": "956f784e93717317f95f08ea66af6971122e6fe001526e077cb34b5d3cffa32b",
@@ -256,8 +256,8 @@
    "bytes": 590
   },
   "apps/web/public/data/quant_params.json": {
-   "sha256": "0e3c4560a121c5f8257a4f0eef4824a44a06f4066b8276a3b08664a8e8705a5f",
-   "bytes": 4482,
+   "sha256": "234571c76f4d19d4c778a3d78f1bd6960aaea7bf5656d2ecce2b55035c621dcc",
+   "bytes": 69107,
    "catalog": "quant_params"
   },
   "apps/web/public/data/validation/baragan.json": {

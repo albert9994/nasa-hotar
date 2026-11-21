@@ -95,7 +95,7 @@ fn v1_v2() {
     let v1 = QuantConfig {
         soil_memory: false,
         variance_calibration: false,
-        gcm_weighting: "equal".into(),
+        gcm_weighting: hotar_core::quant::GcmWeighting::Equal,
         ..base.clone()
     };
     let variants: [(&str, QuantConfig); 5] = [
@@ -111,7 +111,7 @@ fn v1_v2() {
             "+TCR weights",
             QuantConfig {
                 soil_memory: true,
-                gcm_weighting: "tcr".into(),
+                gcm_weighting: hotar_core::quant::GcmWeighting::Tcr,
                 ..v1.clone()
             },
         ),

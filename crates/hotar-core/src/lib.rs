@@ -61,6 +61,12 @@ pub enum EngineError {
     UnknownYear(i32),
     #[error("invalid data: {0}")]
     Data(String),
+    /// The requested simulation horizon spans more than `max` years (`quant::MAX_YEARS`).
+    #[error("simulation horizon of {years} years exceeds the maximum of {max}")]
+    HorizonTooLong { years: i64, max: i32 },
+    /// paths x years x rotation steps (x 4 with `sensitivity`) exceeds the engine's work budget (`quant::MAX_WORK`).
+    #[error("simulation work of {work} path-year-steps exceeds the budget of {max}")]
+    WorkBudgetExceeded { work: u64, max: u64 },
 }
 
 pub type Result<T> = std::result::Result<T, EngineError>;

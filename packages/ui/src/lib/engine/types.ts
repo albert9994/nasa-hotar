@@ -161,6 +161,10 @@ export interface QuantParams {
   initialSoilFill?: number;
   /** Random number generator mode: Owen-scrambled Sobol' RQMC ("rqmc", default) or pseudo-random ("prng"). */
   rngMode?: RngMode;
+  /** Sample one calibration bootstrap replicate per path for price parameters (default true). */
+  paramUncertainty?: boolean;
+  /** Small RQMC runs: Monte Carlo SE from 8 independent re-randomisations (default true). */
+  mcSeRerandomise?: boolean;
 }
 export type PolicyKind = "keep" | "static" | "switchAt" | "switchWhenCash" | "switchAfterBadYears";
 export interface PolicyResult {
