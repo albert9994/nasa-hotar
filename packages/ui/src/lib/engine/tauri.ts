@@ -5,6 +5,7 @@
 // here: we call the invoke bridge Tauri injects, so the website bundle never pulls Tauri in.
 import type { Engine, FarmPack } from "./types";
 import { mockEngine } from "./mock";
+import { mockAllowed, unavailableEngine } from "./policy";
 import { loadQuantParams } from "./quant-params";
 import { setEngine, setEngineVia } from "./index";
 import { isTauri } from "@/lib/store/farm-storage";
@@ -32,9 +33,11 @@ export function createNativeEngine(invoke: Invoke, fallback?: () => Promise<Engi
   const call = <T>(cmd: string, payload: Record<string, unknown>) => invoke<T>(cmd, { payload });
   const packs = new Map<string, FarmPack>();
   const fbHandles = new Map<string, Promise<string>>();
+  const nativeHandles = new Set<string>();
   let fb: Promise<Engine> | null = null;
   let dead = false;
-  const getFb = () => (fb ??= (fallback ?? defaultFallback)());
+  let fbKind: Engine["kind"] = "wasm";
+  const getFb = () => (fb ??= (fallback ?? defaultFallback)().then((e) => { fbKind = e.kind; return e; }));
   const fbHandle = (h: string) => {
     let p = fbHandles.get(h);
     if (!p) {
@@ -57,12 +60,13 @@ export function createNativeEngine(invoke: Invoke, fallback?: () => Promise<Engi
     return other(e, h == null ? "" : await fbHandle(h));
   }
   const self: Engine = {
-    get kind() { return dead && fb ? "wasm" : "native"; },
+    get kind() { return dead && fb ? fbKind : "native"; },
     async prepareFarm(pack) {
       try {
         if (dead) throw new Error("native engine disabled");
         const h = String(await call<number>("prepare_farm", { pack }));
         packs.set(h, pack);
+        nativeHandles.add(h);
         return h;
       } catch (err) {
         if (INVOKE_BROKEN.test(String(err))) dead = true;
@@ -70,6 +74,19 @@ export function createNativeEngine(invoke: Invoke, fallback?: () => Promise<Engi
         const h = await e.prepareFarm(pack);
         packs.set(h, pack); fbHandles.set(h, Promise.resolve(h));
         return h;
+      }
+    },
+    async releaseFarm(h) {
+      packs.delete(h);
+      const fh = fbHandles.get(h);
+      fbHandles.delete(h);
+      // numeric handles of the native registry and of the fallback engine overlap, so only release natively what the native engine issued
+      if (nativeHandles.delete(h) && !dead) {
+        try { await call("release_farm", { handle: Number(h) }); } catch (err) { console.warn("native release_farm failed", err); }
+      }
+      // the farm may also (or only) live on the fallback engine (WASM/TS worker)
+      if (fh && fb) {
+        try { await (await fb).releaseFarm(await fh); } catch { /* fallback gone: nothing to free */ }
       }
     },
     simulateSeason: (h, crop, year, opts, trace) =>
@@ -111,7 +128,10 @@ export function createNativeEngine(invoke: Invoke, fallback?: () => Promise<Engi
         return e.validate(fh, observed, opts);
       }),
     score: (h, rot, opts, w, c) =>
-      run(h, () => call("score", { handle: Number(h), rot, opts, w, c }), async () => { throw new Error("score is only available natively"); }),
+      run(h, () => call("score", { handle: Number(h), rot, opts, w, c }), async (e, fh) => {
+        if (!e.score) throw new Error("score is not available in the fallback engine");
+        return e.score(fh, rot, opts, w, c);
+      }),
   };
   return self;
 }
@@ -121,7 +141,7 @@ async function defaultFallback(): Promise<Engine> {
     const { createWorkerEngine } = await import("./worker-client");
     return await createWorkerEngine();
   } catch {
-    return mockEngine;
+    return mockAllowed() ? mockEngine : unavailableEngine;
   }
 }
 

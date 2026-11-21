@@ -14,6 +14,9 @@ export const common = {
     approxFx: "Currency converted at approximate rates.",
     hotter: "Hotter", drier: "Less rain",
     risk_safe: "Safe", risk_tight: "Tight", risk_over: "Over the limit",
+    panel_error: "This panel could not be shown.",
+    page_error_title: "Something went wrong", page_error_body: "The page hit an unexpected error. Your data is safe. Try again, or reload the page.",
+    not_found_title: "Page not found", not_found_body: "The page you are looking for does not exist or has moved.", not_found_home: "Back to the start",
   },
   ro: {
     appName: "Hotar",
@@ -29,6 +32,9 @@ export const common = {
     approxFx: "Valută convertită la un curs aproximativ.",
     hotter: "Mai cald", drier: "Mai puțină ploaie",
     risk_safe: "În siguranță", risk_tight: "La limită", risk_over: "Peste limită",
+    panel_error: "Acest panou nu a putut fi afișat.",
+    page_error_title: "Ceva nu a mers", page_error_body: "Pagina a întâmpinat o eroare neașteptată. Datele tale sunt în siguranță. Încearcă din nou sau reîncarcă pagina.",
+    not_found_title: "Pagina nu a fost găsită", not_found_body: "Pagina căutată nu există sau a fost mutată.", not_found_home: "Înapoi la început",
   },
 };
 

@@ -49,19 +49,23 @@ export function pointAtYear(series: ScenarioPoint[], year: number): ScenarioPoin
 export async function computeImpact(pack: FarmPack, rotation: CropId[], year = 2050): Promise<Impact> {
   const eng = getEngine();
   const h = await eng.prepareFarm(pack);
-  const rot = rotation.map((crop) => ({ crop, cover: false }));
-  const opts: Opts = { ...DEFAULT_OPTS };
-  const series = pack.scenarios?.ssp245?.series ?? DEFAULT_SERIES;
-  const pt = pointAtYear(series, year);
-  const [m, now, fut] = await Promise.all([
-    eng.adaptationMargin(h, rot, opts),
-    eng.simulateRotation(h, rot, opts),
-    eng.simulateRotation(h, rot, { ...opts, dT: pt.dT, dP: pt.dP }),
-  ]);
-  const risk: Risk = m.already ? "over" : m.dTcapped || m.dT >= pt.dT ? "safe" : "tight";
-  return {
-    rotation, risk, marginT: m.dT, marginCapped: m.dTcapped, marginP: m.dP, already: m.already,
-    years: now.years.length, badToday: now.fails, bad2050: fut.fails, dT2050: pt.dT, dP2050: pt.dP,
-    meanNetToday: now.meanNet, meanNet2050: fut.meanNet,
-  };
+  try {
+    const rot = rotation.map((crop) => ({ crop, cover: false }));
+    const opts: Opts = { ...DEFAULT_OPTS };
+    const series = pack.scenarios?.ssp245?.series ?? DEFAULT_SERIES;
+    const pt = pointAtYear(series, year);
+    const [m, now, fut] = await Promise.all([
+      eng.adaptationMargin(h, rot, opts),
+      eng.simulateRotation(h, rot, opts),
+      eng.simulateRotation(h, rot, { ...opts, dT: pt.dT, dP: pt.dP }),
+    ]);
+    const risk: Risk = m.already ? "over" : m.dTcapped || m.dT >= pt.dT ? "safe" : "tight";
+    return {
+      rotation, risk, marginT: m.dT, marginCapped: m.dTcapped, marginP: m.dP, already: m.already,
+      years: now.years.length, badToday: now.fails, bad2050: fut.fails, dT2050: pt.dT, dP2050: pt.dP,
+      meanNetToday: now.meanNet, meanNet2050: fut.meanNet,
+    };
+  } finally {
+    void eng.releaseFarm(h).catch(() => {}); // one-off farm: free it (the engine keeps every prepared pack until released)
+  }
 }

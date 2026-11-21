@@ -2,11 +2,14 @@
 // It runs on the real NASA POWER weather in the pack with a deliberately simple model:
 // one soil bucket, Hargreaves–Samani ET0, stage yield response, heat at flowering + extreme degree-days.
 // Numbers are plausible, not validated. Albert's Rust engine (A7/A8) replaces this: see lib/engine/index.ts.
+// Provenance rules (see policy.ts): every quant / portfolio result carries `engine: "mock"` so the UI shows the illustrative
+// banner; the mock never uses the Rust solver id and never emits lender metrics (PD, DSCR, 1-in-100 PML) or hand-tuned constants.
 import type {
   Constraints, CropId, Engine, FactSheet, FarmHandle, FarmPack, FrontierResult, MarginResult,
   MarginYearResult, Opts, PickResult, PortfolioConstraints, PortfolioResult, QuantParams, QuantResult,
   RankedRotation, Rotation, RotationResult, ReasonCode, ScenarioPoint, SeasonResult, Weights,
 } from "./types";
+import { MOCK_ENGINE_ID, MOCK_SOLVER_ID } from "./policy";
 
 interface CropParams {
   name: string; sow: number; len: number; flower: [number, number];
@@ -211,6 +214,7 @@ export const mockEngine: Engine = {
       climate: `${(tm.reduce((a, b) => a + b, 0) / tm.length).toFixed(1)} °C, ${Math.round(pr.reduce((a, b) => a + b, 0) / pr.length)} mm/yr` });
     return id;
   },
+  async releaseFarm(h) { farms.delete(h); },
   async simulateSeason(h, crop, year, opts, trace = false) { return season(get(h), crop, year, opts, null, false, trace); },
   async simulateRotation(h, rot, opts, traceYear) { return rotation(get(h), rot, opts, traceYear); },
   async adaptationMargin(h, rot, opts) { return margin(get(h), rot, opts); },
@@ -299,9 +303,7 @@ export const mockEngine: Engine = {
       const col = (i: number) => paths.map((pp) => pp[i]);
       const all = paths.flat();
       const var95 = quantile(all, 0.05);
-      const var99 = quantile(all, 0.01);
       const tail = all.filter((v) => v <= var95);
-      const tail99 = all.filter((v) => v <= var99);
       const mean = all.reduce((a, b) => a + b, 0) / all.length;
       const sd = Math.sqrt(all.reduce((a, b) => a + (b - mean) ** 2, 0) / all.length);
       const pBad = years.map((_, i) => col(i).filter((v) => v < opts.failNet).length / p.paths);
@@ -317,7 +319,6 @@ export const mockEngine: Engine = {
       });
       const ruinAt = (idx: number) => +(ruinFirst.filter((t) => t <= idx).length / p.paths).toFixed(3);
       const ruin = ruinAt(years.length - 1);
-      const dscrs = (p.debtService ?? 0) > 0 ? all.map((v) => (v - (p.livingCost ?? 0)) / (p.debtService ?? 1)) : null;
       const my = paths.map((pp) => { for (let i = 0; i < years.length - 4; i++) if (pp.slice(i, i + 5).filter((v) => v < opts.failNet).length >= 2) return years[i]; return null; });
       const myN = my.filter((v): v is number => v != null);
       const q = (qq: number) => (myN.length / my.length > qq ? quantile(myN, qq / (myN.length / my.length)) : null);
@@ -325,17 +326,11 @@ export const mockEngine: Engine = {
         rotation: rot, years,
         income: { p10: years.map((_, i) => quantile(col(i), 0.1)), p50: years.map((_, i) => quantile(col(i), 0.5)), p90: years.map((_, i) => quantile(col(i), 0.9)) },
         pBadYear: pBad, var95: Math.round(var95), cvar95: Math.round(tail.reduce((a, b) => a + b, 0) / Math.max(1, tail.length)),
-        var99: Math.round(var99), cvar99: Math.round(tail99.reduce((a, b) => a + b, 0) / Math.max(1, tail99.length)),
         pRuin: ruin, maxDrawdownP50: 0,
         marginYear: { p10: q(0.1), p50: q(0.5), p90: q(0.9) },
         meanAnnual: Math.round(mean), sdAnnual: Math.round(sd), riskAdjusted: +(mean / (sd || 1)).toFixed(2),
-        credit: {
-          pd5y: ruinAt(Math.min(4, years.length - 1)),
-          pd10y: ruinAt(Math.min(9, years.length - 1)),
-          pdHorizon: ruin,
-          dscrP10: dscrs ? +quantile(dscrs, 0.1).toFixed(2) : null,
-          dscrP50: dscrs ? +quantile(dscrs, 0.5).toFixed(2) : null,
-        },
+        // no `var99` / `cvar99` / `credit`: PD, DSCR and the 1-in-100 PML are lender numbers that only the Rust engine may produce
+        engine: MOCK_ENGINE_ID,
       };
     });
   },
@@ -353,17 +348,26 @@ export const mockEngine: Engine = {
     const sSum = shares.reduce((a, b) => a + b, 0) || 1;
     const norm = shares.map((s) => +(s / sSum).toFixed(3));
     cand.forEach((c, i) => { if (norm[i] >= 0.005) weights[c] = norm[i]; });
-    const meanAnnual = Math.round(cand.reduce((acc, _, i) => acc + norm[i] * q[i].meanAnnual, 0));
-    const cvar95 = Math.round(cand.reduce((acc, _, i) => acc + norm[i] * q[i].cvar95, 0) + 45);
-    const point = { riskAversion: lam, meanAnnual, sdAnnual: 240, var95: cvar95 + 60, cvar95, var99: cvar95 - 70, cvar99: cvar95 - 110, weights };
+    // Share-weighted averages of the standalone simulations. This ignores diversification (it is an upper bound on risk), so it is
+    // labelled as a stand-in; nothing here is a tuned constant.
+    const mix = (w: number[], f: (r: QuantResult) => number) => Math.round(cand.reduce((acc, _, i) => acc + w[i] * f(q[i]), 0));
+    const point = (w: number[], riskAversion: number, wmap: Partial<Record<CropId, number>>) => ({
+      riskAversion, meanAnnual: mix(w, (r) => r.meanAnnual), sdAnnual: mix(w, (r) => r.sdAnnual),
+      var95: mix(w, (r) => r.var95), cvar95: mix(w, (r) => r.cvar95), weights: wmap, // no var99 / cvar99: PML is Rust-engine only
+    });
+    const optimal = point(norm, lam, weights);
+    const eq = cand.map(() => 1 / cand.length);
+    const eqW: Partial<Record<CropId, number>> = {};
+    cand.forEach((c, i) => { eqW[c] = +eq[i].toFixed(3); });
     return {
-      optimal: point,
+      optimal,
       allocations: cand.map((crop, i) => ({ crop, share: norm[i], standaloneMean: q[i].meanAnnual, standaloneCvar95: q[i].cvar95, maxShare: capOf(crop) }))
         .sort((a, b) => b.share - a.share),
-      frontier: [0, 0.2, 0.4, 0.5, 0.65, 0.8, 1].map((l) => ({ ...point, riskAversion: l })),
-      equalWeight: { ...point, meanAnnual: meanAnnual - 18, cvar95: cvar95 - 35 },
+      frontier: [optimal], // the stand-in does not trace an efficient frontier
+      equalWeight: point(eq, 0.5, eqW),
       scenarios: Math.min(p.paths, 240) * (p.toYear - p.fromYear + 1),
-      solver: "exact-convex-cvar",
+      solver: MOCK_SOLVER_ID,
+      engine: MOCK_ENGINE_ID,
     };
   },
   async factSheet(h, rot, opts, picks): Promise<FactSheet> {

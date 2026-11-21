@@ -4,9 +4,14 @@
 // The module is loaded with a dynamic `import()` (own chunk, only fetched when used) and initialised once. The relative
 // path and the `new URL(..., import.meta.url)` below are resolved by both Next (Turbopack) and Vite.
 import type {
-  CropId, CropValidation, Engine, FarmHandle, ObservedYields, Opts, PortfolioConstraints, PortfolioResult, QuantParams, QuantResult, Rotation,
+  Constraints, CropId, CropValidation, Engine, FarmHandle, ObservedYields, Opts, PortfolioConstraints, PortfolioResult, QuantParams, QuantResult,
+  Rotation, ScoreResult, Weights,
 } from "./types";
 import { loadQuantParams } from "./quant-params";
+import exportsSpec from "./wasm-exports.json";
+
+/** Exports a usable build must have (shared with scripts/check-wasm.mjs). A stale build missing one is rejected at start-up. */
+export const REQUIRED_WASM_EXPORTS: readonly string[] = exportsSpec.required;
 
 /** The wasm-bindgen exports we use (names are the `js_name`s of crates/hotar-wasm). */
 interface WasmModule {
@@ -22,10 +27,10 @@ interface WasmModule {
   marginYear(h: number, rot: unknown, opts: unknown, series: unknown): unknown;
   marketShock(h: number, rot: unknown, opts: unknown, shock: unknown): unknown;
   quantSimulate(h: number, rots: unknown, opts: unknown, params: unknown, quantParams?: unknown): unknown;
-  optimizePortfolio?(h: number, pool: unknown, opts: unknown, params: unknown, constraints?: unknown, quantParams?: unknown): unknown;
+  optimizePortfolio(h: number, pool: unknown, opts: unknown, params: unknown, constraints?: unknown, quantParams?: unknown): unknown;
   factSheet(h: number, rot: unknown, opts: unknown, picks: unknown, constraints?: unknown): unknown;
   validate(h: number, observed: unknown, opts?: unknown): unknown;
-  score?(h: number, rot: unknown, opts: unknown, w?: unknown, c?: unknown, llm?: unknown): unknown;
+  score(h: number, rot: unknown, opts: unknown, w?: unknown, c?: unknown, llm?: unknown): unknown;
 }
 
 let loading: Promise<WasmModule> | null = null;
@@ -51,11 +56,15 @@ const toRust = (h: FarmHandle) => Number(h);
 /** The `Engine` backed by the Rust WASM build. Rejects if the module cannot be loaded. */
 export async function createWasmEngine(source?: unknown): Promise<Engine> {
   const m = await loadWasmModule(source);
-  // smoke test: fail now (and let the caller fall back to the mock) rather than on the first user action
-  if (typeof m.prepareFarm !== "function") throw new Error("engine-wasm: unexpected module shape");
+  // smoke test: fail now (the caller then decides between the labelled mock and "engine unavailable") rather than on the first
+  // user action, and never serve a stale build that lacks an export (no silent per-method stand-ins)
+  const missing = REQUIRED_WASM_EXPORTS.filter((n) => typeof (m as unknown as Record<string, unknown>)[n] !== "function");
+  if (missing.length) throw new Error(`engine-wasm: stale or unexpected build, missing exports: ${missing.join(", ")} (run pnpm wasm)`);
   return {
     kind: "wasm",
     async prepareFarm(pack) { return String(m.prepareFarm(pack)); },
+    async prepareFarmBytes(json) { return String(m.prepareFarm(JSON.parse(new TextDecoder().decode(json)))); },
+    async releaseFarm(h) { m.releaseFarm(toRust(h)); },
     async simulateSeason(h, crop, year, opts, trace = false) {
       return m.simulateSeason(toRust(h), crop, year, opts, trace) as never;
     },
@@ -72,12 +81,15 @@ export async function createWasmEngine(source?: unknown): Promise<Engine> {
       return m.quantSimulate(toRust(h), rots, opts, p, qp ?? (await loadQuantParams())) as never;
     },
     async optimizePortfolio(h: FarmHandle, pool: CropId[], opts: Opts, p: QuantParams, c?: PortfolioConstraints, qp?: unknown): Promise<PortfolioResult> {
-      if (!m.optimizePortfolio) throw new Error("optimizePortfolio unavailable in current WASM build");
       return m.optimizePortfolio(toRust(h), pool, opts, p, c ?? {}, qp ?? (await loadQuantParams())) as never;
     },
     async factSheet(h, rot, opts, picks) { return m.factSheet(toRust(h), rot, opts, picks, undefined) as never; },
     async validate(h: FarmHandle, observed: ObservedYields, opts?: Opts): Promise<Record<string, CropValidation>> {
       return m.validate(toRust(h), observed, opts) as never;
+    },
+    /** C12 Hotar Score from the Rust engine (same rules and weights as the native build and the server). */
+    async score(h: FarmHandle, rot: Rotation, opts: Opts, w?: Weights, c?: Constraints): Promise<ScoreResult> {
+      return m.score(toRust(h), rot, opts, w ?? null, c ?? null, null) as never;
     },
   };
 }

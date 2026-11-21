@@ -1,11 +1,19 @@
 // The single place that decides which engine answers. In the browser the engine lives in a Web Worker (Comlink, O1) and
-// is the Rust engine compiled to WASM (`wasm.ts`, loaded inside the worker); if the WASM cannot load, the worker falls
-// back to the TypeScript mock (runs on real NASA POWER data). Every engine implements the same `Engine` interface (C3),
-// so the UI does not change. `getEngine().kind` says which one answers ("wasm" | "mock" | "server").
+// is the Rust engine compiled to WASM (`wasm.ts`, loaded inside the worker). If the WASM cannot load, the worker falls back to
+// the TypeScript mock (real NASA POWER data, results labelled illustrative) where policy.ts allows it (dev/test, or the explicit
+// build flag); in a production build without the flag the engine stays `unavailableEngine`, which rejects every call instead
+// of inventing numbers. Every engine implements the same `Engine` interface (C3), so the UI does not change.
+// `getEngine().kind` says which one answers ("wasm" | "native" | "mock" | "server" | "unavailable").
 import { mockEngine } from "./mock";
+import { mockAllowed, unavailableEngine } from "./policy";
 import type { Engine } from "./types";
 
-let current: Engine = mockEngine;
+export { EngineCancelledError, EngineUnavailableError, MOCK_ENGINE_ID, MOCK_SOLVER_ID, mockAllowed } from "./policy";
+
+/** The engine used before (or without) a worker: the mock where allowed, else the failing engine. */
+const fallbackEngine = (): Engine => (mockAllowed() ? mockEngine : unavailableEngine);
+
+let current: Engine = fallbackEngine();
 
 export function getEngine(): Engine {
   return current;
@@ -35,8 +43,8 @@ export function useWorkerEngine(): Promise<EngineVia> {
         setEngine(await createWorkerEngine());
         via = "web worker";
       } catch (err) {
-        console.warn("engine worker unavailable, using main-thread engine", err);
-        setEngine(mockEngine);
+        console.warn("engine worker unavailable, using the main-thread fallback engine", err);
+        setEngine(fallbackEngine());
         via = "main thread";
       }
       return via;

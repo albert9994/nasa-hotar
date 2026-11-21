@@ -1,0 +1,7 @@
+{
+  "_comment": "JS exports (wasm-bindgen js_name) the web engine needs from crates/hotar-wasm. Read by wasm.ts and by scripts/check-wasm.mjs; keep in sync with crates/hotar-wasm/src/lib.rs.",
+  "required": [
+    "prepareFarm", "releaseFarm", "simulateSeason", "simulateRotation", "adaptationMargin", "frontier", "optimize", "pickThree",
+    "marginYear", "marketShock", "quantSimulate", "optimizePortfolio", "factSheet", "validate", "score"
+  ]
+}

@@ -16,5 +16,8 @@ serde_json = { workspace = true }
 wasm-bindgen = "0.2"
 serde-wasm-bindgen = "0.6"
 
+# The browser build uses the `release-wasm` cargo profile (root Cargo.toml) through scripts/build-wasm.mjs (`pnpm wasm`), which runs
+# wasm-pack with --no-opt and then an optional `wasm-opt -Os` (HOTAR_WASM_OPT=1). wasm-pack ignores per-profile wasm-opt settings for
+# custom profiles, so this key only affects a plain `wasm-pack build --release`.
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = false

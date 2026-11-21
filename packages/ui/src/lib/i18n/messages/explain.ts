@@ -14,7 +14,8 @@ export const explain = {
     rule_legume_before_cereal: "a legume leaves nitrogen for the next crop", rule_monoculture: "the same crop back to back builds disease and pest pressure",
     rule_cover_crop: "a cover crop protects the soil between main crops", rule_fallow_heavy: "more than half of the years earn nothing",
     llm_adjust: "AI adjustment (limited to ±10)",
-    score_from_server: "Score from the Hotar server", score_from_client: "Score calculated on this device",
+    score_from_server: "Score from the Hotar server", score_from_engine: "Score from the Hotar engine on this device",
+    score_from_client: "Simplified fallback score (the Hotar engine was not available)",
     score_weights: "Weights: climate 30 %, financial risk 25 %, profit 25 %, soil 10 %, water 5 %, feasibility 5 %.",
     score_note: "The engine computes it; the AI can only adjust it within ±10.",
 
@@ -50,7 +51,8 @@ export const explain = {
     rule_legume_before_cereal: "o leguminoasă lasă azot pentru cultura următoare", rule_monoculture: "aceeași cultură an de an crește presiunea bolilor și a dăunătorilor",
     rule_cover_crop: "o cultură de acoperire protejează solul între culturile principale", rule_fallow_heavy: "mai mult de jumătate dintre ani nu aduc venit",
     llm_adjust: "Ajustare AI (limitată la ±10)",
-    score_from_server: "Scor de la serverul Hotar", score_from_client: "Scor calculat pe acest dispozitiv",
+    score_from_server: "Scor de la serverul Hotar", score_from_engine: "Scor de la motorul Hotar de pe acest dispozitiv",
+    score_from_client: "Scor simplificat de rezervă (motorul Hotar nu a fost disponibil)",
     score_weights: "Ponderi: climă 30 %, risc financiar 25 %, profit 25 %, sol 10 %, apă 5 %, fezabilitate 5 %.",
     score_note: "Îl calculează motorul; AI-ul îl poate ajusta doar în limita ±10.",
 

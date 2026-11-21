@@ -6,8 +6,9 @@
     "build": "pnpm -r --if-present run build",
     "typecheck": "pnpm -r --if-present run typecheck",
     "test": "pnpm -r --if-present run test",
-    "wasm": "wasm-pack build crates/hotar-wasm --target web --out-dir ../../packages/engine-wasm",
-    "ai": "cargo run --release -p hotar-server"
+    "wasm": "node scripts/build-wasm.mjs",
+    "ai": "cargo run --release -p hotar-server",
+    "wasm:check": "node scripts/check-wasm.mjs"
   },
   "packageManager": "pnpm@11.22.0"
 }

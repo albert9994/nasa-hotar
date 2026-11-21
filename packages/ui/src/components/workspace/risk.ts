@@ -1,7 +1,7 @@
 "use client";
 // Risk badge per field: one quick run of the engine per field (base rotation + adaptation margin), done in the background.
 import { create } from "zustand";
-import { DEFAULT_OPTS, getEngine } from "@/lib/engine";
+import { DEFAULT_OPTS, getEngine, type Engine } from "@/lib/engine";
 import type { Field } from "@/lib/store/farm";
 import { loadFieldPack, packForField } from "./packs";
 import type { RiskLevel } from "@/components/onboarding/field-map";
@@ -22,10 +22,11 @@ export const useRisk = create<RiskStore>((set, get) => ({
       const sig = `${f.rotation.join(",")}|${f.centroid.lat},${f.centroid.lon}|${badYearsIn}`;
       if (get().byId[f.id]?.sig === sig) continue;
       queue = queue.then(async () => {
+        let engine: Engine | null = null, handle: string | null = null;
         try {
-          const engine = getEngine();
+          engine = getEngine();
           const { pack } = await loadFieldPack(f);
-          const handle = await engine.prepareFarm(packForField(pack, f));
+          handle = await engine.prepareFarm(packForField(pack, f));
           const opts = { ...DEFAULT_OPTS, failShare: 1 / badYearsIn };
           const rot = f.rotation.map((crop) => ({ crop, cover: false }));
           const [base, margin] = await Promise.all([engine.simulateRotation(handle, rot, opts), engine.adaptationMargin(handle, rot, opts)]);
@@ -36,6 +37,9 @@ export const useRisk = create<RiskStore>((set, get) => ({
         } catch (e) {
           console.warn("risk check failed for", f.name, e);
           set({ failed: { ...get().failed, [f.id]: true } });
+        } finally {
+          // a one-off farm for this check: free it, or every refresh leaks a prepared pack in the engine
+          if (engine && handle) void engine.releaseFarm(handle).catch(() => {});
         }
       });
     }

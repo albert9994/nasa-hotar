@@ -1,10 +1,11 @@
 "use client";
 // UI state of the field analysis panels (new slice; the app store stays untouched).
 import { create } from "zustand";
+import type { Ssp } from "@/lib/engine/types";
 
 export const TABS = ["overview", "risk", "stress", "futures", "rotations", "replay", "report", "satellite"] as const;
 export type TabId = (typeof TABS)[number];
-export type Ssp = "ssp245" | "ssp585";
+export type { Ssp };
 
 /** Optional farm finance & policy inputs of the Futures tab, $/ha/year in today's money (USD, engine money). */
 export interface Finance {

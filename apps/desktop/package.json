@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node ../../scripts/ensure-wasm.mjs && vite",
-    "build": "node ../../scripts/ensure-wasm.mjs && vite build",
+    "build": "node ../../scripts/ensure-wasm.mjs --require && vite build",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri"
   },

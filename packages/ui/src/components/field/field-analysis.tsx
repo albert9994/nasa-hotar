@@ -6,6 +6,7 @@ import { useId, type ReactNode } from "react";
 import { DroughtReplay } from "@/components/replay/drought-replay";
 import { ExplainPanel } from "@/components/explain/explain-panel";
 import { ReportDialog } from "@/components/explain/report";
+import { PanelBoundary } from "@/components/ui/panel-boundary";
 import { useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store/app";
 import { TABS, useAnalysis, type TabId } from "@/lib/store/analysis";
@@ -31,24 +32,38 @@ export function FieldAnalysis({ className, tabs: only, tabsClassName }: { classN
   const setTab = useAnalysis((s) => s.setTab);
   const pack = useApp((s) => s.pack);
   const loading = useApp((s) => s.loading);
+  const loadError = useApp((s) => s.error);
+  const computeError = useApp((s) => s.computeError);
+  const recompute = useApp((s) => s.recompute);
   const ids = (only ?? [...TABS]).filter((x) => TABS.includes(x));
   const defs: TabDef<TabId>[] = ids.map((id) => ({ id, label: t(`analysis.tab_${id}`), icon: ICON[id] }));
   const active = ids.includes(tab) ? tab : ids[0];
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", className)} data-tour="field-analysis">
+      {(loadError || computeError) && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-[var(--radius)] border border-line bg-surface p-3 text-sm text-danger">
+          <span className="min-w-0 flex-1 break-words">{t("analysis.compute_error", { detail: loadError ?? computeError ?? "" })}</span>
+          {computeError && !loadError && <button type="button" onClick={recompute} className="h-8 rounded-full border border-line-strong px-3 text-xs text-fg hover:bg-surface-2">{t("common.retry")}</button>}
+        </div>
+      )}
       <div className={tabsClassName}><Tabs tabs={defs} value={active} onChange={setTab} label={t("analysis.tabs_label")} idPrefix={prefix} /></div>
       <div role="tabpanel" id={`${prefix}-panel-${active}`} aria-labelledby={`${prefix}-tab-${active}`} tabIndex={0} className="@container min-w-0 focus-visible:outline-offset-4" aria-busy={loading}>
         {!pack && !loading ? (
           <p className="rounded-[var(--radius)] border border-dashed border-line-strong p-6 text-sm text-fg-muted">{t("analysis.empty")}</p>
-        ) : active === "overview" ? <OverviewTab />
-          : active === "risk" ? <FrontierPanel />
-          : active === "stress" ? <StressTab />
-          : active === "futures" ? <FuturesTab />
-          : active === "rotations" ? <RotationsTab />
-          : active === "replay" ? <DroughtReplay />
-          : active === "report" ? <ExplainPanel />
-          : <SatelliteTab />}
+        ) : (
+          // one failing tab (e.g. a malformed engine result reaching a chart) degrades to a card; the other tabs keep working
+          <PanelBoundary key={active} name={active}>
+            {active === "overview" ? <OverviewTab />
+              : active === "risk" ? <FrontierPanel />
+              : active === "stress" ? <StressTab />
+              : active === "futures" ? <FuturesTab />
+              : active === "rotations" ? <RotationsTab />
+              : active === "replay" ? <DroughtReplay />
+              : active === "report" ? <ExplainPanel />
+              : <SatelliteTab />}
+          </PanelBoundary>
+        )}
       </div>
       <ReportDialog />
     </div>

@@ -4,12 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "node ../../scripts/ensure-wasm.mjs && next dev --port 3000",
-    "build": "node ../../scripts/ensure-wasm.mjs && next build",
+    "build": "node ../../scripts/ensure-wasm.mjs --require && next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "assets": "node scripts/assets/build-all.mjs",
-    "cf:build": "node ../../scripts/ensure-wasm.mjs && opennextjs-cloudflare build",
+    "cf:build": "node ../../scripts/ensure-wasm.mjs --require && opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare deploy"
   },

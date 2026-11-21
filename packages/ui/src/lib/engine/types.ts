@@ -7,6 +7,17 @@ export type CropId =
   | "sunflower" | "pea" | "millet" | "rapeseed" | "fallow";
 
 // ---------- C1 · farm pack ----------
+// ---------- closed string sets accepted by the Rust engine (crates/hotar-core/src/quant.rs) ----------
+// The engine falls back silently on unknown strings, so these unions are the only guard: keep them identical to the Rust values.
+/** Climate scenario (`QuantConfig.ssp`, `SimOptions.ssp`); the pack carries monthly shapes for these two. */
+export type Ssp = "ssp245" | "ssp585";
+/** CMIP6 model weighting (`QuantConfig.gcm_weighting`): AR6 TCR likelihood or one model one vote. */
+export type GcmWeighting = "tcr" | "equal";
+/** Crop insurance product (`QuantConfig.insurance_type`). */
+export type InsuranceType = "revenue" | "yield";
+/** Sampling mode (`QuantConfig.rng_mode`): Owen-scrambled Sobol' RQMC or pseudo-random ChaCha8. */
+export type RngMode = "rqmc" | "prng";
+
 export interface FarmMeta {
   id: string; name: string; nameRo?: string; country?: string; lat: number; lon: number;
   elev?: number; slope?: number; rotation: CropId[]; note?: string;
@@ -52,7 +63,7 @@ export interface Opts {
   /** Extra calendar-month shifts: dT in °C, dP as a fraction, January first. Rust engine only. */
   monthly?: MonthlyShift;
   /** Scenario being explored; selects the pack's monthly shape and CO2 pathway. Rust engine only. */
-  ssp?: "ssp245" | "ssp585";
+  ssp?: Ssp;
 }
 export interface MonthlyShift { dT: number[]; dP: number[] }
 export interface Weights { profit: number; stability: number; soil: number; water: number }
@@ -109,7 +120,7 @@ export interface PickResult {
 }
 export interface MarginYearResult { year: number | null | "now"; path: ScenarioPoint[] }
 export interface QuantParams {
-  paths: number; fromYear: number; toYear: number; ssp: "ssp245" | "ssp585"; cashReserve: number; seed: number;
+  paths: number; fromYear: number; toYear: number; ssp: Ssp; cashReserve: number; seed: number;
   /** $/ha/year in today's money (default 0). */
   debtService?: number; livingCost?: number;
   /** Also return the tornado `sensitivity` rows (runs the simulation 4 times). */
@@ -120,14 +131,14 @@ export interface QuantParams {
   blockYears?: number; tDf?: number;
   // ---- engine v2 (Rust engine; every default leaves the farm's finances unchanged) ----
   /** CMIP6 model weights: AR6 transient-climate-response likelihood ("tcr", default) or one model one vote. */
-  gcmWeighting?: "tcr" | "equal";
+  gcmWeighting?: GcmWeighting;
   /** Carry each field's soil water into its next season (default true). */
   soilMemory?: boolean;
   /** Operating credit line, $/ha (ruin = cash below minus the line) and its nominal interest rate (0.08). */
   creditLimit?: number; creditRate?: number;
   /** Crop insurance: coverage 0 (off) .. 0.9, "revenue" (harvest-price option) or "yield", state share of the
    *  premium (0.5) and loading over the fair premium (0.10). */
-  insuranceCoverage?: number; insuranceType?: "revenue" | "yield"; insuranceSubsidy?: number; insuranceLoad?: number;
+  insuranceCoverage?: number; insuranceType?: InsuranceType; insuranceSubsidy?: number; insuranceLoad?: number;
   /** Decoupled direct payment, $/ha/year (CAP BISS ...). */
   subsidyUsdHa?: number;
   /** Cultivar / agronomy yield trend per year (0 isolates the climate signal). */
@@ -149,7 +160,7 @@ export interface QuantParams {
   /** Live Year-0 root-zone soil water fill fraction (0.05..1.0) from spring probes / satellite soil moisture. */
   initialSoilFill?: number;
   /** Random number generator mode: Owen-scrambled Sobol' RQMC ("rqmc", default) or pseudo-random ("prng"). */
-  rngMode?: "rqmc" | "prng";
+  rngMode?: RngMode;
 }
 export type PolicyKind = "keep" | "static" | "switchAt" | "switchWhenCash" | "switchAfterBadYears";
 export interface PolicyResult {
@@ -198,7 +209,7 @@ export interface QuantResult {
   byModel?: ModelRisk[];
   robust?: { worstModel: string; worstCvar95: number; bestModel: string; bestCvar95: number; ambiguity: number };
   riskAttribution?: RiskAttribution;
-  insurance?: { coverage: number; kind: "revenue" | "yield"; farmerPremium: number; fairPremium: number; meanIndemnity: number; pClaim: number };
+  insurance?: { coverage: number; kind: InsuranceType; farmerPremium: number; fairPremium: number; meanIndemnity: number; pClaim: number };
   /** adaptation roadmap (first rotation, `adapt: true`) */
   adaptation?: AdaptationPlan;
   // ---- engine v4 / Phase 1 ----
@@ -207,6 +218,7 @@ export interface QuantResult {
   cvar99?: number;
   /** Lender / agri-bank credit stress metrics (PD term structure + DSCR quantiles when debtService > 0). */
   credit?: { pd5y: number; pd10y: number; pdHorizon: number; dscrP10?: number | null; dscrP50?: number | null };
+  /** Engine id that produced this result (`"hotar-quant-4"` ...); `"mock"` for the TypeScript stand-in (UI shows the illustrative banner). */
   engine?: string;
 }
 
@@ -229,8 +241,9 @@ export interface FrontierPoint {
   sdAnnual: number;
   var95: number;
   cvar95: number;
-  var99: number;
-  cvar99: number;
+  /** 1 % quantile / tail mean (PML); absent in the TypeScript stand-in. */
+  var99?: number;
+  cvar99?: number;
   weights: Partial<Record<CropId, number>>;
 }
 export interface PortfolioResult {
@@ -239,7 +252,10 @@ export interface PortfolioResult {
   frontier: FrontierPoint[];
   equalWeight: FrontierPoint;
   scenarios: number;
+  /** Solver id from the Rust engine; the TypeScript stand-in uses `MOCK_SOLVER_ID` ("mock-illustrative"). */
   solver: string;
+  /** `"mock"` when produced by the TypeScript stand-in (never set by the Rust engine). */
+  engine?: string;
 }
 /** `validate` result per crop (C5 county yields vs simulated). `pairs` = [year, observed, simulated]. */
 export interface CropValidation {
@@ -289,9 +305,20 @@ export interface ScoreResult {
 
 // ---------- the interface the UI uses ----------
 export type FarmHandle = string;
+/** Which engine answers. `"unavailable"` = the Rust engine could not start and the mock is disabled (production build): every call rejects. */
+export type EngineKind = "mock" | "wasm" | "native" | "server" | "unavailable";
+/** Optional scheduling hint for long runs: calls with the same `group` supersede each other. A superseded call that has not
+ *  reached the engine yet rejects with `EngineCancelledError`; a call that is already running cannot be interrupted (sync WASM). */
+export interface RunControl { group: string }
 export interface Engine {
-  kind: "mock" | "wasm" | "native" | "server";
+  kind: EngineKind;
   prepareFarm(pack: FarmPack): Promise<FarmHandle>;
+  /** Same as `prepareFarm`, from the pack's JSON text (UTF-8) so a worker engine receives it by transfer, not by structured clone. */
+  prepareFarmBytes?(json: ArrayBuffer): Promise<FarmHandle>;
+  /** Frees a prepared farm. Idempotent; an unknown handle is not an error. Call it when the farm is no longer active. */
+  releaseFarm(h: FarmHandle): Promise<void>;
+  /** Drops queued (not yet running) calls of this `RunControl.group`. */
+  cancelRuns?(group: string): void;
   simulateSeason(h: FarmHandle, crop: CropId, year: number, opts: Opts, trace?: boolean): Promise<SeasonResult>;
   simulateRotation(h: FarmHandle, rot: Rotation, opts: Opts, traceYear?: number): Promise<RotationResult>;
   adaptationMargin(h: FarmHandle, rot: Rotation, opts: Opts): Promise<MarginResult>;
@@ -301,12 +328,12 @@ export interface Engine {
   marginYear(h: FarmHandle, rot: Rotation, opts: Opts, series: ScenarioPoint[]): Promise<MarginYearResult>;
   marketShock(h: FarmHandle, rot: Rotation, opts: Opts, shock: { pricePct: number; inputPct: number }): Promise<RotationResult>;
   /** `quantParams` = C11 `quant_params.json` (Rust engine: parameters; the mock ignores them). */
-  quantSimulate(h: FarmHandle, rots: Rotation[], opts: Opts, p: QuantParams, quantParams?: unknown): Promise<QuantResult[]>;
+  quantSimulate(h: FarmHandle, rots: Rotation[], opts: Opts, p: QuantParams, quantParams?: unknown, run?: RunControl): Promise<QuantResult[]>;
   /** Exact non-MC convex Mean–CVaR continuous hectare portfolio optimizer on shared RQMC scenarios. */
-  optimizePortfolio?(h: FarmHandle, pool: CropId[], opts: Opts, p: QuantParams, constraints?: PortfolioConstraints, quantParams?: unknown): Promise<PortfolioResult>;
+  optimizePortfolio?(h: FarmHandle, pool: CropId[], opts: Opts, p: QuantParams, constraints?: PortfolioConstraints, quantParams?: unknown, run?: RunControl): Promise<PortfolioResult>;
   factSheet(h: FarmHandle, rot: Rotation, opts: Opts, picks: PickResult[]): Promise<FactSheet>;
   /** Calibration report vs observed county yields (Rust engine only). */
   validate?(h: FarmHandle, observed: ObservedYields, opts?: Opts): Promise<Record<string, CropValidation>>;
-  /** C12 Hotar Score computed by the Rust engine (native desktop only). */
+  /** C12 Hotar Score computed by the Rust engine (WASM and native). The UI falls back to the labelled TypeScript score when absent. */
   score?(h: FarmHandle, rot: Rotation, opts: Opts, w?: Weights, c?: Constraints): Promise<ScoreResult>;
 }

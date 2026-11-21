@@ -6,6 +6,7 @@ import { setWorkerUrl } from "maplibre-gl";
 import maplibreWorkerSource from "maplibre-gl/dist/maplibre-gl-worker.mjs?raw";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { PanelBoundary } from "@/components/ui/panel-boundary";
 import { hydrateLocale } from "@/lib/i18n";
 import { useWorkerEngine } from "@/lib/engine";
 import { useNativeEngine } from "@/lib/engine/tauri";
@@ -19,6 +20,6 @@ async function boot() {
   hydrateLocale();
   // Native Rust engine inside the Tauri app (same commands as desktop); the engine in a Web Worker elsewhere.
   if (!(await useNativeEngine())) await useWorkerEngine();
-  createRoot(document.getElementById("root")!).render(<StrictMode><MobileApp /></StrictMode>);
+  createRoot(document.getElementById("root")!).render(<StrictMode><PanelBoundary name="root"><MobileApp /></PanelBoundary></StrictMode>);
 }
 void boot();

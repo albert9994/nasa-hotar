@@ -4,17 +4,19 @@
 // optional farm finance & policy inputs (insurance, subsidy, credit, debt, living costs, technology trend).
 import { NumberInput } from "@/components/ui/number-input";
 import { useEffect, useRef, useState } from "react";
-import { RefreshCw } from "lucide-react";
-import { getEngine, type PortfolioResult, type QuantResult, type Rotation } from "@/lib/engine";
+import { RefreshCw, X } from "lucide-react";
+import { EngineCancelledError, getEngine, type PortfolioResult, type QuantResult, type Rotation } from "@/lib/engine";
 import { NATIVE_QUANT_PATHS } from "@/lib/engine/tauri";
 import { useCurrency, useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store/app";
 import { useAnalysis, type Finance, type Ssp } from "@/lib/store/analysis";
 import { Button } from "@/components/ui/button";
+import { PanelBoundary } from "@/components/ui/panel-boundary";
 import { EChart, baseAxis, tooltipStyle } from "./echart";
 import { fromUsd, toUsd } from "./fmt";
 import { useF, useNames } from "./hooks";
 import { pickKey } from "./numbers";
+import { isMockDerived } from "./provenance";
 import { Segmented } from "./segmented";
 import { Hint, Panel, Skeleton, Spinner, Stat } from "./ui";
 
@@ -31,7 +33,21 @@ export function effectivePaths(): number {
 const sameRotation = (a: Rotation, b: Rotation) =>
   a.length === b.length && a.every((s, i) => s.crop === b[i].crop && !!s.cover === !!b[i].cover);
 
-/** Runs quantSimulate in the engine (worker/WASM/native) with a loading state; debounced; stale runs are dropped.
+const isCancelled = (e: unknown) => e instanceof EngineCancelledError || (e instanceof Error && e.name === "EngineCancelledError");
+const GROUP_QUANT = "futures-quant", GROUP_PORTFOLIO = "futures-portfolio";
+
+/** One finished run, tagged with the request it answers. Rendered only for the same farm handle; `sig` says whether it is current. */
+interface QuantData {
+  sig: string; handle: string;
+  res: QuantResult | null; alt: { q: QuantResult; label: string } | null;
+  portfolio: PortfolioResult | null; portfolioFailed: boolean;
+  /** engine labels of the rotations the roadmap can switch to (index 1.. of the request) */
+  targets: string[];
+}
+
+/** Runs quantSimulate in the engine (worker/WASM/native) with a loading state; debounced; stale runs are dropped and queued
+ *  ones are cancelled (the worker client keeps one running + one pending call per group). Results are keyed by the request
+ *  signature, so a late answer can never render under newer inputs, and never under another farm.
  *  With `compare` on, the first recommendation runs on the same worlds (common random numbers). */
 export function useQuant() {
   const handle = useApp((s) => s.handle);
@@ -40,23 +56,23 @@ export function useQuant() {
   const opts = useApp((s) => s.opts);
   const pack = useApp((s) => s.pack);
   const { ssp, cashReserve, finance, compare } = useAnalysis();
-  const [res, setRes] = useState<QuantResult | null>(null);
-  const [alt, setAlt] = useState<{ q: QuantResult; label: string } | null>(null);
-  const [portfolio, setPortfolio] = useState<PortfolioResult | null>(null);
-  /** engine labels of the rotations the roadmap can switch to (index 1.. of the request) */
-  const [targets, setTargets] = useState<string[]>([]);
+  const [data, setData] = useState<QuantData | null>(null);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [nonce, setNonce] = useState(0);
   const run = useRef(0);
   // with "compare" on: the distinct recommendations (at most 2) run on the same futures; the first is the overlay,
   // all of them are the switch targets of the adaptation roadmap
   const alts = compare ? picks.filter((p) => !sameRotation(p.rot, rotation)).slice(0, 2) : [];
   const altKey = alts.map((p) => p.label + JSON.stringify(p.rot)).join("|");
+  const sig = JSON.stringify([handle, rotation, altKey, opts, ssp, cashReserve, finance, pack?.meta.cropPool ?? []]);
+  const sigRef = useRef(sig);
+  sigRef.current = sig;
   useEffect(() => {
     if (!handle || !rotation.length) return;
     const my = ++run.current;
-    setBusy(true); setError(false);
+    const mySig = sig;
+    setBusy(true); setError(null);
     const rots = [rotation, ...alts.map((p) => p.rot)];
     const qp = {
       paths: PATHS, fromYear: FROM, toYear: TO, ssp, cashReserve, seed: SEED,
@@ -68,25 +84,48 @@ export function useQuant() {
     const pool = pack?.meta.cropPool ?? [];
     const timer = setTimeout(() => {
       const eng = getEngine();
+      const current = () => my === run.current && mySig === sigRef.current;
       Promise.all([
-        eng.quantSimulate(handle, rots, opts, qp),
-        eng.optimizePortfolio ? eng.optimizePortfolio(handle, pool, opts, qp).catch(() => null) : Promise.resolve(null),
+        eng.quantSimulate(handle, rots, opts, qp, undefined, { group: GROUP_QUANT }),
+        eng.optimizePortfolio
+          ? eng.optimizePortfolio(handle, pool, opts, qp, undefined, undefined, { group: GROUP_PORTFOLIO })
+              .then((p) => ({ p, failed: false }), (e) => { if (isCancelled(e)) throw e; console.warn("optimizePortfolio failed", e); return { p: null, failed: true }; })
+          : Promise.resolve({ p: null, failed: false }),
       ])
         .then(([r, port]) => {
-          if (my !== run.current) return;
-          setRes(r[0] ?? null);
-          setAlt(alts[0] && r[1] ? { q: r[1], label: alts[0].label } : null);
-          setPortfolio(port);
-          setTargets(alts.map((p) => p.label));
+          if (!current()) return;
+          setData({
+            sig: mySig, handle,
+            res: r[0] ?? null, alt: alts[0] && r[1] ? { q: r[1], label: alts[0].label } : null,
+            portfolio: port.p, portfolioFailed: port.failed, targets: alts.map((p) => p.label),
+          });
           setBusy(false);
         })
-        .catch(() => { if (my === run.current) { setError(true); setBusy(false); } });
+        .catch((e) => {
+          if (isCancelled(e)) return; // superseded by a newer run, which owns the busy state
+          console.warn("quantSimulate failed", e);
+          if (current()) { setError(e instanceof Error ? e.message : String(e)); setBusy(false); }
+        });
     }, 400);
     return () => clearTimeout(timer);
     // `nonce` re-runs the same seed (a retry), it does not reshuffle the futures
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handle, rotation, opts, ssp, cashReserve, finance, altKey, nonce]);
-  return { res, alt, portfolio, targets, busy, error, rerun: () => setNonce((n) => n + 1) };
+  // leaving the tab: drop the answer in flight and any call still queued in the worker
+  useEffect(() => () => { run.current++; getEngine().cancelRuns?.(GROUP_QUANT); getEngine().cancelRuns?.(GROUP_PORTFOLIO); }, []);
+  /** Stop waiting for the current run: its answer is dropped and a queued call never starts (a running WASM call finishes, unseen). */
+  const cancel = () => {
+    run.current++;
+    getEngine().cancelRuns?.(GROUP_QUANT); getEngine().cancelRuns?.(GROUP_PORTFOLIO);
+    setBusy(false);
+  };
+  // never show another farm's numbers (the previous result of the same farm stays, dimmed, while a new run is on its way)
+  const shown = data && data.handle === handle ? data : null;
+  return {
+    res: shown?.res ?? null, alt: shown?.alt ?? null, portfolio: shown?.portfolio ?? null, portfolioFailed: shown?.portfolioFailed ?? false,
+    targets: shown?.targets ?? [], busy, error, stale: !!shown && shown.sig !== sig, cancel,
+    rerun: () => setNonce((n) => n + 1),
+  };
 }
 
 /** "When should I switch?": the best policy on the same futures, its gain over keeping, the switch-year curve. */
@@ -432,8 +471,8 @@ export function FuturesTab() {
   const failShare = useApp((s) => s.opts.failShare);
   const picks = useApp((s) => s.picks);
   const { ssp, setSsp, cashReserve, setCashReserve, compare, setCompare } = useAnalysis();
-  const { res: q, alt, portfolio, targets, busy, error, rerun } = useQuant();
-  const mock = getEngine().kind === "mock";
+  const { res: q, alt, portfolio, portfolioFailed, targets, busy, error, rerun, cancel } = useQuant();
+  const mock = isMockDerived(getEngine().kind, q, portfolio);
   const paths = effectivePaths();
   const altName = alt ? t(`analysis.pick_${pickKey(alt.label)}`) : "";
   const rotation = useApp((s) => s.rotation);
@@ -447,7 +486,9 @@ export function FuturesTab() {
   return (
     <div className="flex flex-col gap-4">
       <Panel title={t("analysis.fut_title")} sub={t("analysis.fut_intro", { paths: f.num(paths) })} tour="futures-controls"
-        aside={<Button variant="outline" size="sm" onClick={rerun} disabled={busy}><RefreshCw className="size-3.5" aria-hidden />{t("analysis.fut_run")}</Button>}>
+        aside={busy
+          ? <Button variant="outline" size="sm" onClick={cancel}><X className="size-3.5" aria-hidden />{t("analysis.fut_cancel")}</Button>
+          : <Button variant="outline" size="sm" onClick={rerun}><RefreshCw className="size-3.5" aria-hidden />{t("analysis.fut_run")}</Button>}>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <div>
             <p className="mb-1 flex items-center gap-1 text-xs text-fg-muted">{t("analysis.fut_scenario")}<Hint text={t("analysis.gl_ssp")} /></p>
@@ -471,7 +512,7 @@ export function FuturesTab() {
           {mock && <p className="rounded-full bg-warn-soft px-3 py-1 text-xs text-warn">{t("analysis.fut_mock")}</p>}
         </div>
         {busy && <div className="mt-3"><Spinner label={t("analysis.fut_running", { paths: f.num(paths) })} /></div>}
-        {error && <p role="alert" className="mt-3 text-sm text-danger">{t("analysis.fut_error")}</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-danger">{t("analysis.fut_error")} <span className="text-xs text-fg-muted">{error}</span></p>}
       </Panel>
 
       <FinancePanel q={q} />
@@ -513,9 +554,10 @@ export function FuturesTab() {
                   <Stat label={t("analysis.kpi_sd")} hint={t("analysis.gl_sd")} value={f.money(q.sdAnnual)} />
                 </dl>
               </Panel>
-              <CreditPanel q={q} />
-              <PortfolioPanel p={portfolio} />
-              <ModelsPanel q={q} />
+              <PanelBoundary name="credit"><CreditPanel q={q} /></PanelBoundary>
+              {portfolioFailed && !portfolio && <p role="alert" className="rounded-[var(--radius)] border border-line bg-surface p-3 text-sm text-danger">{t("analysis.port_error")}</p>}
+              <PanelBoundary name="portfolio"><PortfolioPanel p={portfolio} /></PanelBoundary>
+              <PanelBoundary name="models"><ModelsPanel q={q} /></PanelBoundary>
             </div>
           </div>
         </div>

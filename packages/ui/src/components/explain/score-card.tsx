@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ScoreResult } from "@/lib/engine/types";
 import { useT } from "@/lib/i18n";
 import { useReasons } from "@/lib/i18n/reasons";
+import { getEngine } from "@/lib/engine";
 import { useApp } from "@/lib/store/app";
 import { useNames } from "@/components/field/hooks";
 import { cn } from "@/lib/utils";
@@ -52,11 +53,18 @@ export function Waterfall({ steps }: { steps: [string, number][] }) {
   );
 }
 
-export function useScore(): { score: ScoreResult | null; source: "server" | "client" | null } {
+/** Where the displayed score comes from: the Hotar server (adds the LLM adjustment), the Rust engine on this device (WASM / native),
+ *  or the labelled TypeScript fallback (`score.ts`, simplified rules that differ from the engine; only when the engine cannot answer). */
+export type ScoreSource = "server" | "engine" | "client";
+
+export function useScore(): { score: ScoreResult | null; source: ScoreSource | null } {
   const base = useApp((s) => s.base);
   const margin = useApp((s) => s.margin);
   const rotation = useApp((s) => s.rotation);
   const opts = useApp((s) => s.opts);
+  const weights = useApp((s) => s.weights);
+  const constraints = useApp((s) => s.constraints);
+  const handle = useApp((s) => s.handle);
   const farmId = useApp((s) => s.farmId);
   const pack = useApp((s) => s.pack);
   const { rotation: label } = useNames();
@@ -65,6 +73,23 @@ export function useScore(): { score: ScoreResult | null; source: "server" | "cli
     () => (base && margin && rotation.length ? computeScore({ label: text, rotation, base, margin }) : null),
     [base, margin, rotation, text],
   );
+  // 1. the engine (same rules and weights as native and server), called first
+  const engineKey = JSON.stringify([handle, rotation, opts, weights, constraints]);
+  const [eng, setEng] = useState<{ key: string; score: ScoreResult | null } | null>(null);
+  const engineCanScore = typeof getEngine().score === "function";
+  useEffect(() => {
+    const e = getEngine();
+    if (!handle || !rotation.length || !e.score) return;
+    let alive = true;
+    e.score(handle, rotation, opts, weights, constraints).then(
+      (r) => { if (alive) setEng({ key: engineKey, score: { ...r, rotation: text } }); },
+      (err) => { console.warn("engine score failed, using the local fallback", err); if (alive) setEng({ key: engineKey, score: null }); },
+    );
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engineKey, text]);
+  const engineAnswer = eng?.key === engineKey ? eng : null;
+  // 2. the server may refine it (LLM adjustment)
   const [remote, setRemote] = useState<ScoreResult | null>(null);
   useEffect(() => {
     setRemote(null);
@@ -77,6 +102,10 @@ export function useScore(): { score: ScoreResult | null; source: "server" | "cli
     return () => { alive = false; };
   }, [local, farmId, pack, rotation, opts]);
   if (remote) return { score: remote, source: "server" };
+  if (engineAnswer?.score) return { score: engineAnswer.score, source: "engine" };
+  // the engine can score but has not answered yet: wait instead of flashing the fallback number and then swapping it
+  if (engineCanScore && !engineAnswer && handle && rotation.length) return { score: null, source: null };
+  // 3. labelled fallback (engine without `score`, e.g. the mock, or an engine error)
   return local ? { score: local, source: "client" } : { score: null, source: null };
 }
 
@@ -126,7 +155,7 @@ export function ScoreCard() {
           {score.llm ? <li><span className="num">{score.llm.delta > 0 ? "+" : "−"}{Math.abs(score.llm.delta)}</span> {t("explain.llm_adjust")}: {score.llm.reason}</li> : null}
         </ul>
         <p className="mt-2 text-[11px] text-fg-muted">
-          {source === "server" ? t("explain.score_from_server") : t("explain.score_from_client")}. {t("explain.score_weights")} {t("explain.score_note")}
+          {source === "server" ? t("explain.score_from_server") : source === "engine" ? t("explain.score_from_engine") : t("explain.score_from_client")}. {source === "client" && <>{t("explain.score_weights")} </>}{t("explain.score_note")}
         </p>
       </div>
     </section>

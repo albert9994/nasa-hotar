@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createWasmEngine } from "./wasm";
+import { createWasmEngine, REQUIRED_WASM_EXPORTS } from "./wasm";
 import { DEFAULT_OPTS, type FarmPack, type Rotation } from "./types";
 
 const dir = join(__dirname, "../../../../engine-wasm");
@@ -11,6 +11,15 @@ const built = existsSync(join(dir, "hotar_wasm.js")) && existsSync(wasmFile) && 
 const pack = (id: string): FarmPack =>
   JSON.parse(readFileSync(join(__dirname, "../../../../../apps/web/public/data/mock/farms", `${id}.json`), "utf8"));
 const rot: Rotation = [{ crop: "maize", cover: false }, { crop: "soybean", cover: false }];
+
+// Pure source check (no build needed): the export list the web adapter and scripts/check-wasm.mjs insist on must match crates/hotar-wasm.
+describe("required wasm exports", () => {
+  it("every required export is a js_name in crates/hotar-wasm/src/lib.rs, and vice versa", () => {
+    const lib = readFileSync(join(__dirname, "../../../../../crates/hotar-wasm/src/lib.rs"), "utf8");
+    const exported = [...lib.matchAll(/js_name\s*=\s*(\w+)/g)].map((m) => m[1]).sort();
+    expect([...REQUIRED_WASM_EXPORTS].sort()).toEqual(exported);
+  });
+});
 
 // Runs against the real wasm-pack output; skipped when `pnpm wasm` has not been run (CI builds it first).
 describe.skipIf(!built)("wasm engine adapter", () => {
@@ -71,5 +80,21 @@ describe.skipIf(!built)("wasm engine adapter", () => {
     const wheat = (o: typeof DEFAULT_OPTS) =>
       e.simulateRotation(h, [{ crop: "wheat", cover: false }], o).then((r) => r.meanNet);
     expect(await wheat({ ...DEFAULT_OPTS, co2ppm: 550 })).toBeGreaterThan(await wheat(DEFAULT_OPTS));
+  });
+
+  it("score and releaseFarm work; prepareFarmBytes parses transferred JSON; a released handle is gone", async () => {
+    const e = await createWasmEngine(readFileSync(wasmFile));
+    const bytes = readFileSync(join(__dirname, "../../../../../apps/web/public/data/mock/farms/iowa.json"));
+    const h = await e.prepareFarmBytes!(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    const s = await e.score!(h, rot, DEFAULT_OPTS);
+    expect(s.score).toBeGreaterThanOrEqual(0);
+    expect(s.score).toBeLessThanOrEqual(100);
+    expect(s.waterfall.map((w) => w[0])).toEqual(["base", "rules", "llm", "final"]);
+    // the priority sliders reach the engine score
+    const profit = await e.score!(h, rot, DEFAULT_OPTS, { profit: 10, stability: 0, soil: 0, water: 0 });
+    expect(profit.weights).not.toEqual(s.weights);
+    await e.releaseFarm(h);
+    await expect(e.simulateRotation(h, rot, DEFAULT_OPTS)).rejects.toThrow(/unknown farm handle/);
+    await e.releaseFarm(h); // idempotent
   });
 });

@@ -6,6 +6,7 @@ import { setWorkerUrl } from "maplibre-gl";
 import maplibreWorkerSource from "maplibre-gl/dist/maplibre-gl-worker.mjs?raw";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { PanelBoundary } from "@/components/ui/panel-boundary";
 import { hydrateLocale } from "@/lib/i18n";
 import { useWorkerEngine } from "@/lib/engine";
 import { useNativeEngine } from "@/lib/engine/tauri";
@@ -24,6 +25,6 @@ async function boot() {
   try { setApiUrl(await invoke<string | null>("ai_server_url")); } catch { /* not in Tauri, or built without it */ }
   // Native Rust engine when this build has it (cargo feature `native-engine`); otherwise the TypeScript engine in a Web Worker.
   if (!(await useNativeEngine())) await useWorkerEngine();
-  createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+  createRoot(document.getElementById("root")!).render(<StrictMode><PanelBoundary name="root"><App /></PanelBoundary></StrictMode>);
 }
 void boot();

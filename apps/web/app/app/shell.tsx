@@ -8,17 +8,23 @@ import { FarmMap } from "@/components/app/farm-map";
 import { FarmPanel } from "@/components/app/farm-panel";
 import { LiveClick } from "@/components/app/live-click";
 import { FieldAnalysis } from "@/components/field";
+import { PanelBoundary } from "@/components/ui/panel-boundary";
+import { prefetchBoot } from "@/lib/data/packs";
 import { useApp } from "@/lib/store/app";
 import { useWorkerEngine } from "@/lib/engine";
 
-/** Boots the engine worker, then loads the farm index; `?farm=<id>` deep-links to a farm. */
+/** Boots the engine worker, then loads the farm index; `?farm=<id>` deep-links to a farm.
+ *  The network work (index.json, the first pack) starts at once, in parallel with the worker / WASM start-up; only `prepareFarm`
+ *  needs the engine, so the boot is no longer a serial worker -> wasm -> index -> pack waterfall. */
 function Boot() {
   const init = useApp((s) => s.init);
   const farm = useSearchParams().get("farm");
   useEffect(() => {
     let alive = true;
     (async () => {
-      await useWorkerEngine();
+      const engineReady = useWorkerEngine();
+      prefetchBoot(farm);
+      await engineReady;
       if (!alive) return;
       if (farm) useApp.setState({ farmId: farm }); // so init() keeps it instead of picking the first farm
       await init();
@@ -37,11 +43,11 @@ export function AppShell() {
       <AppHeader />
       <main className="grid flex-1 gap-4 p-4 lg:grid-cols-[minmax(320px,380px)_minmax(0,1fr)]">
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-4 lg:self-start">
-          <FarmMap />
-          <LiveClick />
-          <FarmPanel />
+          <PanelBoundary name="map"><FarmMap /></PanelBoundary>
+          <PanelBoundary name="live-click"><LiveClick /></PanelBoundary>
+          <PanelBoundary name="farm-panel"><FarmPanel /></PanelBoundary>
         </aside>
-        <FieldAnalysis />
+        <PanelBoundary name="field-analysis" className="min-w-0"><FieldAnalysis /></PanelBoundary>
       </main>
     </div>
   );
