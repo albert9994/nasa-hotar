@@ -50,15 +50,36 @@ No skill. ENSO's influence on Romanian and US Midwest yields is weak, and on 1 J
 lies between the index and the season. Kept as a research row (it costs nothing and documents the null result); not
 used by the product. Seasonal **forecasts** (SEAS5, below) are the better-founded route.
 
-## 3. ECMWF SEAS5 seasonal forecasts (pipeline ready, blocked on an account)
+## 3. ECMWF SEAS5 seasonal forecasts for the pre-season forecast (not kept)
 
-`pipeline/seas5/fetch_seas5.py` downloads SEAS5 (system 51) monthly means for a box around each pack, hindcasts
-1993-2016 and forecasts 2017-, and writes growing-season temperature and precipitation anomalies per ensemble member to
-`layers/<farm>/seas5.json`. It needs a free Copernicus CDS account and key in `~/.cdsapirc` (see the module docstring).
+`pipeline/seas5/fetch_seas5.py --grids` downloads SEAS5 (system 51) monthly means initialised 1 March, hindcasts
+1993-2016 (25 members) and forecasts 2017-2025 (51 members), as two regional 1-degree grids (Europe, CONUS: one CDS
+request each), and cuts out a 1.5-degree box around every region: April-August mean temperature and total
+precipitation anomalies per member, in `layers/<farm>/seas5.json`. `hotar_core::forecast::seasonal` re-centres each
+year's ensemble on the mean of the previous 15 years' ensemble means (causal; cancels the model's drift against its
+hindcast climatology) and weights the hybrid's pre-season analog years by how likely their observed, trend-shifted
+April-August (T, P) is under the ensemble (Gaussian kernel, bandwidth 1 analog sd, 50 % uniform; the item-2 constants,
+not tuned). Scored as the research row `hotar-hybrid-seas5`.
 
-Integration plan: a **pre-planting** task (weather to the end of February known, SEAS5 initialised 1 March) weighting
-the analog years by the distance of their observed growing-season (T, P) anomaly to the SEAS5 ensemble, with the same
-kernel as item 2. Not scored yet.
+**The row is generous to SEAS5:** it gives the 1 January pre-season task a forecast only issued in March. A null result
+is therefore an upper bound on what SEAS5 can add to this forecast design.
+
+Result, all crops, 123 regions (skill vs trend [95 % year-cluster CI]):
+
+| window | hotar-hybrid (equal analog weights) | hotar-hybrid-seas5 |
+|---|---|---|
+| development 2006-2022 (4923 cases) | -0.009 [-0.020, 0.000] | 0.008 [-0.019, 0.031] |
+| holdout 2023-2025 (835 cases) | 0.006 | 0.010 |
+| revenue, development | -0.034 [-0.065, -0.009] | -0.030 [-0.064, 0.000] |
+
+The sign is right in both windows, but the gain is about 0.015 skill (roughly 1.5 % of the trend's squared error) and
+the interval contains zero, so it fails the entry rule. This fits the literature: SEAS5's April-August skill over
+Europe and the US Midwest is weak, and much of it is the warming trend the forecast already has. Kept as a research row;
+not used by the product. The pre-season forecast stays "trend plus an honest spread".
+
+Data bug found on the way (fixed before scoring): the CDS netCDF pads the 25 hindcast members to 51 with NaN, and a
+plain sum over months turned those into 0 mm of rain, halving the precipitation climatology. `min_count` now keeps
+them missing.
 
 ## 4. IBM Granite TinyTimeMixer for prices (not kept)
 
@@ -87,8 +108,27 @@ hybrid's in-season NDVI adjustment. About 1 minute of CPU inference per 16 km bl
 25 years x 4 scenes = 80 h of CPU, so it needs a GPU machine or a cloud batch. Expected value: in-season only, the
 task where NDVI already helps.
 
-## 6. CY-Bench (needs a decision)
+## 6. CY-Bench: 47 -> 123 regions in 18 countries (kept)
 
-The public CY-Bench dataset (Zenodo record 11502143, v1.0) is a single 14.4 GB zip with subnational maize and wheat
-yields for ~40 countries plus their predictors. Importing it would take the benchmark from one country plus two US
-counties to many. The importer is not written until the data is downloaded and its exact layout is known.
+CY-Bench v1.0 (Paudel et al. 2025, Zenodo 11502143, CC BY 4.0) ships subnational yields but, in v1.0, no region
+locations. `pipeline/cybench/locations.py` writes them from Eurostat GISCO NUTS label points and US Census county
+internal points; `pipeline/cybench/import_cybench.py` keeps regions at 30-58 N with at least 18 yields in 2001-2025
+(winter wheat and grain maize; spring wheat skipped), the six largest per country, and builds `cyb_<adm>` packs with
+the same inputs as every other region (NASA POWER weather, SoilGrids soil, no NDVI). Only the yield tables are read,
+not CY-Bench's own predictors. 76 regions in 17 countries were added; `hotar-bench --all` now covers 123 regions and
+5758 region-crop-years.
+
+| task | hotar-fao56 | hotar-hybrid | 47-region hybrid |
+|---|---|---|---|
+| end of season | 0.250 [0.149, 0.378] | 0.339 [0.228, 0.449] | 0.375 |
+| in-season | 0.250 [0.151, 0.378] | 0.323 [0.215, 0.437] | 0.372 |
+| pre-season | -0.008 [-0.026, 0.009] | -0.007 [-0.017, 0.001] | -0.004 |
+| holdout 2023-2025, in-season | 0.384 | 0.476 | 0.485 |
+
+Skill drops a little on countries the models were never tuned on (no NDVI for them, soils and calendars from
+templates), but stays clearly positive with intervals that exclude zero. `hotar-fao56`'s pre-season 80 % bands hold
+77.6 % of outcomes, inside the 75-85 % gate. The ranking (hybrid > fao56 > trend in season, nobody beats the trend
+before it) holds everywhere.
+
+Not done: an official CY-Bench leaderboard submission (it needs CY-Bench's own predictors and splits, a separate run).
+The 14.4 GB zip can be deleted from `pipeline/cache/cybench/` once the selection is final.

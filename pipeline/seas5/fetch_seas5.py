@@ -6,10 +6,10 @@ climatology of the same init month and lead), member by member:
 
     {"initMonth": 3, "leads": [1, 2, 3, 4, 5, 6], "years": {"2012": {"t2m": [..51..], "tp": [..51..]}, ...}}
 
-How the engine uses it (planned): a pre-planting forecast weights its analog years by how close each analog's
-observed growing-season (T, P) anomaly is to the SEAS5 ensemble (`hotar_core::forecast::climate` holds the
-kernel), the same way it already does for ENSO/NAO/IOD. A March initialisation is only known in March, so it
-belongs to a **pre-planting** task (weather to the end of February known), not to the 1 January pre-season task.
+How the engine uses it: the research row `hotar-hybrid-seas5` weights the pre-season analog years by how likely each
+analog's observed growing-season (T, P) is under the SEAS5 ensemble (`hotar_core::forecast::seasonal`). Result: no
+skill that clears zero, so the product does not use it (`docs/EXPERIMENTS.md`, item 3). A March initialisation is
+only known in March, so scoring it on the 1 January pre-season task is generous to SEAS5.
 
 Requirements (not in ``pipeline/requirements.txt``, because they are only needed for this step):
 
@@ -127,7 +127,8 @@ def season_anomalies(
     t2m = sel["t2m"].mean("forecastMonth") - 273.15
     # precipitation is a mean rate in m/s, named `tprate` in the CDS netCDF (`tp` in older conversions)
     rate = sel["tprate"] if "tprate" in sel else sel["tp"]
-    tp = (rate * 1000.0 * 86400.0 * 30.4).sum("forecastMonth")
+    # min_count: hindcast years have 25 members padded to 51 with NaN; a plain sum would turn those into 0 mm
+    tp = (rate * 1000.0 * 86400.0 * 30.4).sum("forecastMonth", min_count=len(leads))
     years = [int(str(t)[:4]) for t in sel["forecast_reference_time"].values]
     hind = [i for i, y in enumerate(years) if y <= LAST_HINDCAST]
     t_clim = float(t2m.isel(forecast_reference_time=hind).mean())

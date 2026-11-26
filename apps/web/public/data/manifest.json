@@ -1,6 +1,6 @@
 {
  "generated": "2026-11-26",
- "version": "d41a0ad445f5700f",
+ "version": "a37da04395c3e00b",
  "files": {
   "apps/web/public/data/catalog.json": {
    "sha256": "956f784e93717317f95f08ea66af6971122e6fe001526e077cb34b5d3cffa32b",
@@ -536,6 +536,10 @@
    "bytes": 2842,
    "catalog": "cmip6"
   },
+  "apps/web/public/data/layers/baragan/seas5.json": {
+   "sha256": "b0ce3ce5928e22ccf865fe3f03c51f88160d3c549a8bfc64f0658f3258d6bcfe",
+   "bytes": 14607
+  },
   "apps/web/public/data/layers/baragan/soil.json": {
    "sha256": "1d2f20aa7d726ba5335d13459ab3d065c7a1b0b4eda27c06978b766037af653e",
    "bytes": 1368,
@@ -555,6 +559,310 @@
    "sha256": "95d7db10c16532ff4b0444be703679efa33c92534fab6f1fa6a9490c113c309b",
    "bytes": 586
   },
+  "apps/web/public/data/layers/cyb_at11/seas5.json": {
+   "sha256": "21d1c9f39c807f4b316682b564086a26b5d1a49bd92ffc529a666cc42c933d10",
+   "bytes": 14710
+  },
+  "apps/web/public/data/layers/cyb_at12/seas5.json": {
+   "sha256": "6b8c04173f95973e66804a8b4e1e27f091da6030d784650859b50f26a7aaba7b",
+   "bytes": 14662
+  },
+  "apps/web/public/data/layers/cyb_at22/seas5.json": {
+   "sha256": "87ee3c6e6a0c51fcde2f0064f42541d3031d21a7c8f48f5f64d4874524ec2409",
+   "bytes": 14679
+  },
+  "apps/web/public/data/layers/cyb_at31/seas5.json": {
+   "sha256": "950de88173be9d909404f1e59dfc14e1f23edccfc86119856af4d024e16d869b",
+   "bytes": 14650
+  },
+  "apps/web/public/data/layers/cyb_be25/seas5.json": {
+   "sha256": "c934011209d0d592e0a6a132e67242ae77a29fa7bc752d2868ed9892834fcd05",
+   "bytes": 14579
+  },
+  "apps/web/public/data/layers/cyb_be32/seas5.json": {
+   "sha256": "e154f60bbccf0e502d224732956f8a848c8c6a5bdeed4208411be1ab2ccc59db",
+   "bytes": 14626
+  },
+  "apps/web/public/data/layers/cyb_be33/seas5.json": {
+   "sha256": "db064da17a1f713493d5d47ecf84794bdea075869c1dffd8f28ad9d143d32020",
+   "bytes": 14651
+  },
+  "apps/web/public/data/layers/cyb_be35/seas5.json": {
+   "sha256": "4bbd126c36e38ac9f57f62f4dd77efcfb686889e0293dbad032498fee0c9c7a3",
+   "bytes": 14646
+  },
+  "apps/web/public/data/layers/cyb_bg31/seas5.json": {
+   "sha256": "5bc551ebaa30f9a6eb2e76d66df77802490749a3a1cfa155781d15f0896162ce",
+   "bytes": 14720
+  },
+  "apps/web/public/data/layers/cyb_bg32/seas5.json": {
+   "sha256": "6ef77ad2e836f74e474c15771281c736131c3f35d5eb6ec899fa8992c65e5e8e",
+   "bytes": 14646
+  },
+  "apps/web/public/data/layers/cyb_bg33/seas5.json": {
+   "sha256": "94596d5059582a5a0f083f13e307c798101460f60d7bb57a7218057ab94754f9",
+   "bytes": 14553
+  },
+  "apps/web/public/data/layers/cyb_bg41/seas5.json": {
+   "sha256": "d7fed63b11d0296b39224516c00dca5bfb0eb2b793202c8aed8edcde270124eb",
+   "bytes": 14654
+  },
+  "apps/web/public/data/layers/cyb_cz020/seas5.json": {
+   "sha256": "68c9c5294c078d137e85b27367c63407c63d862fa801a3faec449ea2e15d8e88",
+   "bytes": 14657
+  },
+  "apps/web/public/data/layers/cyb_cz031/seas5.json": {
+   "sha256": "ee5462caec57dae0baa062372b10ad104561e4ecef45dbbe76a41391ab7b8666",
+   "bytes": 14649
+  },
+  "apps/web/public/data/layers/cyb_cz063/seas5.json": {
+   "sha256": "a80a7c445d0e83570ad171c7f09672f613e6207b160d86e46044070142e2cd0e",
+   "bytes": 14671
+  },
+  "apps/web/public/data/layers/cyb_cz064/seas5.json": {
+   "sha256": "fa515d057bc07cb1adecee4d0a7ae8ad3781897792ca5fea97ed68d3d06ec578",
+   "bytes": 14673
+  },
+  "apps/web/public/data/layers/cyb_dee07/seas5.json": {
+   "sha256": "a7787685e27eadeb61d1e6c38aec2366cc82e46c5863e44da8ba30df387e44dc",
+   "bytes": 14540
+  },
+  "apps/web/public/data/layers/cyb_dee08/seas5.json": {
+   "sha256": "19b7060292c9accc115b58768f8f8d7f3dbc1beed092de0036ce2462628458b1",
+   "bytes": 14582
+  },
+  "apps/web/public/data/layers/cyb_dee0b/seas5.json": {
+   "sha256": "5b9d81165ee516063b24380892dfe92ff345e5727920e9275c4c5a2b3afd9297",
+   "bytes": 14584
+  },
+  "apps/web/public/data/layers/cyb_dee0c/seas5.json": {
+   "sha256": "a7787685e27eadeb61d1e6c38aec2366cc82e46c5863e44da8ba30df387e44dc",
+   "bytes": 14540
+  },
+  "apps/web/public/data/layers/cyb_el511/seas5.json": {
+   "sha256": "a9d3c3a9d2616ac7bea64601fc6cfad03d63344dcc9951d623386f92abe373e7",
+   "bytes": 14456
+  },
+  "apps/web/public/data/layers/cyb_el522/seas5.json": {
+   "sha256": "3cebe915098570dba155fb2093299ee29f856f6239bd41d7534d6ff610e315c3",
+   "bytes": 14495
+  },
+  "apps/web/public/data/layers/cyb_el523/seas5.json": {
+   "sha256": "76afa5362cc6033b152e3db88bfbaa00805af6817f193f273b47ab6b8b0147f4",
+   "bytes": 14515
+  },
+  "apps/web/public/data/layers/cyb_el531/seas5.json": {
+   "sha256": "3a1bdc41c7d16a875ac301520deaf503c8d9a2d91f66d6451a9d337f290dbd0c",
+   "bytes": 14561
+  },
+  "apps/web/public/data/layers/cyb_es220/seas5.json": {
+   "sha256": "e80f97ef961d0366f1f3a95e31d61b85d412bbc7ea60ecb25aafd2adf761880a",
+   "bytes": 14622
+  },
+  "apps/web/public/data/layers/cyb_es241/seas5.json": {
+   "sha256": "e0d440c197dac9e201591253e26bd6375fa6e91988aee2a1aa6f3df38c29d1b2",
+   "bytes": 14581
+  },
+  "apps/web/public/data/layers/cyb_es412/seas5.json": {
+   "sha256": "5c88342047399c612b4809c8f424acee26dfa7c1dfc258c3700adb91f1662aad",
+   "bytes": 14606
+  },
+  "apps/web/public/data/layers/cyb_es431/seas5.json": {
+   "sha256": "10780d0868fcf7b78323b2992f617e1265d3a4d3cea2a0dd6f3ce6ad1f410141",
+   "bytes": 14420
+  },
+  "apps/web/public/data/layers/cyb_frb02/seas5.json": {
+   "sha256": "fe57927bd2089e6a794c1b07e0d608587efb559ec0565ba2618d7b50fe91dacd",
+   "bytes": 14560
+  },
+  "apps/web/public/data/layers/cyb_fre21/seas5.json": {
+   "sha256": "78034c9d0295671ad916a8e0b6a870b89f13d440b9973700dea2c6946cf55fb4",
+   "bytes": 14636
+  },
+  "apps/web/public/data/layers/cyb_fre23/seas5.json": {
+   "sha256": "147b36644adc3942dfab8a3570a655033a849afe2a7f2a67bf0191cf6f67d994",
+   "bytes": 14582
+  },
+  "apps/web/public/data/layers/cyb_frf23/seas5.json": {
+   "sha256": "3b3292385abf9ed9e50122930cfd987ca08798ffd517a929dc373a6bc092ae46",
+   "bytes": 14630
+  },
+  "apps/web/public/data/layers/cyb_hu120/seas5.json": {
+   "sha256": "2af6eacf4a88001ab9810777e946034b6cd1ce2cf35e248951d46e56c7c00851",
+   "bytes": 14664
+  },
+  "apps/web/public/data/layers/cyb_hu211/seas5.json": {
+   "sha256": "eee111eb6ae109033a4a05d91bd6dcca329ce74734d2c3042e1864e8278b47ae",
+   "bytes": 14667
+  },
+  "apps/web/public/data/layers/cyb_hu233/seas5.json": {
+   "sha256": "a698eed8f0741c2be6463114b083341ee6b77e3c69422c29e9b35581e57eb714",
+   "bytes": 14631
+  },
+  "apps/web/public/data/layers/cyb_hu333/seas5.json": {
+   "sha256": "9aaf2e356d95198c9fa71900e00d939fe90cdac4f0a1af2eecbb1f46c685e38c",
+   "bytes": 14646
+  },
+  "apps/web/public/data/layers/cyb_itc4b/seas5.json": {
+   "sha256": "8ad8e09f4bc7917e6923dcf9821fbf5cd603474b72ee8dc40711d0103981a517",
+   "bytes": 14739
+  },
+  "apps/web/public/data/layers/cyb_ith36/seas5.json": {
+   "sha256": "381d864d4619b37d4f136a9bbaf1f647fbfafbf2493c732e8a4b2845a60efa63",
+   "bytes": 14849
+  },
+  "apps/web/public/data/layers/cyb_ith37/seas5.json": {
+   "sha256": "29784de9555b7ba40aab1894b596d0e85403071ea3257c175987cf943e3fdbb1",
+   "bytes": 14683
+  },
+  "apps/web/public/data/layers/cyb_ith56/seas5.json": {
+   "sha256": "29784de9555b7ba40aab1894b596d0e85403071ea3257c175987cf943e3fdbb1",
+   "bytes": 14683
+  },
+  "apps/web/public/data/layers/cyb_lt022/seas5.json": {
+   "sha256": "d1f23af01d98bf5141bd81e1d3fbcfe3a08cd118181309cd3d476cafd2bb96d6",
+   "bytes": 14573
+  },
+  "apps/web/public/data/layers/cyb_lt023/seas5.json": {
+   "sha256": "5479e295f3842cf87794342dfb055bbb4a12070b4e88bada792ff4aea341f84a",
+   "bytes": 14615
+  },
+  "apps/web/public/data/layers/cyb_lt026/seas5.json": {
+   "sha256": "d083a7a8439e96f9d610e06530c8ced467bb6679e4b520bf63b921140574bb60",
+   "bytes": 14562
+  },
+  "apps/web/public/data/layers/cyb_lt028/seas5.json": {
+   "sha256": "ce0f6bfab1fb42cf1af8bea002f36de3862734a2f42b51da4756780421131b7d",
+   "bytes": 14606
+  },
+  "apps/web/public/data/layers/cyb_lv003/seas5.json": {
+   "sha256": "286b20b08dbda42382263bedbaebdc3ffb7b70749c1396d10e819d711b8933c1",
+   "bytes": 14506
+  },
+  "apps/web/public/data/layers/cyb_lv005/seas5.json": {
+   "sha256": "301d31540fcbd8ccb98882cf8c0b14c68e60ad63c9f047aa9ef8f1cb769aaa41",
+   "bytes": 14609
+  },
+  "apps/web/public/data/layers/cyb_lv008/seas5.json": {
+   "sha256": "3e0595678b62d8ece29062c4a1b98df3f771e1b57c6143528bbc285e374e49d1",
+   "bytes": 14577
+  },
+  "apps/web/public/data/layers/cyb_lv009/seas5.json": {
+   "sha256": "2b428131514f403cc6d56395999713f3227074810a34642f168e7af95167a536",
+   "bytes": 14611
+  },
+  "apps/web/public/data/layers/cyb_nl11/seas5.json": {
+   "sha256": "e29473722163bd23e77b1d1788f49a4ec55758e7ef667745f39dfaa5718cea80",
+   "bytes": 14613
+  },
+  "apps/web/public/data/layers/cyb_nl23/seas5.json": {
+   "sha256": "270fa33cd01cea49a7182cba8b45eab1fcccc89e107618959c5bd7be539cdb43",
+   "bytes": 14677
+  },
+  "apps/web/public/data/layers/cyb_nl33/seas5.json": {
+   "sha256": "6046b248cfbfa26756c3c275d0bad8c2a9baeb299966374c8476258d50d2d355",
+   "bytes": 14622
+  },
+  "apps/web/public/data/layers/cyb_nl34/seas5.json": {
+   "sha256": "66399e1bfa5dafecc736e75b892239b4229092fbde15f613ba06e96a39a85d24",
+   "bytes": 14613
+  },
+  "apps/web/public/data/layers/cyb_pl41/seas5.json": {
+   "sha256": "3080c5dce7a8180bfabb0b757fd87509f5b1f6f1c512cd957c63191dda840cb3",
+   "bytes": 14561
+  },
+  "apps/web/public/data/layers/cyb_pl51/seas5.json": {
+   "sha256": "f09777202fd6a308c0b4682c5c27034e453e93e1e5f9b74f5f2024c892b9c262",
+   "bytes": 14632
+  },
+  "apps/web/public/data/layers/cyb_pl61/seas5.json": {
+   "sha256": "a4d7ce12fb30001a78023b49d7b634a8b6634e5ba64ded50b095bdf2a11cba27",
+   "bytes": 14567
+  },
+  "apps/web/public/data/layers/cyb_pl81/seas5.json": {
+   "sha256": "aff57d8564e0b467b3c57c682a67a2b6a43366e4c9cac916271b283e09228c39",
+   "bytes": 14650
+  },
+  "apps/web/public/data/layers/cyb_pt11/seas5.json": {
+   "sha256": "fd75b4eb8a4306cd9346cddca8293f9b8c7b5a1d1495dce943df14b9814017be",
+   "bytes": 14735
+  },
+  "apps/web/public/data/layers/cyb_pt16/seas5.json": {
+   "sha256": "284681b6368fc7e512722c841d42636db08caf5980f9916bd15e3fbe5ce103ba",
+   "bytes": 14676
+  },
+  "apps/web/public/data/layers/cyb_pt17/seas5.json": {
+   "sha256": "98feec82a9797334254b9340277ac962bb3b940f90159078f9c63e03ed110595",
+   "bytes": 14549
+  },
+  "apps/web/public/data/layers/cyb_pt18/seas5.json": {
+   "sha256": "ee3e8adb5f4b0adab43e8aefa367adfd95c16c0f6fe01b32b1650fbc9a5816c7",
+   "bytes": 14545
+  },
+  "apps/web/public/data/layers/cyb_se213/seas5.json": {
+   "sha256": "263461f6785ad9e635b83c044497e48d3b1fb7511bfc6e8f28653cb45ddbb564",
+   "bytes": 14557
+  },
+  "apps/web/public/data/layers/cyb_se224/seas5.json": {
+   "sha256": "3f501b2dc11d95b123b433f1dc5d5277892883b63fb19bf41ef6c572cf3e11ad",
+   "bytes": 14539
+  },
+  "apps/web/public/data/layers/cyb_se231/seas5.json": {
+   "sha256": "acb9ea69be9ae2be4c432e8af9459fe74b8cc65c9ac09d93c4db2537f343074a",
+   "bytes": 14652
+  },
+  "apps/web/public/data/layers/cyb_se232/seas5.json": {
+   "sha256": "1159cdac4ae318d3e3caf4807696a0fa91b8dcde33eed8b983c385acb7a4d25d",
+   "bytes": 14648
+  },
+  "apps/web/public/data/layers/cyb_us_08_063/seas5.json": {
+   "sha256": "4de1f2d7709a18ddf29a3e6452ac601f4ade475873aad2200c6fe5c3a7013433",
+   "bytes": 14723
+  },
+  "apps/web/public/data/layers/cyb_us_08_121/seas5.json": {
+   "sha256": "e46f4f4ad884699ac29fa67a3b57b115d87899bdbe5468c0b4ba20b0b774149b",
+   "bytes": 14689
+  },
+  "apps/web/public/data/layers/cyb_us_17_037/seas5.json": {
+   "sha256": "ef4d6f0554f5e57d20c8679d7ee1778e41d5f4dcfd2074918d4fcb6186253d31",
+   "bytes": 14831
+  },
+  "apps/web/public/data/layers/cyb_us_17_075/seas5.json": {
+   "sha256": "0d93c5bd624d093a9526cbd35b4c6ffc6428db3dd26ad850c2c839ffa3e799e2",
+   "bytes": 14838
+  },
+  "apps/web/public/data/layers/cyb_us_17_105/seas5.json": {
+   "sha256": "bb13f766ef020e6cdb1483ee05a0c72fd3e160d40996105a98ece467680261d6",
+   "bytes": 14860
+  },
+  "apps/web/public/data/layers/cyb_us_17_141/seas5.json": {
+   "sha256": "45a9cb2c5cc18f9e81ca1f72184d89a536530359a476b34bfd78fd8ba22b6894",
+   "bytes": 14837
+  },
+  "apps/web/public/data/layers/cyb_us_20_113/seas5.json": {
+   "sha256": "73c0b93f15973f2210d1761720477ff44830ca02eb31b84376b0ad4023919167",
+   "bytes": 14979
+  },
+  "apps/web/public/data/layers/cyb_us_20_181/seas5.json": {
+   "sha256": "8f6715ff62e2516b65ea7ce0b1c5d71c2e1e2de0e489f035586abab779083853",
+   "bytes": 14803
+  },
+  "apps/web/public/data/layers/cyb_us_20_191/seas5.json": {
+   "sha256": "542bf5863fa0131510e2939a05f6b85135eb8734dc6d01e63d0f350cc56fcbe6",
+   "bytes": 14983
+  },
+  "apps/web/public/data/layers/cyb_us_31_041/seas5.json": {
+   "sha256": "a6d082fc1ef77440b3e71c9416e322c88a41db813b4cf4cfc2c987fc3a6a37a4",
+   "bytes": 14942
+  },
+  "apps/web/public/data/layers/cyb_us_31_111/seas5.json": {
+   "sha256": "5282b1e8e758de7f3bd5804a292ae6461daa6166241e7394f71d25a6f6406c03",
+   "bytes": 14854
+  },
+  "apps/web/public/data/layers/cyb_us_31_135/seas5.json": {
+   "sha256": "3f5ecfca6fc5676ffded00a9107e8294fe0c7a05a5e70f5d98e659bc301fb589",
+   "bytes": 14793
+  },
   "apps/web/public/data/layers/dolj/meta.json": {
    "sha256": "a066c811bfadcb8690e8cef0c050f9be95efacd31b2c4dcca01c109a41678922",
    "bytes": 2545
@@ -568,6 +876,10 @@
    "sha256": "717511a30b02cc03bdf3a32ec64d2056d35523052b2615246bb082055336a345",
    "bytes": 2838,
    "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/dolj/seas5.json": {
+   "sha256": "22387eb40ce1569c71aa628aa555fcfbb7bd6df2e3fd4dd49c44712b358eab32",
+   "bytes": 14686
   },
   "apps/web/public/data/layers/dolj/soil.json": {
    "sha256": "6199d29ee81985d5cbdb3a962e2b2e246e2430de2d594ad7a1884ad3fc8d8614",
@@ -614,6 +926,10 @@
    "bytes": 2827,
    "catalog": "cmip6"
   },
+  "apps/web/public/data/layers/iowa/seas5.json": {
+   "sha256": "301ae880e9510947b0b1999c1b5705f14f37e5f1f5777878f1d9510a0605e1c6",
+   "bytes": 14932
+  },
   "apps/web/public/data/layers/iowa/soil.json": {
    "sha256": "60190c3910407cef2d482867bf74ffae41827d831cd1c3a89087a54bbc5c0c9a",
    "bytes": 1370,
@@ -647,6 +963,10 @@
    "bytes": 2835,
    "catalog": "cmip6"
   },
+  "apps/web/public/data/layers/kansas/seas5.json": {
+   "sha256": "a89a4978e0d3bbcd39f54b4ce6d31d0644b37f5bae940bc42af3153a50dff188",
+   "bytes": 14763
+  },
   "apps/web/public/data/layers/kansas/soil.json": {
    "sha256": "76272e6184660a0f3f8aa10987d03e8d87f19b601ed9b1c60004aa70e5e95218",
    "bytes": 1369,
@@ -666,6 +986,170 @@
    "sha256": "8d7c02932a4d467f475b43349a03112ac31ec2cbfc51d4f3e1ccf65d408b353a",
    "bytes": 425
   },
+  "apps/web/public/data/layers/ro_alba/seas5.json": {
+   "sha256": "c42cbf14baf2fa52450687be2c039f463a17576a0edaff261f6eac8a8521016d",
+   "bytes": 14742
+  },
+  "apps/web/public/data/layers/ro_arad/seas5.json": {
+   "sha256": "a4f0c231dee8ad85cc2a309204702569bb48e016513e228d13f75135da058a0a",
+   "bytes": 14720
+  },
+  "apps/web/public/data/layers/ro_arges/seas5.json": {
+   "sha256": "3960b72978beb0cd547ac4dd654f3e280dfd529636b713e4def3319cd28217ec",
+   "bytes": 14695
+  },
+  "apps/web/public/data/layers/ro_bacau/seas5.json": {
+   "sha256": "a886cdb4c2ff29c3b07ea610450889d12aff356aff9e68f800bbe0ffc32c56c2",
+   "bytes": 14707
+  },
+  "apps/web/public/data/layers/ro_bihor/seas5.json": {
+   "sha256": "d309f4046b3fd2fb66563df1b8d4b0780f828df5d01b433c80503bcc9bd675b0",
+   "bytes": 14721
+  },
+  "apps/web/public/data/layers/ro_bistrita_nasaud/seas5.json": {
+   "sha256": "583ac3c99f361858a612f605d901c8c47f309160db669c8f2eb52da86329d727",
+   "bytes": 14725
+  },
+  "apps/web/public/data/layers/ro_botosani/seas5.json": {
+   "sha256": "e05a01f6d80f3b4b2b9303871e9744bc5f21b303cd45b5c8814f3aacfbdbf1b7",
+   "bytes": 14700
+  },
+  "apps/web/public/data/layers/ro_braila/seas5.json": {
+   "sha256": "08520ab66432e7428efd1b0a09938f4e565c2e3931f71bae789eb00ffb18cdef",
+   "bytes": 14586
+  },
+  "apps/web/public/data/layers/ro_brasov/seas5.json": {
+   "sha256": "983c4ac7b81eb2f8b7cd18392c9b11c6d0a0938bad95f42ba4b56748ef77ff61",
+   "bytes": 14730
+  },
+  "apps/web/public/data/layers/ro_buzau/seas5.json": {
+   "sha256": "97423f5c74b26efb9b7c754f2ec5d6ee977ae9f286f6b6b2003b87ca5b9fb412",
+   "bytes": 14636
+  },
+  "apps/web/public/data/layers/ro_calarasi/seas5.json": {
+   "sha256": "9bcc071949e9553cfafa4a2ddb46e23f72a7df49802fe1a10f80b57d50249749",
+   "bytes": 14642
+  },
+  "apps/web/public/data/layers/ro_caras_severin/seas5.json": {
+   "sha256": "daadc162a6903091c7396afdcbdefd05599e530b7da3bc19cb3c6ebb995c242e",
+   "bytes": 14801
+  },
+  "apps/web/public/data/layers/ro_cluj/seas5.json": {
+   "sha256": "cde4f55b7efc5998c88e9a3fd4961ba3bc5d0ca1d8f87b42f164005aed86f180",
+   "bytes": 14711
+  },
+  "apps/web/public/data/layers/ro_constanta/seas5.json": {
+   "sha256": "bea91e8229cd0bb7165156561e9ff25517f7286933fc2df8060bcc14162fd640",
+   "bytes": 14436
+  },
+  "apps/web/public/data/layers/ro_covasna/seas5.json": {
+   "sha256": "9ce289460e7ac697d7d016b86f873a9836207a373a3467e44041ff6a6b26ef85",
+   "bytes": 14696
+  },
+  "apps/web/public/data/layers/ro_dambovita/seas5.json": {
+   "sha256": "95e55734c1cf89c0422416070e53476f043935784e1510380243c340e79e65ad",
+   "bytes": 14667
+  },
+  "apps/web/public/data/layers/ro_dolj/seas5.json": {
+   "sha256": "22387eb40ce1569c71aa628aa555fcfbb7bd6df2e3fd4dd49c44712b358eab32",
+   "bytes": 14686
+  },
+  "apps/web/public/data/layers/ro_galati/seas5.json": {
+   "sha256": "2996121155011af0103b7a5b012dbcc058f9a04c0fdeca6b640607ced38299b5",
+   "bytes": 14615
+  },
+  "apps/web/public/data/layers/ro_giurgiu/seas5.json": {
+   "sha256": "467df4168aae1ed13d08952856b0ee71b69127256931552742d2d87464075788",
+   "bytes": 14644
+  },
+  "apps/web/public/data/layers/ro_gorj/seas5.json": {
+   "sha256": "4ead940b6c8d369de10022610ad369bb0638bf41d1c6efbf9d57e4a0609c87a9",
+   "bytes": 14792
+  },
+  "apps/web/public/data/layers/ro_harghita/seas5.json": {
+   "sha256": "771dfd7646978bddd8d4fa7f013f3ff83c3ca197dd972d327e93385d8e70ca9f",
+   "bytes": 14699
+  },
+  "apps/web/public/data/layers/ro_hunedoara/seas5.json": {
+   "sha256": "877113421374d65a715ab8cdb1172f72f12832284d275d451c8be8676b3b9714",
+   "bytes": 14736
+  },
+  "apps/web/public/data/layers/ro_ialomita/seas5.json": {
+   "sha256": "b0ce3ce5928e22ccf865fe3f03c51f88160d3c549a8bfc64f0658f3258d6bcfe",
+   "bytes": 14607
+  },
+  "apps/web/public/data/layers/ro_iasi/seas5.json": {
+   "sha256": "6b2b8e02f63bea134e9e75a2c698464a01d36e9c313f87f9e26edb3adb998e02",
+   "bytes": 14661
+  },
+  "apps/web/public/data/layers/ro_ilfov/seas5.json": {
+   "sha256": "4feefc933b01f0ef1cc0f055df75944ba83c740a3bc49e7a125e7217b7bfed2d",
+   "bytes": 14697
+  },
+  "apps/web/public/data/layers/ro_maramures/seas5.json": {
+   "sha256": "adac62bf9d567ac192321573c488723e9d035b72c61f2f34cba91079f2763aad",
+   "bytes": 14816
+  },
+  "apps/web/public/data/layers/ro_mehedinti/seas5.json": {
+   "sha256": "d7b6edd6d095d79d8ed94281f5b0b9874b761f85842777db00166fced5e648fa",
+   "bytes": 14700
+  },
+  "apps/web/public/data/layers/ro_mures/seas5.json": {
+   "sha256": "c3675d3efd2718f8ce0080c7a2a0928a4b61c086470f69b165c1721fee0fa527",
+   "bytes": 14676
+  },
+  "apps/web/public/data/layers/ro_neamt/seas5.json": {
+   "sha256": "6a83ac1073bb22c94fd16d3ce2c5bf63a0057e1280eefe78a95194b962016c25",
+   "bytes": 14738
+  },
+  "apps/web/public/data/layers/ro_olt/seas5.json": {
+   "sha256": "8bdaccc8d70cc52fa07b5987f53e0ec1a983e2484a6f0680202b34ecf59c97ea",
+   "bytes": 14708
+  },
+  "apps/web/public/data/layers/ro_prahova/seas5.json": {
+   "sha256": "29695051a62e54a4f78e539f3a42c08fa1afe82c7f9ddef0e3ae5e3cd7377ee4",
+   "bytes": 14701
+  },
+  "apps/web/public/data/layers/ro_salaj/seas5.json": {
+   "sha256": "b8174a4375dfa9487e03a239ba16aec56f226281151888c2d989ccc3def91b4e",
+   "bytes": 14758
+  },
+  "apps/web/public/data/layers/ro_satu_mare/seas5.json": {
+   "sha256": "3d110de703ba6eb988b5865d8cd95aecc30dc51f80e8efc740d19a63a13f7157",
+   "bytes": 14756
+  },
+  "apps/web/public/data/layers/ro_sibiu/seas5.json": {
+   "sha256": "093979f46160a422457b0a53d4198137b0d00757de72249c551ee904ea68ec63",
+   "bytes": 14753
+  },
+  "apps/web/public/data/layers/ro_suceava/seas5.json": {
+   "sha256": "7f045dc85ee90d35c10347df5b7593db0d98f3688fa4ea028cce1b0d18660fcb",
+   "bytes": 14726
+  },
+  "apps/web/public/data/layers/ro_teleorman/seas5.json": {
+   "sha256": "a87d1814833afa7fd2836a8670cdef9ad217319ce3b896f64ea2cb8c98a545dd",
+   "bytes": 14692
+  },
+  "apps/web/public/data/layers/ro_timis/seas5.json": {
+   "sha256": "dc3500c883d3ab33e894cd3188b1c60fb1b83ca877bf521072ada686429d7540",
+   "bytes": 14671
+  },
+  "apps/web/public/data/layers/ro_tulcea/seas5.json": {
+   "sha256": "ccb532f6056b6e3c55233062eca2a5160589ae9609f4fa58f122bdf1eba492e6",
+   "bytes": 14518
+  },
+  "apps/web/public/data/layers/ro_valcea/seas5.json": {
+   "sha256": "d7a3db99adb5ce3a5f8a645f3743c830fe1286a3dc41020f9395b4548a760ac5",
+   "bytes": 14788
+  },
+  "apps/web/public/data/layers/ro_vaslui/seas5.json": {
+   "sha256": "693faabe9b99dddf633b0c5cf96e7eab528699969d3fa26da37632b924257442",
+   "bytes": 14578
+  },
+  "apps/web/public/data/layers/ro_vrancea/seas5.json": {
+   "sha256": "4f9872e6af9f0eb3c33a742d3e247a5c819923fb395a79fd50313f28cb15f541",
+   "bytes": 14690
+  },
   "apps/web/public/data/layers/teleorman/meta.json": {
    "sha256": "3a1988bd2f679db6faafcbaaba55b19e25e9e21185acb46fb6676d6cf3b5f14e",
    "bytes": 2463
@@ -679,6 +1163,10 @@
    "sha256": "c84a5b3f2d899c99467729e2845cd27b7ad8b5423ddf64eb44dce79ed011715c",
    "bytes": 2838,
    "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/teleorman/seas5.json": {
+   "sha256": "89c5e4d668f0a260791b5c575e44ce1871b7a621339f68b57f73c10d7f70e60d",
+   "bytes": 14678
   },
   "apps/web/public/data/layers/teleorman/soil.json": {
    "sha256": "dcb52df640fa7fdf1d80d767939b78f1c6251fb6adada5eadd21a31c00e9a55a",
@@ -707,6 +1195,10 @@
    "sha256": "f542c426d4ae3352ca2a9d9d170af4533086cf460c38e95b2aea25f0beb206e5",
    "bytes": 2843,
    "catalog": "cmip6"
+  },
+  "apps/web/public/data/layers/vaslui/seas5.json": {
+   "sha256": "693faabe9b99dddf633b0c5cf96e7eab528699969d3fa26da37632b924257442",
+   "bytes": 14578
   },
   "apps/web/public/data/layers/vaslui/soil.json": {
    "sha256": "33286553bb65a2999702dfdb29821fe4e1a9c4b5b3e85a1ad246f52166ebe2d4",

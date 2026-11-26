@@ -13,9 +13,10 @@ Provenance of the committed numbers (`backtest.json` -> `provenance`): data vers
 `883a62627468ffe4...`, produced at git `7f935b1d7a68` (every re-run stamps its exact commit;
 `scripts/bench-repro.sh` checks the numbers reproduce).
 
-**47 regions.** The same models on all 41 Romanian counties plus the six (4795 county-years, `hotar-bench --all`):
-[`backtest_all.json`](backtest_all.json), [`BACKTEST_ALL.tables.md`](BACKTEST_ALL.tables.md), summary and the
-experiments behind them (ENSO/NAO/IOD analog weighting = the `hotar-hybrid-climate` row, TTM prices, SEAS5) in
+**123 regions.** The same models on all 41 Romanian counties, the six, and 76 CY-Bench regions in 17 more
+countries (5758 region-crop-years, `hotar-bench --all`): [`backtest_all.json`](backtest_all.json),
+[`BACKTEST_ALL.tables.md`](BACKTEST_ALL.tables.md); summary and the experiments behind them (ENSO/NAO/IOD analog
+weighting = `hotar-hybrid-climate`, SEAS5 analog weighting = `hotar-hybrid-seas5`, TTM prices, CY-Bench) in
 [`EXPERIMENTS.md`](EXPERIMENTS.md).
 
 ## What this does and does not measure
