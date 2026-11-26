@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-26",
- "version": "c18adb7890468ca1",
+ "generated": "2026-11-27",
+ "version": "da3908bf5fb6081d",
  "files": {
   "apps/web/public/data/catalog.json": {
    "sha256": "956f784e93717317f95f08ea66af6971122e6fe001526e077cb34b5d3cffa32b",
@@ -555,6 +555,10 @@
    "bytes": 564155,
    "catalog": "power"
   },
+  "apps/web/public/data/layers/baragan/weather_current.json": {
+   "sha256": "21e66a29bc1c568845df9ff6dc0d62bcc6c0eb01a857ad370c0a2b13951b482f",
+   "bytes": 12101
+  },
   "apps/web/public/data/layers/baragan/yield_calib.json": {
    "sha256": "95d7db10c16532ff4b0444be703679efa33c92534fab6f1fa6a9490c113c309b",
    "bytes": 586
@@ -563,305 +567,609 @@
    "sha256": "21d1c9f39c807f4b316682b564086a26b5d1a49bd92ffc529a666cc42c933d10",
    "bytes": 14710
   },
+  "apps/web/public/data/layers/cyb_at11/weather_current.json": {
+   "sha256": "2a399c136e3fdc9a2167f5721be7473d0db97c1fa147c179d1964c194ecabba1",
+   "bytes": 12053
+  },
   "apps/web/public/data/layers/cyb_at12/seas5.json": {
    "sha256": "6b8c04173f95973e66804a8b4e1e27f091da6030d784650859b50f26a7aaba7b",
    "bytes": 14662
+  },
+  "apps/web/public/data/layers/cyb_at12/weather_current.json": {
+   "sha256": "df6593a03c64235c69c2689f24b9e7cabdd57d4b7c6dd779e62cd7712091a0c6",
+   "bytes": 12054
   },
   "apps/web/public/data/layers/cyb_at22/seas5.json": {
    "sha256": "87ee3c6e6a0c51fcde2f0064f42541d3031d21a7c8f48f5f64d4874524ec2409",
    "bytes": 14679
   },
+  "apps/web/public/data/layers/cyb_at22/weather_current.json": {
+   "sha256": "bfcd7329d44c4e7f421a53bec928ccc21d339217f5d11f80f26333090ee4ccfa",
+   "bytes": 12025
+  },
   "apps/web/public/data/layers/cyb_at31/seas5.json": {
    "sha256": "950de88173be9d909404f1e59dfc14e1f23edccfc86119856af4d024e16d869b",
    "bytes": 14650
+  },
+  "apps/web/public/data/layers/cyb_at31/weather_current.json": {
+   "sha256": "be32646e09b2a9302c564c826b0008ba3110b97b0334c6696ae4cac5bf52d153",
+   "bytes": 12057
   },
   "apps/web/public/data/layers/cyb_be25/seas5.json": {
    "sha256": "c934011209d0d592e0a6a132e67242ae77a29fa7bc752d2868ed9892834fcd05",
    "bytes": 14579
   },
+  "apps/web/public/data/layers/cyb_be25/weather_current.json": {
+   "sha256": "348af15aaef51f0a0354ac5f0b38b33f5c0d6102f9fecdf7e9bccf89dafc49ac",
+   "bytes": 11974
+  },
   "apps/web/public/data/layers/cyb_be32/seas5.json": {
    "sha256": "e154f60bbccf0e502d224732956f8a848c8c6a5bdeed4208411be1ab2ccc59db",
    "bytes": 14626
+  },
+  "apps/web/public/data/layers/cyb_be32/weather_current.json": {
+   "sha256": "ea23f64acde2f89fc53fdf9f35d5c6b7bffaecc81feb4e1c2ca1745993166858",
+   "bytes": 11944
   },
   "apps/web/public/data/layers/cyb_be33/seas5.json": {
    "sha256": "db064da17a1f713493d5d47ecf84794bdea075869c1dffd8f28ad9d143d32020",
    "bytes": 14651
   },
+  "apps/web/public/data/layers/cyb_be33/weather_current.json": {
+   "sha256": "41c4d30f59254c33cff1044cdf75d7e212671d45cae78461ec41fccd3f68e5b8",
+   "bytes": 11944
+  },
   "apps/web/public/data/layers/cyb_be35/seas5.json": {
    "sha256": "4bbd126c36e38ac9f57f62f4dd77efcfb686889e0293dbad032498fee0c9c7a3",
    "bytes": 14646
+  },
+  "apps/web/public/data/layers/cyb_be35/weather_current.json": {
+   "sha256": "9468b6655ce0a4b3e4396a732df21b0252dd2c2783257e6338e2bd8a3eb4efb2",
+   "bytes": 11958
   },
   "apps/web/public/data/layers/cyb_bg31/seas5.json": {
    "sha256": "5bc551ebaa30f9a6eb2e76d66df77802490749a3a1cfa155781d15f0896162ce",
    "bytes": 14720
   },
+  "apps/web/public/data/layers/cyb_bg31/weather_current.json": {
+   "sha256": "f8094c0a80f57cffe6db48430888a5a49ec557c7e0531eeafebb618088633064",
+   "bytes": 11997
+  },
   "apps/web/public/data/layers/cyb_bg32/seas5.json": {
    "sha256": "6ef77ad2e836f74e474c15771281c736131c3f35d5eb6ec899fa8992c65e5e8e",
    "bytes": 14646
+  },
+  "apps/web/public/data/layers/cyb_bg32/weather_current.json": {
+   "sha256": "d251d797d1966985ad6d77f4fe13eff68cf0fb744f13a4b107a49fe1b5f22655",
+   "bytes": 12049
   },
   "apps/web/public/data/layers/cyb_bg33/seas5.json": {
    "sha256": "94596d5059582a5a0f083f13e307c798101460f60d7bb57a7218057ab94754f9",
    "bytes": 14553
   },
+  "apps/web/public/data/layers/cyb_bg33/weather_current.json": {
+   "sha256": "3679806024b38940c398f5519b82bea8d90ef8ed2628ae4f9fcc04a4bd07077e",
+   "bytes": 12099
+  },
   "apps/web/public/data/layers/cyb_bg41/seas5.json": {
    "sha256": "d7fed63b11d0296b39224516c00dca5bfb0eb2b793202c8aed8edcde270124eb",
    "bytes": 14654
+  },
+  "apps/web/public/data/layers/cyb_bg41/weather_current.json": {
+   "sha256": "206cc9d156e1b3b0973a7f7fbef15cda948f4c33e11d40cccc5898e26a6db7e6",
+   "bytes": 12007
   },
   "apps/web/public/data/layers/cyb_cz020/seas5.json": {
    "sha256": "68c9c5294c078d137e85b27367c63407c63d862fa801a3faec449ea2e15d8e88",
    "bytes": 14657
   },
+  "apps/web/public/data/layers/cyb_cz020/weather_current.json": {
+   "sha256": "102949f047c4c075fc7b6af95293a1fd600d0ad9aa6a23b6dabe373ce66b2f2d",
+   "bytes": 12034
+  },
   "apps/web/public/data/layers/cyb_cz031/seas5.json": {
    "sha256": "ee5462caec57dae0baa062372b10ad104561e4ecef45dbbe76a41391ab7b8666",
    "bytes": 14649
+  },
+  "apps/web/public/data/layers/cyb_cz031/weather_current.json": {
+   "sha256": "70569bdf3044f213d00f85e25026647ae0e0ebe641dff9c4f2697adce1dec93e",
+   "bytes": 12047
   },
   "apps/web/public/data/layers/cyb_cz063/seas5.json": {
    "sha256": "a80a7c445d0e83570ad171c7f09672f613e6207b160d86e46044070142e2cd0e",
    "bytes": 14671
   },
+  "apps/web/public/data/layers/cyb_cz063/weather_current.json": {
+   "sha256": "22dad631b54c3b4beb65ca2cd9a287a7939653f155fb3ae41ba6a4a111a0002f",
+   "bytes": 12025
+  },
   "apps/web/public/data/layers/cyb_cz064/seas5.json": {
    "sha256": "fa515d057bc07cb1adecee4d0a7ae8ad3781897792ca5fea97ed68d3d06ec578",
    "bytes": 14673
+  },
+  "apps/web/public/data/layers/cyb_cz064/weather_current.json": {
+   "sha256": "01931843d88e2bc4c20642ce3877c76a29c6227bff64f8da57cab9ec6636ffae",
+   "bytes": 12012
   },
   "apps/web/public/data/layers/cyb_dee07/seas5.json": {
    "sha256": "a7787685e27eadeb61d1e6c38aec2366cc82e46c5863e44da8ba30df387e44dc",
    "bytes": 14540
   },
+  "apps/web/public/data/layers/cyb_dee07/weather_current.json": {
+   "sha256": "7b461a300fe68d3c503a7abf0f117ead7e7db56530e9327e6590ff18fee244bf",
+   "bytes": 12029
+  },
   "apps/web/public/data/layers/cyb_dee08/seas5.json": {
    "sha256": "19b7060292c9accc115b58768f8f8d7f3dbc1beed092de0036ce2462628458b1",
    "bytes": 14582
+  },
+  "apps/web/public/data/layers/cyb_dee08/weather_current.json": {
+   "sha256": "d52abe2f4f1e0d03ae39a9f7e2ca953b93930101e96d87953282aa09d71d298b",
+   "bytes": 12015
   },
   "apps/web/public/data/layers/cyb_dee0b/seas5.json": {
    "sha256": "5b9d81165ee516063b24380892dfe92ff345e5727920e9275c4c5a2b3afd9297",
    "bytes": 14584
   },
+  "apps/web/public/data/layers/cyb_dee0b/weather_current.json": {
+   "sha256": "e7dfa1b2a1928fa770c45cfce4bb8b5fa1c1df9aa54a8aabb9938a5606045c24",
+   "bytes": 12012
+  },
   "apps/web/public/data/layers/cyb_dee0c/seas5.json": {
    "sha256": "a7787685e27eadeb61d1e6c38aec2366cc82e46c5863e44da8ba30df387e44dc",
    "bytes": 14540
+  },
+  "apps/web/public/data/layers/cyb_dee0c/weather_current.json": {
+   "sha256": "131b096e0f777d6758598a2277085fa41af8c74e03618f24c209cc590039a108",
+   "bytes": 12027
   },
   "apps/web/public/data/layers/cyb_el511/seas5.json": {
    "sha256": "a9d3c3a9d2616ac7bea64601fc6cfad03d63344dcc9951d623386f92abe373e7",
    "bytes": 14456
   },
+  "apps/web/public/data/layers/cyb_el511/weather_current.json": {
+   "sha256": "331d981fd1634821fc1c256458af79ab0d73cd1d8a1f0b1457d2f520d970cc7f",
+   "bytes": 12131
+  },
   "apps/web/public/data/layers/cyb_el522/seas5.json": {
    "sha256": "3cebe915098570dba155fb2093299ee29f856f6239bd41d7534d6ff610e315c3",
    "bytes": 14495
+  },
+  "apps/web/public/data/layers/cyb_el522/weather_current.json": {
+   "sha256": "9b24397a4813fa220c1e4d1733b8f66681cd1d5f083887840460ca9a810cb5bf",
+   "bytes": 12053
   },
   "apps/web/public/data/layers/cyb_el523/seas5.json": {
    "sha256": "76afa5362cc6033b152e3db88bfbaa00805af6817f193f273b47ab6b8b0147f4",
    "bytes": 14515
   },
+  "apps/web/public/data/layers/cyb_el523/weather_current.json": {
+   "sha256": "e318da0cffbe669b181f343526354b28e700976a86a7efe87848f6554a78d4f1",
+   "bytes": 11988
+  },
   "apps/web/public/data/layers/cyb_el531/seas5.json": {
    "sha256": "3a1bdc41c7d16a875ac301520deaf503c8d9a2d91f66d6451a9d337f290dbd0c",
    "bytes": 14561
+  },
+  "apps/web/public/data/layers/cyb_el531/weather_current.json": {
+   "sha256": "7d3cd87ad84c06715bc2000442ee48cf7cfab8d98f3bf19dc5ad0b001977743d",
+   "bytes": 11968
   },
   "apps/web/public/data/layers/cyb_es220/seas5.json": {
    "sha256": "e80f97ef961d0366f1f3a95e31d61b85d412bbc7ea60ecb25aafd2adf761880a",
    "bytes": 14622
   },
+  "apps/web/public/data/layers/cyb_es220/weather_current.json": {
+   "sha256": "b992d8020d1ad20a192c01187ea9eba4e0cadc9f74238a2f873b5fc1f6bb59ca",
+   "bytes": 12109
+  },
   "apps/web/public/data/layers/cyb_es241/seas5.json": {
    "sha256": "e0d440c197dac9e201591253e26bd6375fa6e91988aee2a1aa6f3df38c29d1b2",
    "bytes": 14581
+  },
+  "apps/web/public/data/layers/cyb_es241/weather_current.json": {
+   "sha256": "3ebef5b84f423fff538dad98f39a7c8cabe183f692d8c4b1d28fc185a55d2232",
+   "bytes": 12108
   },
   "apps/web/public/data/layers/cyb_es412/seas5.json": {
    "sha256": "5c88342047399c612b4809c8f424acee26dfa7c1dfc258c3700adb91f1662aad",
    "bytes": 14606
   },
+  "apps/web/public/data/layers/cyb_es412/weather_current.json": {
+   "sha256": "1f938b91878f66f3e4fbb1c2b20547843e80f6c2958cfb37be61d34e7eef17c2",
+   "bytes": 12013
+  },
   "apps/web/public/data/layers/cyb_es431/seas5.json": {
    "sha256": "10780d0868fcf7b78323b2992f617e1265d3a4d3cea2a0dd6f3ce6ad1f410141",
    "bytes": 14420
+  },
+  "apps/web/public/data/layers/cyb_es431/weather_current.json": {
+   "sha256": "574e8e40dfbfb2cff2fb8e188dafebf9fae8933e3a376529fb19d11031828f23",
+   "bytes": 12116
   },
   "apps/web/public/data/layers/cyb_frb02/seas5.json": {
    "sha256": "fe57927bd2089e6a794c1b07e0d608587efb559ec0565ba2618d7b50fe91dacd",
    "bytes": 14560
   },
+  "apps/web/public/data/layers/cyb_frb02/weather_current.json": {
+   "sha256": "4846fbbe06b25596416c468f27df479ade7912e818c0c094d2ae1d4fcfe97ae4",
+   "bytes": 12006
+  },
   "apps/web/public/data/layers/cyb_fre21/seas5.json": {
    "sha256": "78034c9d0295671ad916a8e0b6a870b89f13d440b9973700dea2c6946cf55fb4",
    "bytes": 14636
+  },
+  "apps/web/public/data/layers/cyb_fre21/weather_current.json": {
+   "sha256": "1c7c5094d7cda4e5be69104762526acfcaab03c30562f5c5fd989b92517d0517",
+   "bytes": 11981
   },
   "apps/web/public/data/layers/cyb_fre23/seas5.json": {
    "sha256": "147b36644adc3942dfab8a3570a655033a849afe2a7f2a67bf0191cf6f67d994",
    "bytes": 14582
   },
+  "apps/web/public/data/layers/cyb_fre23/weather_current.json": {
+   "sha256": "2b90b5867f878a7fb2b3684076f070de7379b7880ed327da572f9eab53d81ee2",
+   "bytes": 11989
+  },
   "apps/web/public/data/layers/cyb_frf23/seas5.json": {
    "sha256": "3b3292385abf9ed9e50122930cfd987ca08798ffd517a929dc373a6bc092ae46",
    "bytes": 14630
+  },
+  "apps/web/public/data/layers/cyb_frf23/weather_current.json": {
+   "sha256": "7226311f786a7e6e1261557a8865b799c8d343ff42e5886f6c7763ae0be9c641",
+   "bytes": 11970
   },
   "apps/web/public/data/layers/cyb_hu120/seas5.json": {
    "sha256": "2af6eacf4a88001ab9810777e946034b6cd1ce2cf35e248951d46e56c7c00851",
    "bytes": 14664
   },
+  "apps/web/public/data/layers/cyb_hu120/weather_current.json": {
+   "sha256": "55a1eff3b4f5554c998d3839ea6f5f6043dbb3a616f6b482ffab55f30f6dabfd",
+   "bytes": 12064
+  },
   "apps/web/public/data/layers/cyb_hu211/seas5.json": {
    "sha256": "eee111eb6ae109033a4a05d91bd6dcca329ce74734d2c3042e1864e8278b47ae",
    "bytes": 14667
+  },
+  "apps/web/public/data/layers/cyb_hu211/weather_current.json": {
+   "sha256": "55a1eff3b4f5554c998d3839ea6f5f6043dbb3a616f6b482ffab55f30f6dabfd",
+   "bytes": 12064
   },
   "apps/web/public/data/layers/cyb_hu233/seas5.json": {
    "sha256": "a698eed8f0741c2be6463114b083341ee6b77e3c69422c29e9b35581e57eb714",
    "bytes": 14631
   },
+  "apps/web/public/data/layers/cyb_hu233/weather_current.json": {
+   "sha256": "54023b2c750fc6c39802945b10890a1255744420e7e0ffd077033654649821fe",
+   "bytes": 11973
+  },
   "apps/web/public/data/layers/cyb_hu333/seas5.json": {
    "sha256": "9aaf2e356d95198c9fa71900e00d939fe90cdac4f0a1af2eecbb1f46c685e38c",
    "bytes": 14646
+  },
+  "apps/web/public/data/layers/cyb_hu333/weather_current.json": {
+   "sha256": "1b8863debc2ec9e1578d381ce1e0526712311bf004adb606954ae0e860b27731",
+   "bytes": 11984
   },
   "apps/web/public/data/layers/cyb_itc4b/seas5.json": {
    "sha256": "8ad8e09f4bc7917e6923dcf9821fbf5cd603474b72ee8dc40711d0103981a517",
    "bytes": 14739
   },
+  "apps/web/public/data/layers/cyb_itc4b/weather_current.json": {
+   "sha256": "f18386e4c68e802a33b981db4d69c6176d885d72ae39e8fad9986ac3c1da633e",
+   "bytes": 12124
+  },
   "apps/web/public/data/layers/cyb_ith36/seas5.json": {
    "sha256": "381d864d4619b37d4f136a9bbaf1f647fbfafbf2493c732e8a4b2845a60efa63",
    "bytes": 14849
+  },
+  "apps/web/public/data/layers/cyb_ith36/weather_current.json": {
+   "sha256": "569673e48a984c9416edca5306ea9b0a4c0cd7f0b08a213c617120111e307a31",
+   "bytes": 12133
   },
   "apps/web/public/data/layers/cyb_ith37/seas5.json": {
    "sha256": "29784de9555b7ba40aab1894b596d0e85403071ea3257c175987cf943e3fdbb1",
    "bytes": 14683
   },
+  "apps/web/public/data/layers/cyb_ith37/weather_current.json": {
+   "sha256": "e3e7b28362a9925f066c4862e252a2361c3fd0e432cc1538a367183d685af5b3",
+   "bytes": 12163
+  },
   "apps/web/public/data/layers/cyb_ith56/seas5.json": {
    "sha256": "29784de9555b7ba40aab1894b596d0e85403071ea3257c175987cf943e3fdbb1",
    "bytes": 14683
+  },
+  "apps/web/public/data/layers/cyb_ith56/weather_current.json": {
+   "sha256": "3b1491b435ad63701ecf270f23477d0b1fb674e2bb6737e9d3aae0a938eac482",
+   "bytes": 12165
   },
   "apps/web/public/data/layers/cyb_lt022/seas5.json": {
    "sha256": "d1f23af01d98bf5141bd81e1d3fbcfe3a08cd118181309cd3d476cafd2bb96d6",
    "bytes": 14573
   },
+  "apps/web/public/data/layers/cyb_lt022/weather_current.json": {
+   "sha256": "c2cd7431123b36933647f78dff2b3b4eaaf2db89793a6ed225fa614862a971d0",
+   "bytes": 12197
+  },
   "apps/web/public/data/layers/cyb_lt023/seas5.json": {
    "sha256": "5479e295f3842cf87794342dfb055bbb4a12070b4e88bada792ff4aea341f84a",
    "bytes": 14615
+  },
+  "apps/web/public/data/layers/cyb_lt023/weather_current.json": {
+   "sha256": "fef864bd034a1b7e3bd612b3de9dff4771c94a2c59d4aa774b8d896bc98e7434",
+   "bytes": 12152
   },
   "apps/web/public/data/layers/cyb_lt026/seas5.json": {
    "sha256": "d083a7a8439e96f9d610e06530c8ced467bb6679e4b520bf63b921140574bb60",
    "bytes": 14562
   },
+  "apps/web/public/data/layers/cyb_lt026/weather_current.json": {
+   "sha256": "00a5db1675cf6c51b540a0d7198d31c9523241a668a721919c9eb1380caab8d6",
+   "bytes": 12190
+  },
   "apps/web/public/data/layers/cyb_lt028/seas5.json": {
    "sha256": "ce0f6bfab1fb42cf1af8bea002f36de3862734a2f42b51da4756780421131b7d",
    "bytes": 14606
+  },
+  "apps/web/public/data/layers/cyb_lt028/weather_current.json": {
+   "sha256": "3619eaf3a820f86bd843a20e47d13dbfc8962aa2d876d73b786d4760ffa9369d",
+   "bytes": 12167
   },
   "apps/web/public/data/layers/cyb_lv003/seas5.json": {
    "sha256": "286b20b08dbda42382263bedbaebdc3ffb7b70749c1396d10e819d711b8933c1",
    "bytes": 14506
   },
+  "apps/web/public/data/layers/cyb_lv003/weather_current.json": {
+   "sha256": "1d122d8f39891c3f88be0e471dc609f24d525bdefe9f2eb7ca45b5416b4afc62",
+   "bytes": 12086
+  },
   "apps/web/public/data/layers/cyb_lv005/seas5.json": {
    "sha256": "301d31540fcbd8ccb98882cf8c0b14c68e60ad63c9f047aa9ef8f1cb769aaa41",
    "bytes": 14609
+  },
+  "apps/web/public/data/layers/cyb_lv005/weather_current.json": {
+   "sha256": "dfd1bf496f60ec55cc63b89826a705bb7b95fac708fba30c676b6998c3618c2a",
+   "bytes": 12198
   },
   "apps/web/public/data/layers/cyb_lv008/seas5.json": {
    "sha256": "3e0595678b62d8ece29062c4a1b98df3f771e1b57c6143528bbc285e374e49d1",
    "bytes": 14577
   },
+  "apps/web/public/data/layers/cyb_lv008/weather_current.json": {
+   "sha256": "53df25abaf09e4ea5932afddf8ff1aafc91ccc2259cb9a02860110b31c35010b",
+   "bytes": 12192
+  },
   "apps/web/public/data/layers/cyb_lv009/seas5.json": {
    "sha256": "2b428131514f403cc6d56395999713f3227074810a34642f168e7af95167a536",
    "bytes": 14611
+  },
+  "apps/web/public/data/layers/cyb_lv009/weather_current.json": {
+   "sha256": "f2f0f0152505ce16c371e53fee2dc3b583c64f2be96dc1854672f5cd6544a61f",
+   "bytes": 12169
   },
   "apps/web/public/data/layers/cyb_nl11/seas5.json": {
    "sha256": "e29473722163bd23e77b1d1788f49a4ec55758e7ef667745f39dfaa5718cea80",
    "bytes": 14613
   },
+  "apps/web/public/data/layers/cyb_nl11/weather_current.json": {
+   "sha256": "7f325ff4022989f504df9fadb4466d22bf5c7a11b79af53e175de6d0e5551514",
+   "bytes": 12015
+  },
   "apps/web/public/data/layers/cyb_nl23/seas5.json": {
    "sha256": "270fa33cd01cea49a7182cba8b45eab1fcccc89e107618959c5bd7be539cdb43",
    "bytes": 14677
+  },
+  "apps/web/public/data/layers/cyb_nl23/weather_current.json": {
+   "sha256": "be552fda6c5b8dcef01ff2ebfb16f8d98c4b692980688945811004bea60bece4",
+   "bytes": 12037
   },
   "apps/web/public/data/layers/cyb_nl33/seas5.json": {
    "sha256": "6046b248cfbfa26756c3c275d0bad8c2a9baeb299966374c8476258d50d2d355",
    "bytes": 14622
   },
+  "apps/web/public/data/layers/cyb_nl33/weather_current.json": {
+   "sha256": "357088cac0c20f2063bb2956ceac6891e0a4590227c234c6df05327d76647649",
+   "bytes": 12028
+  },
   "apps/web/public/data/layers/cyb_nl34/seas5.json": {
    "sha256": "66399e1bfa5dafecc736e75b892239b4229092fbde15f613ba06e96a39a85d24",
    "bytes": 14613
+  },
+  "apps/web/public/data/layers/cyb_nl34/weather_current.json": {
+   "sha256": "4aa8fdc16865f6c33152cd81f3566ae8d24814c7b0023dece86592bd0622abf8",
+   "bytes": 12004
   },
   "apps/web/public/data/layers/cyb_pl41/seas5.json": {
    "sha256": "3080c5dce7a8180bfabb0b757fd87509f5b1f6f1c512cd957c63191dda840cb3",
    "bytes": 14561
   },
+  "apps/web/public/data/layers/cyb_pl41/weather_current.json": {
+   "sha256": "da0a2b9b69988a0cd1dde7840fffccc6e18cf9e963f130c3d34a720574150ccb",
+   "bytes": 12102
+  },
   "apps/web/public/data/layers/cyb_pl51/seas5.json": {
    "sha256": "f09777202fd6a308c0b4682c5c27034e453e93e1e5f9b74f5f2024c892b9c262",
    "bytes": 14632
+  },
+  "apps/web/public/data/layers/cyb_pl51/weather_current.json": {
+   "sha256": "957859517ab73a5c968dbd03de5d9345897c97488878dd9dda10c3e88cfd03f1",
+   "bytes": 12035
   },
   "apps/web/public/data/layers/cyb_pl61/seas5.json": {
    "sha256": "a4d7ce12fb30001a78023b49d7b634a8b6634e5ba64ded50b095bdf2a11cba27",
    "bytes": 14567
   },
+  "apps/web/public/data/layers/cyb_pl61/weather_current.json": {
+   "sha256": "d893754139b04bc42fbdc71aa54d3b4369a734a4432f1662fc17f4f712f110e1",
+   "bytes": 12118
+  },
   "apps/web/public/data/layers/cyb_pl81/seas5.json": {
    "sha256": "aff57d8564e0b467b3c57c682a67a2b6a43366e4c9cac916271b283e09228c39",
    "bytes": 14650
+  },
+  "apps/web/public/data/layers/cyb_pl81/weather_current.json": {
+   "sha256": "03ef94607f7c46b1dbed3dce03e1f6a3df4a676113cb216c5f371634f8b788ab",
+   "bytes": 12114
   },
   "apps/web/public/data/layers/cyb_pt11/seas5.json": {
    "sha256": "fd75b4eb8a4306cd9346cddca8293f9b8c7b5a1d1495dce943df14b9814017be",
    "bytes": 14735
   },
+  "apps/web/public/data/layers/cyb_pt11/weather_current.json": {
+   "sha256": "2dd243f617ed4564b1ea4fd41e03f91bfbdee20aef0d0c55c8b080b4525ee594",
+   "bytes": 12037
+  },
   "apps/web/public/data/layers/cyb_pt16/seas5.json": {
    "sha256": "284681b6368fc7e512722c841d42636db08caf5980f9916bd15e3fbe5ce103ba",
    "bytes": 14676
+  },
+  "apps/web/public/data/layers/cyb_pt16/weather_current.json": {
+   "sha256": "bbb09b24dcc60e55e3287813ff9a3e3080b594b9c08fffb0ee811e12d1ff1b15",
+   "bytes": 12140
   },
   "apps/web/public/data/layers/cyb_pt17/seas5.json": {
    "sha256": "98feec82a9797334254b9340277ac962bb3b940f90159078f9c63e03ed110595",
    "bytes": 14549
   },
+  "apps/web/public/data/layers/cyb_pt17/weather_current.json": {
+   "sha256": "5340f621b54824ea9c84e5c93fc27830d9a9d345d58bea9d8d69f2eaaf9f4114",
+   "bytes": 12292
+  },
   "apps/web/public/data/layers/cyb_pt18/seas5.json": {
    "sha256": "ee3e8adb5f4b0adab43e8aefa367adfd95c16c0f6fe01b32b1650fbc9a5816c7",
    "bytes": 14545
+  },
+  "apps/web/public/data/layers/cyb_pt18/weather_current.json": {
+   "sha256": "cdedfeae4d7b5f43751ab6febaab18cc2b0646045cea55f02bf2a92bad608703",
+   "bytes": 12254
   },
   "apps/web/public/data/layers/cyb_se213/seas5.json": {
    "sha256": "263461f6785ad9e635b83c044497e48d3b1fb7511bfc6e8f28653cb45ddbb564",
    "bytes": 14557
   },
+  "apps/web/public/data/layers/cyb_se213/weather_current.json": {
+   "sha256": "361604369e2931876ac639ada1c1807248247df332c6975df1e08ac39ac0eea8",
+   "bytes": 12030
+  },
   "apps/web/public/data/layers/cyb_se224/seas5.json": {
    "sha256": "3f501b2dc11d95b123b433f1dc5d5277892883b63fb19bf41ef6c572cf3e11ad",
    "bytes": 14539
+  },
+  "apps/web/public/data/layers/cyb_se224/weather_current.json": {
+   "sha256": "9c2c1241486e83a31d6be1ec86882f01866ced6f3db05256c816c8d21003551c",
+   "bytes": 12028
   },
   "apps/web/public/data/layers/cyb_se231/seas5.json": {
    "sha256": "acb9ea69be9ae2be4c432e8af9459fe74b8cc65c9ac09d93c4db2537f343074a",
    "bytes": 14652
   },
+  "apps/web/public/data/layers/cyb_se231/weather_current.json": {
+   "sha256": "99c5a018049f8321940328a132447bf5b3d971ec1b14d4fdfe248b6a97b92dee",
+   "bytes": 12030
+  },
   "apps/web/public/data/layers/cyb_se232/seas5.json": {
    "sha256": "1159cdac4ae318d3e3caf4807696a0fa91b8dcde33eed8b983c385acb7a4d25d",
    "bytes": 14648
+  },
+  "apps/web/public/data/layers/cyb_se232/weather_current.json": {
+   "sha256": "2737fc3ca7f436b912b38424a1c3deaf72486bee5eeea8973371aee082bf47c2",
+   "bytes": 12032
   },
   "apps/web/public/data/layers/cyb_us_08_063/seas5.json": {
    "sha256": "4de1f2d7709a18ddf29a3e6452ac601f4ade475873aad2200c6fe5c3a7013433",
    "bytes": 14723
   },
+  "apps/web/public/data/layers/cyb_us_08_063/weather_current.json": {
+   "sha256": "a751bb8543786facfb163e33f10c6b3f1f87f665c492674af5f262359e260840",
+   "bytes": 12136
+  },
   "apps/web/public/data/layers/cyb_us_08_121/seas5.json": {
    "sha256": "e46f4f4ad884699ac29fa67a3b57b115d87899bdbe5468c0b4ba20b0b774149b",
    "bytes": 14689
+  },
+  "apps/web/public/data/layers/cyb_us_08_121/weather_current.json": {
+   "sha256": "fbc98e8b2c4e43e5b5f91a77b0cc26cf160609a92a20433aef8a8e1fee849ee6",
+   "bytes": 12290
   },
   "apps/web/public/data/layers/cyb_us_17_037/seas5.json": {
    "sha256": "ef4d6f0554f5e57d20c8679d7ee1778e41d5f4dcfd2074918d4fcb6186253d31",
    "bytes": 14831
   },
+  "apps/web/public/data/layers/cyb_us_17_037/weather_current.json": {
+   "sha256": "a95921edeaee27e58bc1aeb7802910527923431eeaa77280e8b7cc57dad93da4",
+   "bytes": 11987
+  },
   "apps/web/public/data/layers/cyb_us_17_075/seas5.json": {
    "sha256": "0d93c5bd624d093a9526cbd35b4c6ffc6428db3dd26ad850c2c839ffa3e799e2",
    "bytes": 14838
+  },
+  "apps/web/public/data/layers/cyb_us_17_075/weather_current.json": {
+   "sha256": "57f8d751b26464bfb683ab7fb5104d1cc3accc5b092b2204fab2df6e955268c5",
+   "bytes": 11991
   },
   "apps/web/public/data/layers/cyb_us_17_105/seas5.json": {
    "sha256": "bb13f766ef020e6cdb1483ee05a0c72fd3e160d40996105a98ece467680261d6",
    "bytes": 14860
   },
+  "apps/web/public/data/layers/cyb_us_17_105/weather_current.json": {
+   "sha256": "bb76bde27e664326f9d0992c0cacef626d722aeab8793c9b07032498d7b8ae61",
+   "bytes": 12008
+  },
   "apps/web/public/data/layers/cyb_us_17_141/seas5.json": {
    "sha256": "45a9cb2c5cc18f9e81ca1f72184d89a536530359a476b34bfd78fd8ba22b6894",
    "bytes": 14837
+  },
+  "apps/web/public/data/layers/cyb_us_17_141/weather_current.json": {
+   "sha256": "1cefc4e5a602267b0c00aed9b1069d09c53d96868eb3caa7b6f2e7679b03a576",
+   "bytes": 11996
   },
   "apps/web/public/data/layers/cyb_us_20_113/seas5.json": {
    "sha256": "73c0b93f15973f2210d1761720477ff44830ca02eb31b84376b0ad4023919167",
    "bytes": 14979
   },
+  "apps/web/public/data/layers/cyb_us_20_113/weather_current.json": {
+   "sha256": "31cee96d9f0747c86904270ac0c65f865ce184bd3942ec196fcfb75f2dd9a9e0",
+   "bytes": 12313
+  },
   "apps/web/public/data/layers/cyb_us_20_181/seas5.json": {
    "sha256": "8f6715ff62e2516b65ea7ce0b1c5d71c2e1e2de0e489f035586abab779083853",
    "bytes": 14803
+  },
+  "apps/web/public/data/layers/cyb_us_20_181/weather_current.json": {
+   "sha256": "a40437a73eb62efe48cd92cc340d6165fe2b5ee3f34ef7eceb795b25bfc2a0cd",
+   "bytes": 12100
   },
   "apps/web/public/data/layers/cyb_us_20_191/seas5.json": {
    "sha256": "542bf5863fa0131510e2939a05f6b85135eb8734dc6d01e63d0f350cc56fcbe6",
    "bytes": 14983
   },
+  "apps/web/public/data/layers/cyb_us_20_191/weather_current.json": {
+   "sha256": "22e14b9c310ea62530da0f8d5491b4d2aa2ff12467f660a271c7b22a2d13f0d8",
+   "bytes": 12332
+  },
   "apps/web/public/data/layers/cyb_us_31_041/seas5.json": {
    "sha256": "a6d082fc1ef77440b3e71c9416e322c88a41db813b4cf4cfc2c987fc3a6a37a4",
    "bytes": 14942
+  },
+  "apps/web/public/data/layers/cyb_us_31_041/weather_current.json": {
+   "sha256": "6c68b13e72323235aaaecf0635142b3a69bdb402748684308ed7f560d302f99a",
+   "bytes": 12214
   },
   "apps/web/public/data/layers/cyb_us_31_111/seas5.json": {
    "sha256": "5282b1e8e758de7f3bd5804a292ae6461daa6166241e7394f71d25a6f6406c03",
    "bytes": 14854
   },
+  "apps/web/public/data/layers/cyb_us_31_111/weather_current.json": {
+   "sha256": "d21dcf42da5dedfe50bcc860dd66bc33a1b2fc11a1ddc5b09c37a989461f1ba7",
+   "bytes": 12255
+  },
   "apps/web/public/data/layers/cyb_us_31_135/seas5.json": {
    "sha256": "3f5ecfca6fc5676ffded00a9107e8294fe0c7a05a5e70f5d98e659bc301fb589",
    "bytes": 14793
+  },
+  "apps/web/public/data/layers/cyb_us_31_135/weather_current.json": {
+   "sha256": "032b5df6ddeace47e84aafb948d839d242392350a05c88cb959549e31b75c74d",
+   "bytes": 12127
   },
   "apps/web/public/data/layers/dolj/meta.json": {
    "sha256": "a066c811bfadcb8690e8cef0c050f9be95efacd31b2c4dcca01c109a41678922",
@@ -895,6 +1203,10 @@
    "sha256": "89ad5aa3da8a1ac37125c1a9ff21880e621cd808842f62d0191e35377d0fb064",
    "bytes": 564711,
    "catalog": "power"
+  },
+  "apps/web/public/data/layers/dolj/weather_current.json": {
+   "sha256": "349f37c046a6cc5ecf33601b53d0992bab955024ed8151139cd4d1276fdc88fe",
+   "bytes": 12094
   },
   "apps/web/public/data/layers/dolj/yield_calib.json": {
    "sha256": "7cea98ddb8ff1427a23f03acbbc7aca21b3e2ce44b9c8aefc7987f44ff8fb4c8",
@@ -945,6 +1257,10 @@
    "bytes": 572657,
    "catalog": "power"
   },
+  "apps/web/public/data/layers/iowa/weather_current.json": {
+   "sha256": "002cdfe0c71a1fa0233249f16b0227ce0509be1b26d00aae74bfbe85ba4374cb",
+   "bytes": 12304
+  },
   "apps/web/public/data/layers/iowa/yield_calib.json": {
    "sha256": "a6b93f3eb5914960e1eec1ed2ad4896f98e91c951673a1df7f8a7c906246874c",
    "bytes": 425
@@ -982,6 +1298,10 @@
    "bytes": 572962,
    "catalog": "power"
   },
+  "apps/web/public/data/layers/kansas/weather_current.json": {
+   "sha256": "8c81a4962e82576d7e92621f40e4e5e39fcb75ed2b6a14a7c3624539f8e7f416",
+   "bytes": 12290
+  },
   "apps/web/public/data/layers/kansas/yield_calib.json": {
    "sha256": "8d7c02932a4d467f475b43349a03112ac31ec2cbfc51d4f3e1ccf65d408b353a",
    "bytes": 425
@@ -990,165 +1310,329 @@
    "sha256": "c42cbf14baf2fa52450687be2c039f463a17576a0edaff261f6eac8a8521016d",
    "bytes": 14742
   },
+  "apps/web/public/data/layers/ro_alba/weather_current.json": {
+   "sha256": "5dc4302e15ea992d6eabac3f0200db43a6652c46d46981a4aeaaccda7067781a",
+   "bytes": 12083
+  },
   "apps/web/public/data/layers/ro_arad/seas5.json": {
    "sha256": "a4f0c231dee8ad85cc2a309204702569bb48e016513e228d13f75135da058a0a",
    "bytes": 14720
+  },
+  "apps/web/public/data/layers/ro_arad/weather_current.json": {
+   "sha256": "6b9a3b9218da3eda249f678e669fa6d74d6b66da08d93a8726bce848ebf880ed",
+   "bytes": 12020
   },
   "apps/web/public/data/layers/ro_arges/seas5.json": {
    "sha256": "3960b72978beb0cd547ac4dd654f3e280dfd529636b713e4def3319cd28217ec",
    "bytes": 14695
   },
+  "apps/web/public/data/layers/ro_arges/weather_current.json": {
+   "sha256": "9f48aea3048ad0b76fe35ed65c38c284ddb1dbb518d4d1ba7f9cf7daf07002e8",
+   "bytes": 12110
+  },
   "apps/web/public/data/layers/ro_bacau/seas5.json": {
    "sha256": "a886cdb4c2ff29c3b07ea610450889d12aff356aff9e68f800bbe0ffc32c56c2",
    "bytes": 14707
+  },
+  "apps/web/public/data/layers/ro_bacau/weather_current.json": {
+   "sha256": "96c361e0dc73c563057d7d69ea699f638aafc1aedd7ab54c5a2e05e0d66293c3",
+   "bytes": 12119
   },
   "apps/web/public/data/layers/ro_bihor/seas5.json": {
    "sha256": "d309f4046b3fd2fb66563df1b8d4b0780f828df5d01b433c80503bcc9bd675b0",
    "bytes": 14721
   },
+  "apps/web/public/data/layers/ro_bihor/weather_current.json": {
+   "sha256": "5facd72eba91be6705e8a83dad1236687016e6f67a5d0b3e779065c75519b85b",
+   "bytes": 12080
+  },
   "apps/web/public/data/layers/ro_bistrita_nasaud/seas5.json": {
    "sha256": "583ac3c99f361858a612f605d901c8c47f309160db669c8f2eb52da86329d727",
    "bytes": 14725
+  },
+  "apps/web/public/data/layers/ro_bistrita_nasaud/weather_current.json": {
+   "sha256": "4a9f2c06ce07a4aed204145bdac867bb46f99e5b3c311b5d490238f105ad0815",
+   "bytes": 12088
   },
   "apps/web/public/data/layers/ro_botosani/seas5.json": {
    "sha256": "e05a01f6d80f3b4b2b9303871e9744bc5f21b303cd45b5c8814f3aacfbdbf1b7",
    "bytes": 14700
   },
+  "apps/web/public/data/layers/ro_botosani/weather_current.json": {
+   "sha256": "5eede1b51acf9eda6643275d426184c9e59cb34d9dde220d229819ed98607655",
+   "bytes": 12137
+  },
   "apps/web/public/data/layers/ro_braila/seas5.json": {
    "sha256": "08520ab66432e7428efd1b0a09938f4e565c2e3931f71bae789eb00ffb18cdef",
    "bytes": 14586
+  },
+  "apps/web/public/data/layers/ro_braila/weather_current.json": {
+   "sha256": "fd30f0b5bbdc59078b879c0cf8b053ef4ecd5d4c690ed59fdd0942a47849695c",
+   "bytes": 12109
   },
   "apps/web/public/data/layers/ro_brasov/seas5.json": {
    "sha256": "983c4ac7b81eb2f8b7cd18392c9b11c6d0a0938bad95f42ba4b56748ef77ff61",
    "bytes": 14730
   },
+  "apps/web/public/data/layers/ro_brasov/weather_current.json": {
+   "sha256": "faf04cc46cb143e4f92ec56a8ff306f50a522f4992fe55bd9eb5b6d34b7b50cf",
+   "bytes": 12070
+  },
   "apps/web/public/data/layers/ro_buzau/seas5.json": {
    "sha256": "97423f5c74b26efb9b7c754f2ec5d6ee977ae9f286f6b6b2003b87ca5b9fb412",
    "bytes": 14636
+  },
+  "apps/web/public/data/layers/ro_buzau/weather_current.json": {
+   "sha256": "b8076a174676a363b29d6aa40864109b6bf2e8e7777fdad2d0f93578b1aad82f",
+   "bytes": 12119
   },
   "apps/web/public/data/layers/ro_calarasi/seas5.json": {
    "sha256": "9bcc071949e9553cfafa4a2ddb46e23f72a7df49802fe1a10f80b57d50249749",
    "bytes": 14642
   },
+  "apps/web/public/data/layers/ro_calarasi/weather_current.json": {
+   "sha256": "ed2d3d29f23471d1aeb337d1d62f26466ddbe548878b6e168b3eac1d4cbd7702",
+   "bytes": 12115
+  },
   "apps/web/public/data/layers/ro_caras_severin/seas5.json": {
    "sha256": "daadc162a6903091c7396afdcbdefd05599e530b7da3bc19cb3c6ebb995c242e",
    "bytes": 14801
+  },
+  "apps/web/public/data/layers/ro_caras_severin/weather_current.json": {
+   "sha256": "0d4e6789b1fbd2cd47161776c0dca80e1feccbc0ae59297072e3790131687c89",
+   "bytes": 12077
   },
   "apps/web/public/data/layers/ro_cluj/seas5.json": {
    "sha256": "cde4f55b7efc5998c88e9a3fd4961ba3bc5d0ca1d8f87b42f164005aed86f180",
    "bytes": 14711
   },
+  "apps/web/public/data/layers/ro_cluj/weather_current.json": {
+   "sha256": "f37cae6c4fcdbbd0bfa6b7a6a2df27d217a104c6d26ef0b8d0d9fdd5671134a2",
+   "bytes": 12038
+  },
   "apps/web/public/data/layers/ro_constanta/seas5.json": {
    "sha256": "bea91e8229cd0bb7165156561e9ff25517f7286933fc2df8060bcc14162fd640",
    "bytes": 14436
+  },
+  "apps/web/public/data/layers/ro_constanta/weather_current.json": {
+   "sha256": "5eab9599ca0021163500db60a189b61c2aadc3484685a09a3d01f603a2bdd5d9",
+   "bytes": 12102
   },
   "apps/web/public/data/layers/ro_covasna/seas5.json": {
    "sha256": "9ce289460e7ac697d7d016b86f873a9836207a373a3467e44041ff6a6b26ef85",
    "bytes": 14696
   },
+  "apps/web/public/data/layers/ro_covasna/weather_current.json": {
+   "sha256": "d7e737acae9af0252222c9863d768a21ac3a174ef2bf584f9bb76b6197230d7e",
+   "bytes": 12072
+  },
   "apps/web/public/data/layers/ro_dambovita/seas5.json": {
    "sha256": "95e55734c1cf89c0422416070e53476f043935784e1510380243c340e79e65ad",
    "bytes": 14667
+  },
+  "apps/web/public/data/layers/ro_dambovita/weather_current.json": {
+   "sha256": "c969c238ca73d0277ffc956e18780d190b1b3310b874b36f0995a88a3fb171c9",
+   "bytes": 12123
   },
   "apps/web/public/data/layers/ro_dolj/seas5.json": {
    "sha256": "22387eb40ce1569c71aa628aa555fcfbb7bd6df2e3fd4dd49c44712b358eab32",
    "bytes": 14686
   },
+  "apps/web/public/data/layers/ro_dolj/weather_current.json": {
+   "sha256": "8370af8cb74a6b57694333ded5a1e0d38165c5a42d20d257004b54ef7654991b",
+   "bytes": 12089
+  },
   "apps/web/public/data/layers/ro_galati/seas5.json": {
    "sha256": "2996121155011af0103b7a5b012dbcc058f9a04c0fdeca6b640607ced38299b5",
    "bytes": 14615
+  },
+  "apps/web/public/data/layers/ro_galati/weather_current.json": {
+   "sha256": "40a879c2b159252360be170308231de9f16365f82f3df604bdbe5ff2243f0797",
+   "bytes": 12093
   },
   "apps/web/public/data/layers/ro_giurgiu/seas5.json": {
    "sha256": "467df4168aae1ed13d08952856b0ee71b69127256931552742d2d87464075788",
    "bytes": 14644
   },
+  "apps/web/public/data/layers/ro_giurgiu/weather_current.json": {
+   "sha256": "cc91dec57c37c43b4472fceab69a56392a5adeec20b3de456d979cfe94b7b707",
+   "bytes": 12119
+  },
   "apps/web/public/data/layers/ro_gorj/seas5.json": {
    "sha256": "4ead940b6c8d369de10022610ad369bb0638bf41d1c6efbf9d57e4a0609c87a9",
    "bytes": 14792
+  },
+  "apps/web/public/data/layers/ro_gorj/weather_current.json": {
+   "sha256": "89ebd4b03360810d423507b231623a35b1078e752eb0ca50db0290d6ef5e6549",
+   "bytes": 12084
   },
   "apps/web/public/data/layers/ro_harghita/seas5.json": {
    "sha256": "771dfd7646978bddd8d4fa7f013f3ff83c3ca197dd972d327e93385d8e70ca9f",
    "bytes": 14699
   },
+  "apps/web/public/data/layers/ro_harghita/weather_current.json": {
+   "sha256": "9a05980699aef57b800df5fa72d2ca7a8bd2d938c95bce39698fd672e0eb8b89",
+   "bytes": 12060
+  },
   "apps/web/public/data/layers/ro_hunedoara/seas5.json": {
    "sha256": "877113421374d65a715ab8cdb1172f72f12832284d275d451c8be8676b3b9714",
    "bytes": 14736
+  },
+  "apps/web/public/data/layers/ro_hunedoara/weather_current.json": {
+   "sha256": "873cc43b5b432d7860ce23dff7030763961fb927f9afbb5269dbc3ef7983a40d",
+   "bytes": 12060
   },
   "apps/web/public/data/layers/ro_ialomita/seas5.json": {
    "sha256": "b0ce3ce5928e22ccf865fe3f03c51f88160d3c549a8bfc64f0658f3258d6bcfe",
    "bytes": 14607
   },
+  "apps/web/public/data/layers/ro_ialomita/weather_current.json": {
+   "sha256": "21e66a29bc1c568845df9ff6dc0d62bcc6c0eb01a857ad370c0a2b13951b482f",
+   "bytes": 12101
+  },
   "apps/web/public/data/layers/ro_iasi/seas5.json": {
    "sha256": "6b2b8e02f63bea134e9e75a2c698464a01d36e9c313f87f9e26edb3adb998e02",
    "bytes": 14661
+  },
+  "apps/web/public/data/layers/ro_iasi/weather_current.json": {
+   "sha256": "5f23fc274bd166896864b7153c06206a9064b72035c09f48d94072d126cd0bf5",
+   "bytes": 12153
   },
   "apps/web/public/data/layers/ro_ilfov/seas5.json": {
    "sha256": "4feefc933b01f0ef1cc0f055df75944ba83c740a3bc49e7a125e7217b7bfed2d",
    "bytes": 14697
   },
+  "apps/web/public/data/layers/ro_ilfov/weather_current.json": {
+   "sha256": "1493d9547d92ba0ab8b75d339b7e7ad7bd5fc7d78d0a858cf382b27af709b548",
+   "bytes": 12125
+  },
   "apps/web/public/data/layers/ro_maramures/seas5.json": {
    "sha256": "adac62bf9d567ac192321573c488723e9d035b72c61f2f34cba91079f2763aad",
    "bytes": 14816
+  },
+  "apps/web/public/data/layers/ro_maramures/weather_current.json": {
+   "sha256": "7def3ce6f28ea6896fe6e51641f339182bc5064e9453223051161e3c6bdfe997",
+   "bytes": 12102
   },
   "apps/web/public/data/layers/ro_mehedinti/seas5.json": {
    "sha256": "d7b6edd6d095d79d8ed94281f5b0b9874b761f85842777db00166fced5e648fa",
    "bytes": 14700
   },
+  "apps/web/public/data/layers/ro_mehedinti/weather_current.json": {
+   "sha256": "4bafbb43cfa50f6aac8958bc51b5cee598d849010d8645508549133269579ce6",
+   "bytes": 12084
+  },
   "apps/web/public/data/layers/ro_mures/seas5.json": {
    "sha256": "c3675d3efd2718f8ce0080c7a2a0928a4b61c086470f69b165c1721fee0fa527",
    "bytes": 14676
+  },
+  "apps/web/public/data/layers/ro_mures/weather_current.json": {
+   "sha256": "b54fcc903c7422e793914f140480eaa524537c7a4b38b0e6c3a1921ab5c0cca2",
+   "bytes": 12103
   },
   "apps/web/public/data/layers/ro_neamt/seas5.json": {
    "sha256": "6a83ac1073bb22c94fd16d3ce2c5bf63a0057e1280eefe78a95194b962016c25",
    "bytes": 14738
   },
+  "apps/web/public/data/layers/ro_neamt/weather_current.json": {
+   "sha256": "880a270469a93445482fc909bfc1940c6da2de8bdb0dc162ceaa71af0fe03f58",
+   "bytes": 12100
+  },
   "apps/web/public/data/layers/ro_olt/seas5.json": {
    "sha256": "8bdaccc8d70cc52fa07b5987f53e0ec1a983e2484a6f0680202b34ecf59c97ea",
    "bytes": 14708
+  },
+  "apps/web/public/data/layers/ro_olt/weather_current.json": {
+   "sha256": "255d4cb38a6519b4b6f587bd33d497489bf27fa939c064479782a5a58c79acf4",
+   "bytes": 12096
   },
   "apps/web/public/data/layers/ro_prahova/seas5.json": {
    "sha256": "29695051a62e54a4f78e539f3a42c08fa1afe82c7f9ddef0e3ae5e3cd7377ee4",
    "bytes": 14701
   },
+  "apps/web/public/data/layers/ro_prahova/weather_current.json": {
+   "sha256": "3f47b9545d3aa390f553d274aa8c2474aeb0ed47f3a9cfe55225469b24c9b9ef",
+   "bytes": 12104
+  },
   "apps/web/public/data/layers/ro_salaj/seas5.json": {
    "sha256": "b8174a4375dfa9487e03a239ba16aec56f226281151888c2d989ccc3def91b4e",
    "bytes": 14758
+  },
+  "apps/web/public/data/layers/ro_salaj/weather_current.json": {
+   "sha256": "e199900260bc68aed73aeb6eb91ced499a4ce944c4a4baa6eb112257ef723622",
+   "bytes": 12069
   },
   "apps/web/public/data/layers/ro_satu_mare/seas5.json": {
    "sha256": "3d110de703ba6eb988b5865d8cd95aecc30dc51f80e8efc740d19a63a13f7157",
    "bytes": 14756
   },
+  "apps/web/public/data/layers/ro_satu_mare/weather_current.json": {
+   "sha256": "03be8ec14655f7e9a323bfae3584914b84a237d03d79b7c1d36e4b838c66b5b2",
+   "bytes": 12093
+  },
   "apps/web/public/data/layers/ro_sibiu/seas5.json": {
    "sha256": "093979f46160a422457b0a53d4198137b0d00757de72249c551ee904ea68ec63",
    "bytes": 14753
+  },
+  "apps/web/public/data/layers/ro_sibiu/weather_current.json": {
+   "sha256": "017cbcff2e0cd1738fae3556f70dc37e06331e7472a82e79adec052822b3d39f",
+   "bytes": 12072
   },
   "apps/web/public/data/layers/ro_suceava/seas5.json": {
    "sha256": "7f045dc85ee90d35c10347df5b7593db0d98f3688fa4ea028cce1b0d18660fcb",
    "bytes": 14726
   },
+  "apps/web/public/data/layers/ro_suceava/weather_current.json": {
+   "sha256": "f5dba0101cb02b3b4df394122b143021ebf8658afbbdc168ae1c39c515de8bde",
+   "bytes": 12110
+  },
   "apps/web/public/data/layers/ro_teleorman/seas5.json": {
    "sha256": "a87d1814833afa7fd2836a8670cdef9ad217319ce3b896f64ea2cb8c98a545dd",
    "bytes": 14692
+  },
+  "apps/web/public/data/layers/ro_teleorman/weather_current.json": {
+   "sha256": "6b7545fa139eb1de81579642c4d9c2615bfa06e06c9cbc20c273a8c834ad0364",
+   "bytes": 12090
   },
   "apps/web/public/data/layers/ro_timis/seas5.json": {
    "sha256": "dc3500c883d3ab33e894cd3188b1c60fb1b83ca877bf521072ada686429d7540",
    "bytes": 14671
   },
+  "apps/web/public/data/layers/ro_timis/weather_current.json": {
+   "sha256": "642577956cf04cf6db8a6b90ed9e5425f51945bf4a90d4a85bcb6845cc43e5ee",
+   "bytes": 12024
+  },
   "apps/web/public/data/layers/ro_tulcea/seas5.json": {
    "sha256": "ccb532f6056b6e3c55233062eca2a5160589ae9609f4fa58f122bdf1eba492e6",
    "bytes": 14518
+  },
+  "apps/web/public/data/layers/ro_tulcea/weather_current.json": {
+   "sha256": "7f02d92df158b5b97110686b66edffbc3096ae9fa1d20fcadbe4055e7506e1de",
+   "bytes": 12101
   },
   "apps/web/public/data/layers/ro_valcea/seas5.json": {
    "sha256": "d7a3db99adb5ce3a5f8a645f3743c830fe1286a3dc41020f9395b4548a760ac5",
    "bytes": 14788
   },
+  "apps/web/public/data/layers/ro_valcea/weather_current.json": {
+   "sha256": "25a3fb5a6c7d3dd0849e6d5aba7522271cd03ff438c307c0619e9e7662c9f3f6",
+   "bytes": 12092
+  },
   "apps/web/public/data/layers/ro_vaslui/seas5.json": {
    "sha256": "693faabe9b99dddf633b0c5cf96e7eab528699969d3fa26da37632b924257442",
    "bytes": 14578
   },
+  "apps/web/public/data/layers/ro_vaslui/weather_current.json": {
+   "sha256": "8820f09d9b7b3e9f2e06290c842599bfa99eed240221d0c15515f60c30972a43",
+   "bytes": 12147
+  },
   "apps/web/public/data/layers/ro_vrancea/seas5.json": {
    "sha256": "4f9872e6af9f0eb3c33a742d3e247a5c819923fb395a79fd50313f28cb15f541",
    "bytes": 14690
+  },
+  "apps/web/public/data/layers/ro_vrancea/weather_current.json": {
+   "sha256": "cd95e448289c122b164d4c9ddcb452bf7d265e24c72038c5234e6161334fbf13",
+   "bytes": 12120
   },
   "apps/web/public/data/layers/teleorman/meta.json": {
    "sha256": "3a1988bd2f679db6faafcbaaba55b19e25e9e21185acb46fb6676d6cf3b5f14e",
@@ -1183,6 +1667,10 @@
    "bytes": 564368,
    "catalog": "power"
   },
+  "apps/web/public/data/layers/teleorman/weather_current.json": {
+   "sha256": "2b3c2f4e59f4c2d47a2cbcf6a39f4487ad951923f8b954d8231ea5fe3c477c43",
+   "bytes": 12095
+  },
   "apps/web/public/data/layers/teleorman/yield_calib.json": {
    "sha256": "06a5df70e49e04d2fecd26f40e192d60e516231bca60487d3a2523a7b0b82c75",
    "bytes": 548
@@ -1215,9 +1703,509 @@
    "bytes": 564736,
    "catalog": "power"
   },
+  "apps/web/public/data/layers/vaslui/weather_current.json": {
+   "sha256": "8820f09d9b7b3e9f2e06290c842599bfa99eed240221d0c15515f60c30972a43",
+   "bytes": 12147
+  },
   "apps/web/public/data/layers/vaslui/yield_calib.json": {
    "sha256": "0481942b962fad0ba4bc67d7724b34a6634a72323e2540c7cf568ab3f6584199",
    "bytes": 590
+  },
+  "apps/web/public/data/outlook/baragan.json": {
+   "sha256": "172dc49774eaf79e7b7d63007ea6621d7a10fa79db7aeb93fd45b65393b538bd",
+   "bytes": 25248
+  },
+  "apps/web/public/data/outlook/cyb_at11.json": {
+   "sha256": "e944951a9bcfc1c1289bc8134ea8bc8c2ac0532905e26e117cb0b227a2c141f7",
+   "bytes": 5114
+  },
+  "apps/web/public/data/outlook/cyb_at12.json": {
+   "sha256": "e38a0b7488fdcf3d162a85c7aaf62a0cf0dddb4485a2995c9b7b06b09fba706e",
+   "bytes": 5124
+  },
+  "apps/web/public/data/outlook/cyb_at22.json": {
+   "sha256": "713b42e90cd9cad04226b86cc3e3ca0ccf2db2584cfb062d795f33ab2b2c1998",
+   "bytes": 4848
+  },
+  "apps/web/public/data/outlook/cyb_at31.json": {
+   "sha256": "494759c50c92c22c35532c4301db5690fcfa712fc54205a150bdf9f3d872b6c1",
+   "bytes": 5172
+  },
+  "apps/web/public/data/outlook/cyb_be25.json": {
+   "sha256": "5f68ba09fe56d733130a853dc0a8237f07c268bab6a44f95a1d227a0d0655cb9",
+   "bytes": 2786
+  },
+  "apps/web/public/data/outlook/cyb_be32.json": {
+   "sha256": "3d0d59088802eed829937dcc8ca9ba4c09ff4ff54e234e18bbbae4066d989e5a",
+   "bytes": 2599
+  },
+  "apps/web/public/data/outlook/cyb_be33.json": {
+   "sha256": "be6f98358fb78633acbae12e342a0f864ce2dc056cf769209dcd7c79a58a6e41",
+   "bytes": 2599
+  },
+  "apps/web/public/data/outlook/cyb_be35.json": {
+   "sha256": "d2aa645644f7f149a02c8ed9cb90100c10fdfd08c103b747bd6d2533a4abefb2",
+   "bytes": 2593
+  },
+  "apps/web/public/data/outlook/cyb_bg31.json": {
+   "sha256": "e44302ea0c5b60198fb3e0df0f2fb5814c210d62051a899fd6a49a7f712da18a",
+   "bytes": 2768
+  },
+  "apps/web/public/data/outlook/cyb_bg32.json": {
+   "sha256": "b6c60806acb31eca6f62b5d2bdce2fca2ece6a829252e36bdd58bfab9279ed01",
+   "bytes": 2776
+  },
+  "apps/web/public/data/outlook/cyb_bg33.json": {
+   "sha256": "ce13a375aa54d903d807baca1c9e615e7b6f2782f96766be3376a6a62d8148a7",
+   "bytes": 2773
+  },
+  "apps/web/public/data/outlook/cyb_bg41.json": {
+   "sha256": "03ac00cf28b3a8c2951c0fb0fa08ef6f91bf25c97f5d667c92737bce450a5f67",
+   "bytes": 2768
+  },
+  "apps/web/public/data/outlook/cyb_cz020.json": {
+   "sha256": "12274b8255c9159660875bc9cb824c5ee3d35e297d044ac6f34e6650c0017f7f",
+   "bytes": 2766
+  },
+  "apps/web/public/data/outlook/cyb_cz031.json": {
+   "sha256": "f134751e5e5ca31cb7e5222456d0c77b78b844d8e403797cc0b527114f607ee8",
+   "bytes": 2773
+  },
+  "apps/web/public/data/outlook/cyb_cz063.json": {
+   "sha256": "4f9fcb7f19deca946faa436b3806986b62d89057db7fb3a69d5b49455521bd57",
+   "bytes": 2766
+  },
+  "apps/web/public/data/outlook/cyb_cz064.json": {
+   "sha256": "22ae97456c311347b9d09cad21f397317daa0c41916f4cff34816cd016769624",
+   "bytes": 2769
+  },
+  "apps/web/public/data/outlook/cyb_dee07.json": {
+   "sha256": "beacbf59cca05fc9f9b22605c3c96719efb9c3f8419c82b089b2abf795e9bc30",
+   "bytes": 5031
+  },
+  "apps/web/public/data/outlook/cyb_dee08.json": {
+   "sha256": "49b6e33ab5c5936794a9f8117a5d2680ec27b1d6f63b4f673d40b6afba50a07f",
+   "bytes": 4841
+  },
+  "apps/web/public/data/outlook/cyb_dee0b.json": {
+   "sha256": "01cf8a0669e1cba1f942b1b1326b90e0bacaf71c3a98d07eec32d14ee1a314b2",
+   "bytes": 4849
+  },
+  "apps/web/public/data/outlook/cyb_dee0c.json": {
+   "sha256": "d0a0a2ae647957b3ce0971fdb657425375c8d3d4501fe0d5c0cafdfe908b5479",
+   "bytes": 5011
+  },
+  "apps/web/public/data/outlook/cyb_el511.json": {
+   "sha256": "5ea433daea7155fba8cb5e1b86fdece4f109a7af2a6735be984a68be1e153ab5",
+   "bytes": 2594
+  },
+  "apps/web/public/data/outlook/cyb_el522.json": {
+   "sha256": "16134e5642f01fe1ab0d80c08e3fed37c811257e0a94a3adc6ba5f76b4b2e2b4",
+   "bytes": 2594
+  },
+  "apps/web/public/data/outlook/cyb_el523.json": {
+   "sha256": "c10240f3c935e3d75283758ca7655937d17b8f963a66a7c7c47050eda07172e7",
+   "bytes": 2602
+  },
+  "apps/web/public/data/outlook/cyb_el531.json": {
+   "sha256": "feadf55535b0cc7e9de22136e307445702883056acbd50baf888d4fd333351fc",
+   "bytes": 2597
+  },
+  "apps/web/public/data/outlook/cyb_es220.json": {
+   "sha256": "89ea793bc638e0305f27b272aef39285ab97903febb490271c37470256b8096f",
+   "bytes": 5002
+  },
+  "apps/web/public/data/outlook/cyb_es241.json": {
+   "sha256": "4add5d309e1ccdf31cebe416668f17f446a402e6c0801a368c950977715d64c5",
+   "bytes": 4840
+  },
+  "apps/web/public/data/outlook/cyb_es412.json": {
+   "sha256": "af6aeb7965f35b4561c290894c1eaa57f474359904cf0b9ac5a0d5b0770add35",
+   "bytes": 5168
+  },
+  "apps/web/public/data/outlook/cyb_es431.json": {
+   "sha256": "38d36e576e3d556995397916f6c572104658894dbddba34d4e09083c7ac42b1b",
+   "bytes": 5192
+  },
+  "apps/web/public/data/outlook/cyb_frb02.json": {
+   "sha256": "b0c754caef6c1054507f88c442988cd254015280ff3686b3fe6c7810ffce6f43",
+   "bytes": 5164
+  },
+  "apps/web/public/data/outlook/cyb_fre21.json": {
+   "sha256": "cd61710fba429eeb00a835cf781c6d429d71c06901a3da4b67c39dc53ea8eec8",
+   "bytes": 5085
+  },
+  "apps/web/public/data/outlook/cyb_fre23.json": {
+   "sha256": "321ffa3839ea2d158e9ea733161ea4f8b1d1f259ce4ebfde88f1e808035b445d",
+   "bytes": 5074
+  },
+  "apps/web/public/data/outlook/cyb_frf23.json": {
+   "sha256": "d34aa6d8a35768d010e15ee2afa4a376ec1c994b0b8760dff652b93d307de8fe",
+   "bytes": 5072
+  },
+  "apps/web/public/data/outlook/cyb_hu120.json": {
+   "sha256": "1f26ebd135ea62d46ecb31521f699680cd31f32a90e53f8e6324e9962ccf97a6",
+   "bytes": 4746
+  },
+  "apps/web/public/data/outlook/cyb_hu211.json": {
+   "sha256": "31fbe98dccf8f9b098ca336aaf834534226f01bd7d2c6086172cc3db5cc91223",
+   "bytes": 4765
+  },
+  "apps/web/public/data/outlook/cyb_hu233.json": {
+   "sha256": "4732449b8928aeb7161886b79ebf5e1f7a82d0318ef568d90227ce2c022da43d",
+   "bytes": 4943
+  },
+  "apps/web/public/data/outlook/cyb_hu333.json": {
+   "sha256": "93b4f9787cf9fa99343291f4ef6c51b5bce7ad0981de9a00ccd30d3d36986271",
+   "bytes": 4924
+  },
+  "apps/web/public/data/outlook/cyb_itc4b.json": {
+   "sha256": "19b8b78bfd069746e341adae73d1cde370cfcaa307f15f17beffe31f669a6f67",
+   "bytes": 5151
+  },
+  "apps/web/public/data/outlook/cyb_ith36.json": {
+   "sha256": "4e64976ed9c1569364557f54135c1ce02b3f55d686465a54b7fb6cf3ad75b8b0",
+   "bytes": 4435
+  },
+  "apps/web/public/data/outlook/cyb_ith37.json": {
+   "sha256": "0aa852151d77cb318aac19aa19ef1cdf420713137afb32553e64944c1f561330",
+   "bytes": 4769
+  },
+  "apps/web/public/data/outlook/cyb_ith56.json": {
+   "sha256": "1b91e05e60ce722aad41d00162ea826c72e07bde6e39798d4ce4117292ff7ecb",
+   "bytes": 4894
+  },
+  "apps/web/public/data/outlook/cyb_lt022.json": {
+   "sha256": "107fbdfd7423484396572b8803142142e697c3177dd8efe3136e42ed89384ccc",
+   "bytes": 2772
+  },
+  "apps/web/public/data/outlook/cyb_lt023.json": {
+   "sha256": "e1dcf204a91fa0c95af3a458383f9f5537dc51370a692b11eba6b891b7858a91",
+   "bytes": 4935
+  },
+  "apps/web/public/data/outlook/cyb_lt026.json": {
+   "sha256": "ec1a25779d50d22d5d97350922be30430c83840a6d12d3588f430249fb636ffd",
+   "bytes": 2773
+  },
+  "apps/web/public/data/outlook/cyb_lt028.json": {
+   "sha256": "ef5280310d0b1645d647e52a8dec6b1a7cbcfc2f34f1917acdaf0c4e88eb5627",
+   "bytes": 4758
+  },
+  "apps/web/public/data/outlook/cyb_lv003.json": {
+   "sha256": "5dceb2959f0659249a33de23af3ac438e75b4f54ed9b5d78fd5f3d6cbc681f87",
+   "bytes": 2430
+  },
+  "apps/web/public/data/outlook/cyb_lv005.json": {
+   "sha256": "5b3f4b354d7d86f375b167fffa26994f46ef51b86e1294a121e08acdf2f4e7eb",
+   "bytes": 2425
+  },
+  "apps/web/public/data/outlook/cyb_lv008.json": {
+   "sha256": "6915d0833fc724cc4092a576e2b6725f0d7855d30eb89d3eb1ce4bf12eec2982",
+   "bytes": 2428
+  },
+  "apps/web/public/data/outlook/cyb_lv009.json": {
+   "sha256": "cbf6a40d0b085fa01247161836cddbf21e7f399d32a0e8226980ba90a63e697b",
+   "bytes": 2424
+  },
+  "apps/web/public/data/outlook/cyb_nl11.json": {
+   "sha256": "0e55ea7896663ab67b56265483a5192bf7a922556774cca4b44c7a7821255767",
+   "bytes": 2596
+  },
+  "apps/web/public/data/outlook/cyb_nl23.json": {
+   "sha256": "24f85dcb3937ea0f9390c08bc6a326ded7e8ec1c950f3a6de1b72c47b47992a8",
+   "bytes": 2613
+  },
+  "apps/web/public/data/outlook/cyb_nl33.json": {
+   "sha256": "d9ee2edbd05a7ca5f4c116003878e83b4743185f53f353651cae0d3288bf7d51",
+   "bytes": 2780
+  },
+  "apps/web/public/data/outlook/cyb_nl34.json": {
+   "sha256": "96ccbc5f1e4684ed727cf8a704030f7b22665ff96452733c99ee04695e097efd",
+   "bytes": 2772
+  },
+  "apps/web/public/data/outlook/cyb_pl41.json": {
+   "sha256": "8b56d77574dc5585a216eb2bdf62e6760799dbdaadc11f76a2b4d8016fd2d0ac",
+   "bytes": 4400
+  },
+  "apps/web/public/data/outlook/cyb_pl51.json": {
+   "sha256": "136540657bbe0054c4efd7445e48c968184eae6de75ef69055778127c11f421d",
+   "bytes": 4400
+  },
+  "apps/web/public/data/outlook/cyb_pl61.json": {
+   "sha256": "60b41222b2a9dc32c66ce41c6ff65beb57caace7fb3128a6355e00644bf382cf",
+   "bytes": 4394
+  },
+  "apps/web/public/data/outlook/cyb_pl81.json": {
+   "sha256": "37ce092012bbc7f34b14fc4e1f7bc1bff871b5205cbe23464d9714451ba2e0d0",
+   "bytes": 4404
+  },
+  "apps/web/public/data/outlook/cyb_pt11.json": {
+   "sha256": "686a2c22a3f8a9784d72c540e028bb69a3edb329fc02fe7e10afb2cdb3587d8b",
+   "bytes": 5093
+  },
+  "apps/web/public/data/outlook/cyb_pt16.json": {
+   "sha256": "82e49cd1cb66d3ef3b1fc6d7b4b5d93b4dbb0f8b4420862a864d8bd7c192e064",
+   "bytes": 5105
+  },
+  "apps/web/public/data/outlook/cyb_pt17.json": {
+   "sha256": "12076e053facbb0f8c063c7245cffee92bc0ebf6a7e38e611fb2d998cf1709d1",
+   "bytes": 5195
+  },
+  "apps/web/public/data/outlook/cyb_pt18.json": {
+   "sha256": "90ac105b28fa74c26bc2e7a167b8c71be7ccf31defba5c87882f524a6ce0a788",
+   "bytes": 5189
+  },
+  "apps/web/public/data/outlook/cyb_se213.json": {
+   "sha256": "f613cd86595d28c140bb6edb8ef3edf773f10f51225556f040ba053254a570e7",
+   "bytes": 2777
+  },
+  "apps/web/public/data/outlook/cyb_se224.json": {
+   "sha256": "930e30741fec8da0b91df44c8ee03540b98fa1f39f1f0b4a149486d85ddee656",
+   "bytes": 2775
+  },
+  "apps/web/public/data/outlook/cyb_se231.json": {
+   "sha256": "ba7ca196b9d38548212cb7223c839ac3f5974263c217f06869d75a63a246887c",
+   "bytes": 2778
+  },
+  "apps/web/public/data/outlook/cyb_se232.json": {
+   "sha256": "0f91d545329cb5899c23bc5c4605c0b6ddf6e1e9546729d6c184c18d9ed58e32",
+   "bytes": 2774
+  },
+  "apps/web/public/data/outlook/cyb_us_08_063.json": {
+   "sha256": "375420814b9bc80266036a2207f888ce73f5503f3263c1d13188506cbb81e7fd",
+   "bytes": 5377
+  },
+  "apps/web/public/data/outlook/cyb_us_08_121.json": {
+   "sha256": "f75320a2d8a5c1f4a148c49c8fac3e20f0ced6593ad3579f0b44fbf5251fab12",
+   "bytes": 4520
+  },
+  "apps/web/public/data/outlook/cyb_us_17_037.json": {
+   "sha256": "c8c7091c898c863fc6fd1be99899b63e1423c31e88c031baa1ad06a33d2ca61a",
+   "bytes": 6040
+  },
+  "apps/web/public/data/outlook/cyb_us_17_075.json": {
+   "sha256": "fdcdf9592f60ef654b8944e8d5e74f0676b0d96a649391c0c40af1e71a182df9",
+   "bytes": 5814
+  },
+  "apps/web/public/data/outlook/cyb_us_17_105.json": {
+   "sha256": "94571cd5abd545c4de1eea04e369c2f4a4ae3ef204321ab1e91735fbd7ec2cfc",
+   "bytes": 5488
+  },
+  "apps/web/public/data/outlook/cyb_us_17_141.json": {
+   "sha256": "bf2bb675ddb575b4191032a411f17bfa0f46603c6a614e83fdc44011dbe4a94c",
+   "bytes": 5846
+  },
+  "apps/web/public/data/outlook/cyb_us_20_113.json": {
+   "sha256": "e7ed8e73439ca794a29e3afac69b9e009f9ef8dd17f173dd072ac9fbf23200d3",
+   "bytes": 5730
+  },
+  "apps/web/public/data/outlook/cyb_us_20_181.json": {
+   "sha256": "072ca8bd2135fba1a7b607940dc16ca9824a3419c3a3423fd2d84b0fbba8780a",
+   "bytes": 5782
+  },
+  "apps/web/public/data/outlook/cyb_us_20_191.json": {
+   "sha256": "46e9fba809b04290b096becb982af894cd4a0a7548bdc9886eaaf601fd724caa",
+   "bytes": 5732
+  },
+  "apps/web/public/data/outlook/cyb_us_31_041.json": {
+   "sha256": "af27ffee5951369f69b6f19a14010f89f23166eb0735aaf9da37e0d4eda1edf7",
+   "bytes": 5184
+  },
+  "apps/web/public/data/outlook/cyb_us_31_111.json": {
+   "sha256": "1a7ee271688bece9425314b3a880e047fd20d08a9f9b3884ec8f1111dd12bb2d",
+   "bytes": 5544
+  },
+  "apps/web/public/data/outlook/cyb_us_31_135.json": {
+   "sha256": "76cfb6d52dbe82ff0c703d09945fbc923f5bc3334dd19212e803c26cddd394c9",
+   "bytes": 5642
+  },
+  "apps/web/public/data/outlook/dolj.json": {
+   "sha256": "2306d85d7921c3cf75e3c4730bcb8fc2439db3de83e01aa44823f2146b3ff49c",
+   "bytes": 23575
+  },
+  "apps/web/public/data/outlook/index.json": {
+   "sha256": "3b580ef133d88c0b00b5ae5fd42b9a284eb5c5d73a32e05c344c097b5dd31c03",
+   "bytes": 32199
+  },
+  "apps/web/public/data/outlook/iowa.json": {
+   "sha256": "09a9d6ea08dc9315c7ea45240d8d4ef04d481c5cb268c44b783d6328d83056af",
+   "bytes": 6202
+  },
+  "apps/web/public/data/outlook/kansas.json": {
+   "sha256": "b940bfe18e5a112814fa3b343911edc25414ccb8103fe8319b2cd3eb28d50bc1",
+   "bytes": 5966
+  },
+  "apps/web/public/data/outlook/ro_alba.json": {
+   "sha256": "26a8c05f75bfa11ca136258fa30d547416bc38a552a606248a85872ccb2aaea7",
+   "bytes": 21247
+  },
+  "apps/web/public/data/outlook/ro_arad.json": {
+   "sha256": "7473031c4e793ca117dd7bdf94cf990ec0d3894854081425b8301a6461b7c861",
+   "bytes": 25512
+  },
+  "apps/web/public/data/outlook/ro_arges.json": {
+   "sha256": "72a5facf30ec22130807bfe4ba07842d539bc87d2e79217a29e6bcf3acb478eb",
+   "bytes": 19320
+  },
+  "apps/web/public/data/outlook/ro_bacau.json": {
+   "sha256": "f28264e271e780397293350135f167868cace136454b7915d96d8e21c2d3ed21",
+   "bytes": 19861
+  },
+  "apps/web/public/data/outlook/ro_bihor.json": {
+   "sha256": "93a6a4e9f009c596338a1f69fcbe8a6450baf56c60a2306f253fdc20d39c89dd",
+   "bytes": 27709
+  },
+  "apps/web/public/data/outlook/ro_bistrita_nasaud.json": {
+   "sha256": "c4cf05b6c6e2e562dfdd05de2b3a920b9ae4fa1871291d4d00708f2a952a655d",
+   "bytes": 16089
+  },
+  "apps/web/public/data/outlook/ro_botosani.json": {
+   "sha256": "8aa39f93ba43f36201d36959906433fd79ae255e69086e14e5b9847a26f530ee",
+   "bytes": 23789
+  },
+  "apps/web/public/data/outlook/ro_braila.json": {
+   "sha256": "c685f36de1abb4aba569910fdab430982a8ccf4e82a46f8f99ba949c2ce2ed1f",
+   "bytes": 28313
+  },
+  "apps/web/public/data/outlook/ro_brasov.json": {
+   "sha256": "5c483cccf14a372a473b1a36cb75fa0692b3bc7a00f098e48e73b8c9005ec0c0",
+   "bytes": 15263
+  },
+  "apps/web/public/data/outlook/ro_buzau.json": {
+   "sha256": "d633d0b6816a890297f6b1f825b0d777d837610bc785db230f059013af646959",
+   "bytes": 24790
+  },
+  "apps/web/public/data/outlook/ro_calarasi.json": {
+   "sha256": "9e2c312b045b4e322ca01f5ed99b2a7603ca83427b4027c8634f0430acd1fb88",
+   "bytes": 28929
+  },
+  "apps/web/public/data/outlook/ro_caras_severin.json": {
+   "sha256": "6852fe1b6908cc0d1000bc661ba3f0e81ce6e89f0373b0db87ea6f6160255826",
+   "bytes": 18374
+  },
+  "apps/web/public/data/outlook/ro_cluj.json": {
+   "sha256": "ff6f3b2ae26d90de5e5fe64f8a84bedd2f3b7ec2b11609b9a00031a4737adb39",
+   "bytes": 21709
+  },
+  "apps/web/public/data/outlook/ro_constanta.json": {
+   "sha256": "035b3b6224a556f0c72240438150651a5d8af43a6a732163c9f9823721344c39",
+   "bytes": 28472
+  },
+  "apps/web/public/data/outlook/ro_covasna.json": {
+   "sha256": "4b92ff7095ab2bdd4840adcd433a4ff26a08fb83bab46219bbe6f98a045d5f97",
+   "bytes": 13449
+  },
+  "apps/web/public/data/outlook/ro_dambovita.json": {
+   "sha256": "74bd57aedd4878642fe82d0a3d31009a9cddd37a08cf236d6962f3f043fa4a01",
+   "bytes": 22642
+  },
+  "apps/web/public/data/outlook/ro_dolj.json": {
+   "sha256": "90c3dcabb9fa2240c41010ff7c8966113f8e21f7a9d83f1a64e28dc6a55cf667",
+   "bytes": 27194
+  },
+  "apps/web/public/data/outlook/ro_galati.json": {
+   "sha256": "cf0ddcf7f87e48d3174867c1b04fcf2f626be49f1253aa5e15528be605a9afab",
+   "bytes": 27112
+  },
+  "apps/web/public/data/outlook/ro_giurgiu.json": {
+   "sha256": "3596118fabf447561dac3a1bd737c5eaa94f5117060391eec2f5e3b5b43b04fb",
+   "bytes": 26690
+  },
+  "apps/web/public/data/outlook/ro_gorj.json": {
+   "sha256": "494345fd6001b2a6e68a2809c0a8dce96713c8f5f8f9deecbdf855e2a67ac022",
+   "bytes": 13302
+  },
+  "apps/web/public/data/outlook/ro_harghita.json": {
+   "sha256": "6d0b9275e9b0c96721db2c919e222f0c8e3bde1d97982deebe485ef61e4c8b68",
+   "bytes": 12168
+  },
+  "apps/web/public/data/outlook/ro_hunedoara.json": {
+   "sha256": "0ab90ad7839d9d9d2d9d6df3489e5e0d586f56b37211d53627b5d1343f5fe0e8",
+   "bytes": 13959
+  },
+  "apps/web/public/data/outlook/ro_ialomita.json": {
+   "sha256": "e2567174e7939657d662849face421359911ace8db6e1bdf6d52e333333e6462",
+   "bytes": 28874
+  },
+  "apps/web/public/data/outlook/ro_iasi.json": {
+   "sha256": "c1cde9382514f38844cb4af1005e42f504d3c1606ecc57356b1a0a8790d38b91",
+   "bytes": 25920
+  },
+  "apps/web/public/data/outlook/ro_ilfov.json": {
+   "sha256": "c7d0703bc83934095c81522b152a2bea40edcdd6f742434a9d10f55e0568e54a",
+   "bytes": 16575
+  },
+  "apps/web/public/data/outlook/ro_maramures.json": {
+   "sha256": "b29917e6ea198cab50be8fce2fcd7371d94d15cc202ebae396a7db50f5d7694f",
+   "bytes": 15725
+  },
+  "apps/web/public/data/outlook/ro_mehedinti.json": {
+   "sha256": "fd0fee2fe37b8915f1ac44f78a99ae61b3eb2b05adab7ee185800f1dbab5ce9e",
+   "bytes": 19740
+  },
+  "apps/web/public/data/outlook/ro_mures.json": {
+   "sha256": "70c7297baaf42ec073c7932cba3176042eb4e0a9c67538661429d3bf98972158",
+   "bytes": 21309
+  },
+  "apps/web/public/data/outlook/ro_neamt.json": {
+   "sha256": "905d98733d2989b25f69f69dda1c0e5af6ffbdbdd0243fb443730b6f791b9e45",
+   "bytes": 24172
+  },
+  "apps/web/public/data/outlook/ro_olt.json": {
+   "sha256": "5a2e44bcbdb3885269cdabef47bb7009bbf9d445f896c550b4a56451812e4f37",
+   "bytes": 27236
+  },
+  "apps/web/public/data/outlook/ro_prahova.json": {
+   "sha256": "1f7cf083be348af351c39af5f47f5ce848f2c0349cd60912676677d420088cac",
+   "bytes": 22023
+  },
+  "apps/web/public/data/outlook/ro_salaj.json": {
+   "sha256": "b648563ab2cc28023cee94bfac260b41e8c10c8b616b412e5ed9bdbd29f703ed",
+   "bytes": 16066
+  },
+  "apps/web/public/data/outlook/ro_satu_mare.json": {
+   "sha256": "ffe46330be099fb4167f2d78194e8bcf820d31527dbe26d8bc0f7de2f824bebc",
+   "bytes": 24366
+  },
+  "apps/web/public/data/outlook/ro_sibiu.json": {
+   "sha256": "47867c50ec34063e816622229c45613b70c8c422f3da9584f26acf64f66b92a7",
+   "bytes": 17388
+  },
+  "apps/web/public/data/outlook/ro_suceava.json": {
+   "sha256": "81bb6c9a406bfa87ee965687898ac365caa9617e7868556e68a2f77ea41a5dbc",
+   "bytes": 19688
+  },
+  "apps/web/public/data/outlook/ro_teleorman.json": {
+   "sha256": "e231f53575dd1ed4f709956dbfeee1ba6c8d64c468419899cddf588035c7f034",
+   "bytes": 26304
+  },
+  "apps/web/public/data/outlook/ro_timis.json": {
+   "sha256": "2056a8c3c259a24768b49678df1eb791591a96d3162aa90dc0f2852182db08ff",
+   "bytes": 27832
+  },
+  "apps/web/public/data/outlook/ro_tulcea.json": {
+   "sha256": "bf0fded57ad7645480a6ff4f88e0098c067372a5be21f79792da6b19ebdaeef9",
+   "bytes": 29157
+  },
+  "apps/web/public/data/outlook/ro_valcea.json": {
+   "sha256": "66bd3b7aab9d09570fe523e2a1893bd919b07ebca773d6e3139af5baddccc781",
+   "bytes": 12302
+  },
+  "apps/web/public/data/outlook/ro_vaslui.json": {
+   "sha256": "3f50133ebd28d2c08c65da46fd485a16bee00dfedd4c359200faa915ab889903",
+   "bytes": 24262
+  },
+  "apps/web/public/data/outlook/ro_vrancea.json": {
+   "sha256": "0cdc1857d4195bc2d29031ea89151e1a0ca0d479c9541e40d0b7b47e071734a9",
+   "bytes": 18767
+  },
+  "apps/web/public/data/outlook/teleorman.json": {
+   "sha256": "9ae70d87401979ab97358e4f99757d9fe5aa91ade6ba9ebb70e8e18ae9a6c439",
+   "bytes": 22678
+  },
+  "apps/web/public/data/outlook/vaslui.json": {
+   "sha256": "2c2b6ce9c275e1ffecedae0fd1a7a74afb690f8ef4ae5321d2aff35d90ddca51",
+   "bytes": 21175
   },
   "apps/web/public/data/quant_params.json": {
    "sha256": "defd8c4507318813bc16d0cfdb3b24fc52ecc663506d74eca6517ab2f1652dac",

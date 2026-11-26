@@ -24,7 +24,8 @@ weighting = `hotar-hybrid-climate`, SEAS5 analog weighting = `hotar-hybrid-seas5
 * **Scope: bench-only models.** The models scored here (`trend`, `hotar-fao56`, `hotar-canopy`, `hotar-ensemble`,
   `hotar-hybrid`) are the benchmark's *forecast models*: the walk-forward "trend + simulated anomaly" and the cross-region ridge
   hybrid. The hybrid lives in `hotar_core::forecast` (research status, pinned by a bit-identical golden test) and the
-  benchmark calls exactly that code, but **no product front door (WASM, server, desktop) calls it yet**. The product's
+  benchmark calls exactly that code. The app's **Harvest outlook** tab shows its output, precomputed per region by
+  `hotar-outlook` from the same models and constants ([`OUTLOOK.md`](OUTLOOK.md)); no WASM call runs it live. The product's
   pre-season futures (`quant_simulate`) are *not* scored here, so this document is not a validation of the shipped futures.
 * **Lead with what a farmer can use before the season: the pre-season row.** End-of-season and in-season rows are
   **diagnostics**: end-of-season uses the weather of the year being "forecast"; in-season uses observed weather and NDVI up

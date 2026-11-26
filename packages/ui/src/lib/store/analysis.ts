@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import type { Ssp } from "@/lib/engine/types";
 
-export const TABS = ["overview", "risk", "stress", "futures", "rotations", "replay", "report", "satellite"] as const;
+export const TABS = ["outlook", "overview", "risk", "stress", "futures", "rotations", "replay", "report", "satellite"] as const;
 export type TabId = (typeof TABS)[number];
 export type { Ssp };
 
@@ -45,7 +45,7 @@ interface AnalysisState {
 }
 
 export const useAnalysis = create<AnalysisState>((set) => ({
-  tab: "overview",
+  tab: "outlook",
   cashReserve: 300,
   ssp: "ssp245",
   reportOpen: false,

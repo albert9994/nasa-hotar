@@ -1,7 +1,7 @@
 "use client";
-// The field analysis workspace: eight tabs over the active farm in the `useApp` store.
+// The field analysis workspace: nine tabs over the active farm in the `useApp` store.
 // Shared by the web app (/app) and the desktop app. Each tab and key widget carries a `data-tour` id for the walkthrough.
-import { Activity, BarChart3, FileText, Flame, Layers, Satellite, SlidersHorizontal, Sprout } from "lucide-react";
+import { Activity, BarChart3, FileText, Flame, Layers, Satellite, SlidersHorizontal, Sprout, Wheat } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { DroughtReplay } from "@/components/replay/drought-replay";
 import { ExplainPanel } from "@/components/explain/explain-panel";
@@ -13,6 +13,7 @@ import { TABS, useAnalysis, type TabId } from "@/lib/store/analysis";
 import { cn } from "@/lib/utils";
 import { FrontierPanel } from "./frontier";
 import { FuturesTab } from "./futures-tab";
+import { OutlookTab } from "./outlook-tab";
 import { OverviewTab } from "./overview-tab";
 import { RotationsTab } from "./rotations-tab";
 import { SatelliteTab } from "./satellite-tab";
@@ -20,6 +21,7 @@ import { StressTab } from "./stress-tab";
 import { Tabs, type TabDef } from "./tabs";
 
 const ICON: Record<TabId, ReactNode> = {
+  outlook: <Wheat className="size-4" aria-hidden />,
   overview: <Sprout className="size-4" aria-hidden />, risk: <Flame className="size-4" aria-hidden />, stress: <SlidersHorizontal className="size-4" aria-hidden />,
   futures: <Activity className="size-4" aria-hidden />, rotations: <Layers className="size-4" aria-hidden />, replay: <BarChart3 className="size-4" aria-hidden />,
   report: <FileText className="size-4" aria-hidden />, satellite: <Satellite className="size-4" aria-hidden />,
@@ -54,7 +56,8 @@ export function FieldAnalysis({ className, tabs: only, tabsClassName }: { classN
         ) : (
           // one failing tab (e.g. a malformed engine result reaching a chart) degrades to a card; the other tabs keep working
           <PanelBoundary key={active} name={active}>
-            {active === "overview" ? <OverviewTab />
+            {active === "outlook" ? <OutlookTab />
+              : active === "overview" ? <OverviewTab />
               : active === "risk" ? <FrontierPanel />
               : active === "stress" ? <StressTab />
               : active === "futures" ? <FuturesTab />

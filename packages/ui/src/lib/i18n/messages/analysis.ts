@@ -2,7 +2,7 @@
 export const analysis = {
   en: {
     tabs_label: "Field analysis",
-    tab_overview: "Overview", tab_risk: "Climate risk", tab_stress: "Stress test", tab_futures: "Futures to 2050",
+    tab_outlook: "Harvest outlook", tab_overview: "Overview", tab_risk: "Climate risk", tab_stress: "Stress test", tab_futures: "Futures to 2050",
     tab_rotations: "Rotations", tab_replay: "Drought replay", tab_report: "Advisor & report", tab_satellite: "Satellite",
     empty: "Pick a farm or click a field on the map to start.",
     computing: "Updating…",
@@ -143,7 +143,7 @@ export const analysis = {
   },
   ro: {
     tabs_label: "Analiza parcelei",
-    tab_overview: "Pe scurt", tab_risk: "Risc climatic", tab_stress: "Test de stres", tab_futures: "Viitor până în 2050",
+    tab_outlook: "Recolta", tab_overview: "Pe scurt", tab_risk: "Risc climatic", tab_stress: "Test de stres", tab_futures: "Viitor până în 2050",
     tab_rotations: "Rotații", tab_replay: "Reluare secetă", tab_report: "Consilier și raport", tab_satellite: "Satelit",
     empty: "Alege o fermă sau apasă pe o parcelă de pe hartă ca să începi.",
     computing: "Se actualizează…",

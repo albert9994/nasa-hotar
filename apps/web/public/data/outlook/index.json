@@ -1,0 +1,1643 @@
+{
+  "regions": [
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "baragan",
+      "lat": 44.55,
+      "lon": 27.45,
+      "name": "Ialomița, Bărăgan Plain (Romania)",
+      "nameRo": "Ialomița, Câmpia Bărăganului (România)"
+    },
+    {
+      "country": "AT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_at11",
+      "lat": 47.2361,
+      "lon": 16.2874,
+      "name": "AT11 (AT, CY-Bench)",
+      "nameRo": "AT11 (AT)"
+    },
+    {
+      "country": "AT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_at12",
+      "lat": 48.2589,
+      "lon": 15.7601,
+      "name": "AT12 (AT, CY-Bench)",
+      "nameRo": "AT12 (AT)"
+    },
+    {
+      "country": "AT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_at22",
+      "lat": 47.1818,
+      "lon": 15.5247,
+      "name": "AT22 (AT, CY-Bench)",
+      "nameRo": "AT22 (AT)"
+    },
+    {
+      "country": "AT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_at31",
+      "lat": 48.143,
+      "lon": 13.9503,
+      "name": "AT31 (AT, CY-Bench)",
+      "nameRo": "AT31 (AT)"
+    },
+    {
+      "country": "BE",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_be25",
+      "lat": 51.0178,
+      "lon": 3.0517,
+      "name": "BE25 (BE, CY-Bench)",
+      "nameRo": "BE25 (BE)"
+    },
+    {
+      "country": "BE",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_be32",
+      "lat": 50.5255,
+      "lon": 3.917,
+      "name": "BE32 (BE, CY-Bench)",
+      "nameRo": "BE32 (BE)"
+    },
+    {
+      "country": "BE",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_be33",
+      "lat": 50.5203,
+      "lon": 5.731,
+      "name": "BE33 (BE, CY-Bench)",
+      "nameRo": "BE33 (BE)"
+    },
+    {
+      "country": "BE",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_be35",
+      "lat": 50.2736,
+      "lon": 4.867,
+      "name": "BE35 (BE, CY-Bench)",
+      "nameRo": "BE35 (BE)"
+    },
+    {
+      "country": "BG",
+      "crops": [
+        "maize"
+      ],
+      "id": "cyb_bg31",
+      "lat": 43.4201,
+      "lon": 23.8763,
+      "name": "BG31 (BG, CY-Bench)",
+      "nameRo": "BG31 (BG)"
+    },
+    {
+      "country": "BG",
+      "crops": [
+        "maize"
+      ],
+      "id": "cyb_bg32",
+      "lat": 43.2223,
+      "lon": 25.593,
+      "name": "BG32 (BG, CY-Bench)",
+      "nameRo": "BG32 (BG)"
+    },
+    {
+      "country": "BG",
+      "crops": [
+        "maize"
+      ],
+      "id": "cyb_bg33",
+      "lat": 43.3648,
+      "lon": 27.3512,
+      "name": "BG33 (BG, CY-Bench)",
+      "nameRo": "BG33 (BG)"
+    },
+    {
+      "country": "BG",
+      "crops": [
+        "maize"
+      ],
+      "id": "cyb_bg41",
+      "lat": 42.3235,
+      "lon": 23.3357,
+      "name": "BG41 (BG, CY-Bench)",
+      "nameRo": "BG41 (BG)"
+    },
+    {
+      "country": "CZ",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_cz020",
+      "lat": 49.7423,
+      "lon": 14.4549,
+      "name": "CZ020 (CZ, CY-Bench)",
+      "nameRo": "CZ020 (CZ)"
+    },
+    {
+      "country": "CZ",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_cz031",
+      "lat": 49.1031,
+      "lon": 14.4121,
+      "name": "CZ031 (CZ, CY-Bench)",
+      "nameRo": "CZ031 (CZ)"
+    },
+    {
+      "country": "CZ",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_cz063",
+      "lat": 49.4183,
+      "lon": 15.6791,
+      "name": "CZ063 (CZ, CY-Bench)",
+      "nameRo": "CZ063 (CZ)"
+    },
+    {
+      "country": "CZ",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_cz064",
+      "lat": 49.0776,
+      "lon": 16.6377,
+      "name": "CZ064 (CZ, CY-Bench)",
+      "nameRo": "CZ064 (CZ)"
+    },
+    {
+      "country": "DE",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_dee07",
+      "lat": 52.2188,
+      "lon": 11.3383,
+      "name": "DEE07 (DE, CY-Bench)",
+      "nameRo": "DEE07 (DE)"
+    },
+    {
+      "country": "DE",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_dee08",
+      "lat": 51.1428,
+      "lon": 11.8873,
+      "name": "DEE08 (DE, CY-Bench)",
+      "nameRo": "DEE08 (DE)"
+    },
+    {
+      "country": "DE",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_dee0b",
+      "lat": 51.4546,
+      "lon": 11.8139,
+      "name": "DEE0B (DE, CY-Bench)",
+      "nameRo": "DEE0B (DE)"
+    },
+    {
+      "country": "DE",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_dee0c",
+      "lat": 51.8466,
+      "lon": 11.6514,
+      "name": "DEE0C (DE, CY-Bench)",
+      "nameRo": "DEE0C (DE)"
+    },
+    {
+      "country": "EL",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_el511",
+      "lat": 41.2036,
+      "lon": 26.1538,
+      "name": "EL511 (EL, CY-Bench)",
+      "nameRo": "EL511 (EL)"
+    },
+    {
+      "country": "EL",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_el522",
+      "lat": 40.695,
+      "lon": 23.1252,
+      "name": "EL522 (EL, CY-Bench)",
+      "nameRo": "EL522 (EL)"
+    },
+    {
+      "country": "EL",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_el523",
+      "lat": 41.0527,
+      "lon": 22.7978,
+      "name": "EL523 (EL, CY-Bench)",
+      "nameRo": "EL523 (EL)"
+    },
+    {
+      "country": "EL",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_el531",
+      "lat": 40.2023,
+      "lon": 21.6126,
+      "name": "EL531 (EL, CY-Bench)",
+      "nameRo": "EL531 (EL)"
+    },
+    {
+      "country": "ES",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_es220",
+      "lat": 42.7117,
+      "lon": -1.6508,
+      "name": "ES220 (ES, CY-Bench)",
+      "nameRo": "ES220 (ES)"
+    },
+    {
+      "country": "ES",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_es241",
+      "lat": 42.2138,
+      "lon": -0.0859,
+      "name": "ES241 (ES, CY-Bench)",
+      "nameRo": "ES241 (ES)"
+    },
+    {
+      "country": "ES",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_es412",
+      "lat": 42.346,
+      "lon": -3.5854,
+      "name": "ES412 (ES, CY-Bench)",
+      "nameRo": "ES412 (ES)"
+    },
+    {
+      "country": "ES",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_es431",
+      "lat": 38.5385,
+      "lon": -6.0284,
+      "name": "ES431 (ES, CY-Bench)",
+      "nameRo": "ES431 (ES)"
+    },
+    {
+      "country": "FR",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_frb02",
+      "lat": 48.3952,
+      "lon": 1.3638,
+      "name": "FRB02 (FR, CY-Bench)",
+      "nameRo": "FRB02 (FR)"
+    },
+    {
+      "country": "FR",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_fre21",
+      "lat": 49.561,
+      "lon": 3.5603,
+      "name": "FRE21 (FR, CY-Bench)",
+      "nameRo": "FRE21 (FR)"
+    },
+    {
+      "country": "FR",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_fre23",
+      "lat": 49.9522,
+      "lon": 2.2845,
+      "name": "FRE23 (FR, CY-Bench)",
+      "nameRo": "FRE23 (FR)"
+    },
+    {
+      "country": "FR",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_frf23",
+      "lat": 49.0286,
+      "lon": 4.2368,
+      "name": "FRF23 (FR, CY-Bench)",
+      "nameRo": "FRF23 (FR)"
+    },
+    {
+      "country": "HU",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_hu120",
+      "lat": 47.1995,
+      "lon": 19.04,
+      "name": "HU120 (HU, CY-Bench)",
+      "nameRo": "HU120 (HU)"
+    },
+    {
+      "country": "HU",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_hu211",
+      "lat": 47.1407,
+      "lon": 18.5356,
+      "name": "HU211 (HU, CY-Bench)",
+      "nameRo": "HU211 (HU)"
+    },
+    {
+      "country": "HU",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_hu233",
+      "lat": 46.5127,
+      "lon": 18.5374,
+      "name": "HU233 (HU, CY-Bench)",
+      "nameRo": "HU233 (HU)"
+    },
+    {
+      "country": "HU",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_hu333",
+      "lat": 46.4212,
+      "lon": 20.2446,
+      "name": "HU333 (HU, CY-Bench)",
+      "nameRo": "HU333 (HU)"
+    },
+    {
+      "country": "IT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_itc4b",
+      "lat": 45.1147,
+      "lon": 10.7751,
+      "name": "ITC4B (IT, CY-Bench)",
+      "nameRo": "ITC4B (IT)"
+    },
+    {
+      "country": "IT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_ith36",
+      "lat": 45.3499,
+      "lon": 11.7976,
+      "name": "ITH36 (IT, CY-Bench)",
+      "nameRo": "ITH36 (IT)"
+    },
+    {
+      "country": "IT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_ith37",
+      "lat": 45.0442,
+      "lon": 11.8179,
+      "name": "ITH37 (IT, CY-Bench)",
+      "nameRo": "ITH37 (IT)"
+    },
+    {
+      "country": "IT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_ith56",
+      "lat": 44.7804,
+      "lon": 11.8275,
+      "name": "ITH56 (IT, CY-Bench)",
+      "nameRo": "ITH56 (IT)"
+    },
+    {
+      "country": "LT",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_lt022",
+      "lat": 55.0753,
+      "lon": 23.8953,
+      "name": "LT022 (LT, CY-Bench)",
+      "nameRo": "LT022 (LT)"
+    },
+    {
+      "country": "LT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_lt023",
+      "lat": 55.5169,
+      "lon": 21.5212,
+      "name": "LT023 (LT, CY-Bench)",
+      "nameRo": "LT023 (LT)"
+    },
+    {
+      "country": "LT",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_lt026",
+      "lat": 55.9302,
+      "lon": 23.2975,
+      "name": "LT026 (LT, CY-Bench)",
+      "nameRo": "LT026 (LT)"
+    },
+    {
+      "country": "LT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_lt028",
+      "lat": 55.995,
+      "lon": 22.1736,
+      "name": "LT028 (LT, CY-Bench)",
+      "nameRo": "LT028 (LT)"
+    },
+    {
+      "country": "LV",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_lv003",
+      "lat": 56.927,
+      "lon": 22.0026,
+      "name": "LV003 (LV, CY-Bench)",
+      "nameRo": "LV003 (LV)"
+    },
+    {
+      "country": "LV",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_lv005",
+      "lat": 56.3931,
+      "lon": 27.1705,
+      "name": "LV005 (LV, CY-Bench)",
+      "nameRo": "LV005 (LV)"
+    },
+    {
+      "country": "LV",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_lv008",
+      "lat": 57.2812,
+      "lon": 26.0506,
+      "name": "LV008 (LV, CY-Bench)",
+      "nameRo": "LV008 (LV)"
+    },
+    {
+      "country": "LV",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_lv009",
+      "lat": 56.46,
+      "lon": 25.6636,
+      "name": "LV009 (LV, CY-Bench)",
+      "nameRo": "LV009 (LV)"
+    },
+    {
+      "country": "NL",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_nl11",
+      "lat": 53.2675,
+      "lon": 6.6929,
+      "name": "NL11 (NL, CY-Bench)",
+      "nameRo": "NL11 (NL)"
+    },
+    {
+      "country": "NL",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_nl23",
+      "lat": 52.5438,
+      "lon": 5.4817,
+      "name": "NL23 (NL, CY-Bench)",
+      "nameRo": "NL23 (NL)"
+    },
+    {
+      "country": "NL",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_nl33",
+      "lat": 51.9388,
+      "lon": 4.4867,
+      "name": "NL33 (NL, CY-Bench)",
+      "nameRo": "NL33 (NL)"
+    },
+    {
+      "country": "NL",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_nl34",
+      "lat": 51.3073,
+      "lon": 3.7883,
+      "name": "NL34 (NL, CY-Bench)",
+      "nameRo": "NL34 (NL)"
+    },
+    {
+      "country": "PL",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_pl41",
+      "lat": 52.4977,
+      "lon": 16.6724,
+      "name": "PL41 (PL, CY-Bench)",
+      "nameRo": "PL41 (PL)"
+    },
+    {
+      "country": "PL",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_pl51",
+      "lat": 51.0982,
+      "lon": 16.4117,
+      "name": "PL51 (PL, CY-Bench)",
+      "nameRo": "PL51 (PL)"
+    },
+    {
+      "country": "PL",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_pl61",
+      "lat": 53.08,
+      "lon": 18.5077,
+      "name": "PL61 (PL, CY-Bench)",
+      "nameRo": "PL61 (PL)"
+    },
+    {
+      "country": "PL",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_pl81",
+      "lat": 51.2295,
+      "lon": 22.888,
+      "name": "PL81 (PL, CY-Bench)",
+      "nameRo": "PL81 (PL)"
+    },
+    {
+      "country": "PT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_pt11",
+      "lat": 41.4532,
+      "lon": -7.6933,
+      "name": "PT11 (PT, CY-Bench)",
+      "nameRo": "PT11 (PT)"
+    },
+    {
+      "country": "PT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_pt16",
+      "lat": 40.1425,
+      "lon": -7.9946,
+      "name": "PT16 (PT, CY-Bench)",
+      "nameRo": "PT16 (PT)"
+    },
+    {
+      "country": "PT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_pt17",
+      "lat": 38.6221,
+      "lon": -8.8878,
+      "name": "PT17 (PT, CY-Bench)",
+      "nameRo": "PT17 (PT)"
+    },
+    {
+      "country": "PT",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_pt18",
+      "lat": 38.4793,
+      "lon": -8.0017,
+      "name": "PT18 (PT, CY-Bench)",
+      "nameRo": "PT18 (PT)"
+    },
+    {
+      "country": "SE",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_se213",
+      "lat": 57.2358,
+      "lon": 16.0568,
+      "name": "SE213 (SE, CY-Bench)",
+      "nameRo": "SE213 (SE)"
+    },
+    {
+      "country": "SE",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_se224",
+      "lat": 55.9618,
+      "lon": 13.6279,
+      "name": "SE224 (SE, CY-Bench)",
+      "nameRo": "SE224 (SE)"
+    },
+    {
+      "country": "SE",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_se231",
+      "lat": 56.9396,
+      "lon": 12.8734,
+      "name": "SE231 (SE, CY-Bench)",
+      "nameRo": "SE231 (SE)"
+    },
+    {
+      "country": "SE",
+      "crops": [
+        "wheat"
+      ],
+      "id": "cyb_se232",
+      "lat": 57.9885,
+      "lon": 12.9933,
+      "name": "SE232 (SE, CY-Bench)",
+      "nameRo": "SE232 (SE)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_08_063",
+      "lat": 39.3053,
+      "lon": -102.603,
+      "name": "US-08-063 (US, CY-Bench)",
+      "nameRo": "US-08-063 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_08_121",
+      "lat": 39.9658,
+      "lon": -103.2097,
+      "name": "US-08-121 (US, CY-Bench)",
+      "nameRo": "US-08-121 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_17_037",
+      "lat": 41.8946,
+      "lon": -88.769,
+      "name": "US-17-037 (US, CY-Bench)",
+      "nameRo": "US-17-037 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_17_075",
+      "lat": 40.7489,
+      "lon": -87.8336,
+      "name": "US-17-075 (US, CY-Bench)",
+      "nameRo": "US-17-075 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_17_105",
+      "lat": 40.8944,
+      "lon": -88.5529,
+      "name": "US-17-105 (US, CY-Bench)",
+      "nameRo": "US-17-105 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_17_141",
+      "lat": 42.0419,
+      "lon": -89.3202,
+      "name": "US-17-141 (US, CY-Bench)",
+      "nameRo": "US-17-141 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_20_113",
+      "lat": 38.3958,
+      "lon": -97.6475,
+      "name": "US-20-113 (US, CY-Bench)",
+      "nameRo": "US-20-113 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_20_181",
+      "lat": 39.3513,
+      "lon": -101.7199,
+      "name": "US-20-181 (US, CY-Bench)",
+      "nameRo": "US-20-181 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_20_191",
+      "lat": 37.2367,
+      "lon": -97.4934,
+      "name": "US-20-191 (US, CY-Bench)",
+      "nameRo": "US-20-191 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_31_041",
+      "lat": 41.3939,
+      "lon": -99.7269,
+      "name": "US-31-041 (US, CY-Bench)",
+      "nameRo": "US-31-041 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_31_111",
+      "lat": 41.0503,
+      "lon": -100.7445,
+      "name": "US-31-111 (US, CY-Bench)",
+      "nameRo": "US-31-111 (US)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "wheat"
+      ],
+      "id": "cyb_us_31_135",
+      "lat": 40.8576,
+      "lon": -101.6275,
+      "name": "US-31-135 (US, CY-Bench)",
+      "nameRo": "US-31-135 (US)"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "dolj",
+      "lat": 43.91,
+      "lon": 24.12,
+      "name": "Dolj, Oltenian Sands (Romania)",
+      "nameRo": "Dolj, Nisipurile Olteniei (România)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "maize",
+        "soybean"
+      ],
+      "id": "iowa",
+      "lat": 42.03,
+      "lon": -93.62,
+      "name": "Story County, Iowa (USA)",
+      "nameRo": "Comitatul Story, Iowa (SUA)"
+    },
+    {
+      "country": "US",
+      "crops": [
+        "sorghum",
+        "wheat"
+      ],
+      "id": "kansas",
+      "lat": 37.95,
+      "lon": -100.85,
+      "name": "Finney County, Kansas (USA)",
+      "nameRo": "Comitatul Finney, Kansas (SUA)"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_alba",
+      "lat": 46.12,
+      "lon": 23.68,
+      "name": "Județul Alba (Romania)",
+      "nameRo": "Județul Alba"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_arad",
+      "lat": 46.23,
+      "lon": 21.35,
+      "name": "Județul Arad (Romania)",
+      "nameRo": "Județul Arad"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_arges",
+      "lat": 44.62,
+      "lon": 24.95,
+      "name": "Județul Argeș (Romania)",
+      "nameRo": "Județul Argeș"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_bacau",
+      "lat": 46.48,
+      "lon": 26.98,
+      "name": "Județul Bacău (Romania)",
+      "nameRo": "Județul Bacău"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_bihor",
+      "lat": 46.95,
+      "lon": 21.82,
+      "name": "Județul Bihor (Romania)",
+      "nameRo": "Județul Bihor"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_bistrita_nasaud",
+      "lat": 47.08,
+      "lon": 24.42,
+      "name": "Județul Bistrița-Năsăud (Romania)",
+      "nameRo": "Județul Bistrița-Năsăud"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_botosani",
+      "lat": 47.82,
+      "lon": 26.85,
+      "name": "Județul Botoșani (Romania)",
+      "nameRo": "Județul Botoșani"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_braila",
+      "lat": 45.15,
+      "lon": 27.68,
+      "name": "Județul Brăila (Romania)",
+      "nameRo": "Județul Brăila"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "wheat"
+      ],
+      "id": "ro_brasov",
+      "lat": 45.78,
+      "lon": 25.45,
+      "name": "Județul Brașov (Romania)",
+      "nameRo": "Județul Brașov"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_buzau",
+      "lat": 45.05,
+      "lon": 26.92,
+      "name": "Județul Buzău (Romania)",
+      "nameRo": "Județul Buzău"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_calarasi",
+      "lat": 44.32,
+      "lon": 27.15,
+      "name": "Județul Călărași (Romania)",
+      "nameRo": "Județul Călărași"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_caras_severin",
+      "lat": 45.38,
+      "lon": 21.75,
+      "name": "Județul Caraș-Severin (Romania)",
+      "nameRo": "Județul Caraș-Severin"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_cluj",
+      "lat": 46.72,
+      "lon": 23.88,
+      "name": "Județul Cluj (Romania)",
+      "nameRo": "Județul Cluj"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_constanta",
+      "lat": 44.25,
+      "lon": 28.32,
+      "name": "Județul Constanța (Romania)",
+      "nameRo": "Județul Constanța"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "wheat"
+      ],
+      "id": "ro_covasna",
+      "lat": 45.88,
+      "lon": 25.95,
+      "name": "Județul Covasna (Romania)",
+      "nameRo": "Județul Covasna"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_dambovita",
+      "lat": 44.72,
+      "lon": 25.55,
+      "name": "Județul Dâmbovița (Romania)",
+      "nameRo": "Județul Dâmbovița"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_dolj",
+      "lat": 44.12,
+      "lon": 23.78,
+      "name": "Județul Dolj (Romania)",
+      "nameRo": "Județul Dolj"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_galati",
+      "lat": 45.78,
+      "lon": 27.85,
+      "name": "Județul Galați (Romania)",
+      "nameRo": "Județul Galați"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_giurgiu",
+      "lat": 44.12,
+      "lon": 25.88,
+      "name": "Județul Giurgiu (Romania)",
+      "nameRo": "Județul Giurgiu"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_gorj",
+      "lat": 44.92,
+      "lon": 23.32,
+      "name": "Județul Gorj (Romania)",
+      "nameRo": "Județul Gorj"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "wheat"
+      ],
+      "id": "ro_harghita",
+      "lat": 46.38,
+      "lon": 25.78,
+      "name": "Județul Harghita (Romania)",
+      "nameRo": "Județul Harghita"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_hunedoara",
+      "lat": 45.85,
+      "lon": 22.95,
+      "name": "Județul Hunedoara (Romania)",
+      "nameRo": "Județul Hunedoara"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_ialomita",
+      "lat": 44.55,
+      "lon": 27.45,
+      "name": "Județul Ialomița (Bărăgan) (Romania)",
+      "nameRo": "Județul Ialomița (Bărăgan)"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_iasi",
+      "lat": 47.25,
+      "lon": 27.35,
+      "name": "Județul Iași (Romania)",
+      "nameRo": "Județul Iași"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_ilfov",
+      "lat": 44.55,
+      "lon": 26.18,
+      "name": "Județul Ilfov (Romania)",
+      "nameRo": "Județul Ilfov"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_maramures",
+      "lat": 47.58,
+      "lon": 23.48,
+      "name": "Județul Maramureș (Romania)",
+      "nameRo": "Județul Maramureș"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_mehedinti",
+      "lat": 44.45,
+      "lon": 22.85,
+      "name": "Județul Mehedinți (Romania)",
+      "nameRo": "Județul Mehedinți"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_mures",
+      "lat": 46.52,
+      "lon": 24.48,
+      "name": "Județul Mureș (Romania)",
+      "nameRo": "Județul Mureș"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_neamt",
+      "lat": 46.98,
+      "lon": 26.62,
+      "name": "Județul Neamț (Romania)",
+      "nameRo": "Județul Neamț"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_olt",
+      "lat": 44.15,
+      "lon": 24.45,
+      "name": "Județul Olt (Romania)",
+      "nameRo": "Județul Olt"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_prahova",
+      "lat": 44.88,
+      "lon": 26.18,
+      "name": "Județul Prahova (Romania)",
+      "nameRo": "Județul Prahova"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_salaj",
+      "lat": 47.22,
+      "lon": 23.12,
+      "name": "Județul Sălaj (Romania)",
+      "nameRo": "Județul Sălaj"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_satu_mare",
+      "lat": 47.72,
+      "lon": 22.78,
+      "name": "Județul Satu Mare (Romania)",
+      "nameRo": "Județul Satu Mare"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_sibiu",
+      "lat": 45.88,
+      "lon": 24.25,
+      "name": "Județul Sibiu (Romania)",
+      "nameRo": "Județul Sibiu"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_suceava",
+      "lat": 47.68,
+      "lon": 26.22,
+      "name": "Județul Suceava (Romania)",
+      "nameRo": "Județul Suceava"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_teleorman",
+      "lat": 43.98,
+      "lon": 25.25,
+      "name": "Județul Teleorman (Romania)",
+      "nameRo": "Județul Teleorman"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_timis",
+      "lat": 45.78,
+      "lon": 21.12,
+      "name": "Județul Timiș (Romania)",
+      "nameRo": "Județul Timiș"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "sorghum",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_tulcea",
+      "lat": 44.95,
+      "lon": 28.68,
+      "name": "Județul Tulcea (Romania)",
+      "nameRo": "Județul Tulcea"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_valcea",
+      "lat": 44.88,
+      "lon": 24.28,
+      "name": "Județul Vâlcea (Romania)",
+      "nameRo": "Județul Vâlcea"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "rapeseed",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_vaslui",
+      "lat": 46.55,
+      "lon": 27.75,
+      "name": "Județul Vaslui (Romania)",
+      "nameRo": "Județul Vaslui"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "rapeseed",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "ro_vrancea",
+      "lat": 45.72,
+      "lon": 27.25,
+      "name": "Județul Vrancea (Romania)",
+      "nameRo": "Județul Vrancea"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "teleorman",
+      "lat": 44.0,
+      "lon": 25.3,
+      "name": "Teleorman, Burnas Plain (Romania)",
+      "nameRo": "Teleorman, Câmpia Burnazului (România)"
+    },
+    {
+      "country": "RO",
+      "crops": [
+        "barley",
+        "maize",
+        "pea",
+        "soybean",
+        "sunflower",
+        "wheat"
+      ],
+      "id": "vaslui",
+      "lat": 46.51,
+      "lon": 27.79,
+      "name": "Vaslui, Moldavian Plateau (Romania)",
+      "nameRo": "Vaslui, Podișul Moldovei (România)"
+    }
+  ],
+  "schemaVersion": 1
+}

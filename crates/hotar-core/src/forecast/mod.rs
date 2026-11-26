@@ -12,8 +12,9 @@
 //!   years before the forecast year, weather of years before it (plus the target year's weather up to the cutoff for
 //!   the in-season task, or the whole year for the end-of-season diagnostic).
 //!
-//! **Status: research.** The hybrid is backtested (`docs/BACKTEST.md`) but no front door calls it yet; on the
-//! pre-season task it has no skill over the trend (the interval of its skill contains zero), its value is in-season.
+//! **Status:** backtested (`docs/BACKTEST.md`); the app's harvest outlook shows its output, precomputed per region by
+//! `hotar-outlook` (`crates/hotar-bench/src/bin/hotar-outlook.rs`, `docs/OUTLOOK.md`). On the pre-season task it has no
+//! skill over the trend (the interval of its skill contains zero): its value is in-season and at the end of the season.
 
 pub mod climate;
 pub mod conformal;

@@ -9,6 +9,7 @@ import { inputs } from "./inputs";
 import { mapTool, textures } from "./mapTool";
 import { mobile } from "./mobile";
 import { onboarding } from "./onboarding";
+import { outlook } from "./outlook";
 import { reasons } from "./reasons";
 import { replay } from "./replay";
 import { satellite } from "./satellite";
@@ -38,4 +39,5 @@ export const MESSAGES: Record<string, Dict> = {
   reasons,
   assistant,
   mobile,
+  outlook,
 };
