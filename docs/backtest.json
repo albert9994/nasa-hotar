@@ -16243,7 +16243,7 @@
   },
   "provenance": {
     "dataVersion": "2188e1fab0a6bc99",
-    "gitSha": "3e75a72e842b9afeb15680437b47bea44f9ec680-dirty",
+    "gitSha": "91780befe6dc23c77a1a1daee8140f2f54f87646",
     "manifestSha256": "689efcb52d3d41653e5e251cdd9e971a7bda54ffafa59ca51d8d2e21c635bce5",
     "protocol": "walk-forward 2006-2025, >= 12 training years, bad year < 85 % of trend; fair CRPS; frozen holdout 2023-2025; 95 % year-cluster bootstrap (B = 2000)"
   },

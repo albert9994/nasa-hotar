@@ -10,8 +10,8 @@ scripts/bench-repro.sh --update   # regenerate docs/backtest.json and docs/BACKT
 ```
 
 Provenance of the committed numbers (`backtest.json` -> `provenance`): data version `2188e1fab0a6bc99`, manifest sha256
-`689efcb52d3d4165...`, produced at git `3e75a72e842b` (plus the uncommitted change set of this revision: the
-exact commit is stamped by every re-run).
+`689efcb52d3d4165...`, produced at git `91780befe6dc` (every re-run stamps its exact commit;
+`scripts/bench-repro.sh` checks the numbers reproduce).
 
 ## What this does and does not measure
 
