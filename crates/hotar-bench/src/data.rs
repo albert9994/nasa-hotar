@@ -498,3 +498,23 @@ impl PriceTable {
         )
     }
 }
+
+/// End-of-year climate indices (`climate_indices.json`, `pipeline/climate/fetch_indices.py`): year ->
+/// `[oniOND, naoOND, dmiSON]`. A year missing any of the three is left out.
+pub fn load_climate_indices(
+    path: &Path,
+) -> Result<hotar_core::forecast::ClimateIndices, LoadError> {
+    let v = read_json(path)?.ok_or_else(|| LoadError::Io {
+        path: path.display().to_string(),
+        source: std::io::Error::new(std::io::ErrorKind::NotFound, "climate indices missing"),
+    })?;
+    let mut end_of_year = BTreeMap::new();
+    for (ys, o) in v["years"].as_object().into_iter().flatten() {
+        let Ok(y) = ys.parse::<i32>() else { continue };
+        let get = |k: &str| o.get(k).and_then(Value::as_f64).filter(|x| x.is_finite());
+        if let (Some(a), Some(b), Some(c)) = (get("oniOND"), get("naoOND"), get("dmiSON")) {
+            end_of_year.insert(y, [a, b, c]);
+        }
+    }
+    Ok(hotar_core::forecast::ClimateIndices { end_of_year })
+}

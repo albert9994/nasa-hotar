@@ -50,6 +50,9 @@ from pipeline.common import atomic_write_json  # noqa: E402  (durable atomic wri
 DATA = Path(__file__).resolve().parent / "data" / "pinksheet_annual.json"
 VALIDATION_DIR = ROOT / "apps" / "web" / "public" / "data" / "validation"
 OUT_PATH = ROOT / "apps" / "web" / "public" / "data" / "quant_params.json"
+# the product's farms; the expanded benchmark counties (`ro_<county>`, pipeline/romania) widen the backtest but would
+# tilt the yield-price link towards Romania, so they do not enter the calibration
+CALIBRATION_FARMS = ("baragan", "dolj", "teleorman", "vaslui", "iowa", "kansas")
 
 FROM, TO = 1990, 2025
 PRIOR_YIELD_CORR, PRIOR_WEIGHT = -0.25, 10.0
@@ -382,10 +385,11 @@ def contiguous_years(crop: str, ls: dict[int, float]) -> list[int]:
 
 
 def regional_yield_anomalies() -> dict[str, dict[int, float]]:
-    """Detrended relative county-yield anomalies averaged over the validation farms, per crop and year."""
+    """Detrended relative county-yield anomalies averaged over the product farms (`CALIBRATION_FARMS`), per crop and
+    year."""
     acc: dict[str, dict[int, list[float]]] = {}
     for f in sorted(VALIDATION_DIR.glob("*.json")):
-        if f.name == "summary.json":
+        if f.stem not in CALIBRATION_FARMS:
             continue
         data = json.loads(f.read_text(encoding="utf-8"))
         for crop, c in data.get("crops", {}).items():

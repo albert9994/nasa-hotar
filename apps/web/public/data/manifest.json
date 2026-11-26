@@ -1,6 +1,6 @@
 {
- "generated": "2026-11-21",
- "version": "2188e1fab0a6bc99",
+ "generated": "2026-11-26",
+ "version": "b56f5bd79868e418",
  "files": {
   "apps/web/public/data/catalog.json": {
    "sha256": "956f784e93717317f95f08ea66af6971122e6fe001526e077cb34b5d3cffa32b",
@@ -9,6 +9,10 @@
   "apps/web/public/data/catalog.satellite.json": {
    "sha256": "093d756b86d445c96f384669e6bccbec1e84029bc406dbc2d5cb56a0d6a06dd4",
    "bytes": 3481
+  },
+  "apps/web/public/data/climate_indices.json": {
+   "sha256": "17728b54492eb1244bbad6c62cf838bb1beb6e97733ca769511398252d17f0b9",
+   "bytes": 3194
   },
   "apps/web/public/data/farms/baragan.json": {
    "sha256": "ef01cfe8b15464a58fb93d66bf7f66cce713ac75d6a08d58555e458c7867bfea",
@@ -29,6 +33,170 @@
   "apps/web/public/data/farms/kansas.json": {
    "sha256": "5baafa9e58785cab136673c9e02800645f9fbbc77a5a25e5fff29323adb89a29",
    "bytes": 580272
+  },
+  "apps/web/public/data/farms/ro_alba.json": {
+   "sha256": "3d7ec66c89180a177a89fd061b0c401465c278681d265097d1f0f49197d6c129",
+   "bytes": 567503
+  },
+  "apps/web/public/data/farms/ro_arad.json": {
+   "sha256": "02b28f3d11dbc05426bfce6a48ac417556f20adcf275c1303e929fe601a9ede0",
+   "bytes": 570502
+  },
+  "apps/web/public/data/farms/ro_arges.json": {
+   "sha256": "0c636fb428a800089854478d1cd2edbeedcaa4cedd040c153b4d5eafabe19716",
+   "bytes": 572183
+  },
+  "apps/web/public/data/farms/ro_bacau.json": {
+   "sha256": "39683391a59e5dd7eff8b93e5d57f7cf8cd874ce08f6f643eb5c8530e67efe9d",
+   "bytes": 568308
+  },
+  "apps/web/public/data/farms/ro_bihor.json": {
+   "sha256": "d92a6b33777b51fb2378b1afd966fe310d429c1abd190736a5b13cf019b6c348",
+   "bytes": 570613
+  },
+  "apps/web/public/data/farms/ro_bistrita_nasaud.json": {
+   "sha256": "93c0d49736fdf2c98745c9f70a8964feb993a13105cfa798a2015eccea811f05",
+   "bytes": 567345
+  },
+  "apps/web/public/data/farms/ro_botosani.json": {
+   "sha256": "d18bec2da7f23e3a79f8e8a87a8b733b979241344606ad069beeacf78f641ea4",
+   "bytes": 568974
+  },
+  "apps/web/public/data/farms/ro_braila.json": {
+   "sha256": "37ddb5b3d325b48890d549264ab3763f0235eb94ccc857d5cb76690f3c30431e",
+   "bytes": 571528
+  },
+  "apps/web/public/data/farms/ro_brasov.json": {
+   "sha256": "25b81dd6b96036e51c3ad4c7d07abb69389eccb71ffffe46e57046e07556c2d3",
+   "bytes": 568206
+  },
+  "apps/web/public/data/farms/ro_buzau.json": {
+   "sha256": "cac1f9b7fd2071ca81d2740b5c0bd45761718b4c9de0cbce172f3ae060e8273b",
+   "bytes": 571641
+  },
+  "apps/web/public/data/farms/ro_calarasi.json": {
+   "sha256": "baaab16cb15a8d8f1f1632aeb879097f7959bbbacbb9fc4e315ec9d6c200232e",
+   "bytes": 572601
+  },
+  "apps/web/public/data/farms/ro_caras_severin.json": {
+   "sha256": "112536e99d1516c40830e7bf044cf6709d349241406ff8da9d9140d0c5d7b11f",
+   "bytes": 570327
+  },
+  "apps/web/public/data/farms/ro_cluj.json": {
+   "sha256": "9cf67c2b7554649eaaf81f609a7829cdc3a00c20ebc97eac6d600e0f5ba66cc0",
+   "bytes": 567118
+  },
+  "apps/web/public/data/farms/ro_constanta.json": {
+   "sha256": "a50a4c83ebb5dd0f608e2760ff6fe4c8a4b26fae61e15234ef87a0345d8faee4",
+   "bytes": 571829
+  },
+  "apps/web/public/data/farms/ro_covasna.json": {
+   "sha256": "4342f13e091b27c8c13062b27f12efc2de86bf5564d5f93b9c91f52264e83e24",
+   "bytes": 567985
+  },
+  "apps/web/public/data/farms/ro_dambovita.json": {
+   "sha256": "bc45c833dfb947cadea960ff6a0beb46fcea1781271461b137989ec0b5d8a507",
+   "bytes": 571740
+  },
+  "apps/web/public/data/farms/ro_dolj.json": {
+   "sha256": "a9a251fcd2b88e4efb8c05db08457e0900350c1f72631b19d797bf8ce4ffa5a1",
+   "bytes": 571389
+  },
+  "apps/web/public/data/farms/ro_galati.json": {
+   "sha256": "7b6cead0959000be01c0b44bc01d3232988fe2c7f78c12a25e4ce2d6d39959f2",
+   "bytes": 571925
+  },
+  "apps/web/public/data/farms/ro_giurgiu.json": {
+   "sha256": "041728d25521ac571e5c6ca8fe5fe2d4390f97e5c46699be0a1273a23da6f0d9",
+   "bytes": 572216
+  },
+  "apps/web/public/data/farms/ro_gorj.json": {
+   "sha256": "eacb632e3e53980ffeebfe21b2663759b9441f26eb61d2cf292df6065a233824",
+   "bytes": 571035
+  },
+  "apps/web/public/data/farms/ro_harghita.json": {
+   "sha256": "2238cda46d58482301875d207ecec6a35a4b217b51272f21dfce85cebe1464b3",
+   "bytes": 568398
+  },
+  "apps/web/public/data/farms/ro_hunedoara.json": {
+   "sha256": "ea5d45cf35f415bca846ec31737fddbf3cf40c983bec3f7f139131469aee336e",
+   "bytes": 566732
+  },
+  "apps/web/public/data/farms/ro_ialomita.json": {
+   "sha256": "aa0412491c9d3f3f5e14d6e0d60a1b59f3bd665ddb24680c9099011ad91a0c52",
+   "bytes": 571789
+  },
+  "apps/web/public/data/farms/ro_iasi.json": {
+   "sha256": "932a3d653d7d8bcd87b732d9a9e03d790046acc4f75f6cd36f7c7d9c1af52409",
+   "bytes": 568905
+  },
+  "apps/web/public/data/farms/ro_ilfov.json": {
+   "sha256": "2883bd029ced71a79a96c2354de97b3d8270a955b70f5d86b335068be0b99171",
+   "bytes": 572181
+  },
+  "apps/web/public/data/farms/ro_maramures.json": {
+   "sha256": "ae255096488a823f16176c4e9354ff4c1f903777ed62702ca5da788615d6b4f0",
+   "bytes": 567986
+  },
+  "apps/web/public/data/farms/ro_mehedinti.json": {
+   "sha256": "bf810d60a49ab61af84d61a6fcd0aa4e385afac8a0a70c25793f74f47ed260c4",
+   "bytes": 571198
+  },
+  "apps/web/public/data/farms/ro_mures.json": {
+   "sha256": "74b01a0607a50d905ba1863cf7189e3e311e2642c0f0f0e79b10bae5ddcc0048",
+   "bytes": 567516
+  },
+  "apps/web/public/data/farms/ro_neamt.json": {
+   "sha256": "af80fb770c7945922dff36ff2341e122e0dde4ba687818c981ab48172ac1c94f",
+   "bytes": 568869
+  },
+  "apps/web/public/data/farms/ro_olt.json": {
+   "sha256": "89d49e90dc6c379656d978d2b3b97fd5aa600cbb30f71baf202c2ac8be0fbddd",
+   "bytes": 572253
+  },
+  "apps/web/public/data/farms/ro_prahova.json": {
+   "sha256": "a5b7e307540ed2733a4c25c1c1353e9dc889511cf454a36fa7fd0ef2b9d01dc0",
+   "bytes": 571782
+  },
+  "apps/web/public/data/farms/ro_salaj.json": {
+   "sha256": "65ef7ae9ee3638cd27001990a09b5d87e80c90797d18b663e3924163a9652e2c",
+   "bytes": 566891
+  },
+  "apps/web/public/data/farms/ro_satu_mare.json": {
+   "sha256": "426f0dd40f66bdb53bf9432203efdb2d6aec79331640439a6bbff4b9b9b41e84",
+   "bytes": 570617
+  },
+  "apps/web/public/data/farms/ro_sibiu.json": {
+   "sha256": "c99563d28bad9ff7b7ce2987293eb396b8f4bf97f7175f9a398cc1f579b5601f",
+   "bytes": 567475
+  },
+  "apps/web/public/data/farms/ro_suceava.json": {
+   "sha256": "bed82a29a5682c827d92ad106632cf04a0b3f8f0236ba37799f32bbe6c27b79c",
+   "bytes": 568343
+  },
+  "apps/web/public/data/farms/ro_teleorman.json": {
+   "sha256": "5d6a368b729c476d8bba83ae2d21eccc4058304f2ce17896ef1a0f1b0d96d1e5",
+   "bytes": 572174
+  },
+  "apps/web/public/data/farms/ro_timis.json": {
+   "sha256": "5420a14cd3054e4d8230f2f28cd3dd74bd167c1b435d3841e86d5d0442c5ea5b",
+   "bytes": 570708
+  },
+  "apps/web/public/data/farms/ro_tulcea.json": {
+   "sha256": "9fec6c2fec08278580092409a67f87dd54ed77caf7cd6e549bf1dfd9196e08df",
+   "bytes": 571584
+  },
+  "apps/web/public/data/farms/ro_valcea.json": {
+   "sha256": "0e60c88e21d2d117260bd9122bf113c5f7d0b91ec25cdb0dd0e8ebacac264575",
+   "bytes": 571458
+  },
+  "apps/web/public/data/farms/ro_vaslui.json": {
+   "sha256": "16728429b10c2667df2812d26d1b5a8c71e0be6b692ee5c2dba8f4bd86639fb3",
+   "bytes": 569020
+  },
+  "apps/web/public/data/farms/ro_vrancea.json": {
+   "sha256": "abdb8696a792a4e699d2fb35060c0d1c25b1358d0c6a74a84bb06028cbd40982",
+   "bytes": 571732
   },
   "apps/web/public/data/farms/teleorman.json": {
    "sha256": "c1c81b329987e373b8922d09948c5239581c48ceee42f4dd553b8171c72c62df",
@@ -275,6 +443,170 @@
   "apps/web/public/data/validation/kansas.json": {
    "sha256": "346bf58eb59d734871789759dd080ceb1d356fdcdb2bb2b14beb83cbae01c302",
    "bytes": 1534
+  },
+  "apps/web/public/data/validation/ro_alba.json": {
+   "sha256": "4469b2dc8aa530559af9fc95c1fde186d1302f2a94a7832e3e3618454afbfd54",
+   "bytes": 6214
+  },
+  "apps/web/public/data/validation/ro_arad.json": {
+   "sha256": "8736293b47d222a269d3cf4cc53769b2ed52719caf047305539998728bfd5db0",
+   "bytes": 7873
+  },
+  "apps/web/public/data/validation/ro_arges.json": {
+   "sha256": "dc3ae64b65e88dd7ccd96b8bd1cfad31a84c7508d642873caadd750884b5050c",
+   "bytes": 5585
+  },
+  "apps/web/public/data/validation/ro_bacau.json": {
+   "sha256": "ac4366064e5edb7371456dbe5aeb1b8cadb7e1411bedb84c02f0a9bc77826a50",
+   "bytes": 5961
+  },
+  "apps/web/public/data/validation/ro_bihor.json": {
+   "sha256": "7a2d765a519a68860eaf999c190a76fdd10ff33ad85de6a990a381f5f6f0343d",
+   "bytes": 7946
+  },
+  "apps/web/public/data/validation/ro_bistrita_nasaud.json": {
+   "sha256": "435f684f88046d8deb5c516caeadf80045b900eccdd85ecdb58f9dcd8d688570",
+   "bytes": 4686
+  },
+  "apps/web/public/data/validation/ro_botosani.json": {
+   "sha256": "7434fc4ff1e4d2796c9625b0f3295e63a1769d2f2fa9886935d19525811a66d5",
+   "bytes": 7181
+  },
+  "apps/web/public/data/validation/ro_braila.json": {
+   "sha256": "2b7291eec3564ad9ef7af4a5eba3eef467030eef43b0556f38203d09bd8d695b",
+   "bytes": 8248
+  },
+  "apps/web/public/data/validation/ro_brasov.json": {
+   "sha256": "ff13a394c9878c8f3a2438e5e4280bbbca5c98067593f6937ddd9bc1f1404ee5",
+   "bytes": 4730
+  },
+  "apps/web/public/data/validation/ro_buzau.json": {
+   "sha256": "0334b3cddecf41b246a41ed85787ae2ee424eb8dedfb5c60e6e9966e370c48f1",
+   "bytes": 7261
+  },
+  "apps/web/public/data/validation/ro_calarasi.json": {
+   "sha256": "e46b54f0a3d9b100bc8e27c05c3b8886baebf1e62d613ef249f350318008bea4",
+   "bytes": 8556
+  },
+  "apps/web/public/data/validation/ro_caras_severin.json": {
+   "sha256": "1359309082a2923ce2707c6adb728b48cec8f2d71d646447cb243d2628078a8f",
+   "bytes": 6067
+  },
+  "apps/web/public/data/validation/ro_cluj.json": {
+   "sha256": "097c774498ee0e623ffe1bfbf277486b86b75b7f180c40162acc1f520e1fcaf0",
+   "bytes": 6606
+  },
+  "apps/web/public/data/validation/ro_constanta.json": {
+   "sha256": "85bade18ba4dc69f1f598046bfad9bec42772c62870e2f26a5ed9acc3263752a",
+   "bytes": 8570
+  },
+  "apps/web/public/data/validation/ro_covasna.json": {
+   "sha256": "f47aa595aacde21b619e8462fb5bb4d333ac995e7564450205601d59287c94c7",
+   "bytes": 4898
+  },
+  "apps/web/public/data/validation/ro_dambovita.json": {
+   "sha256": "92eb92a4a6c10641b5ae4211d5e031375a35451b47bc79032a91e32cb7323253",
+   "bytes": 7161
+  },
+  "apps/web/public/data/validation/ro_dolj.json": {
+   "sha256": "8e4b2f9afe459ca01fff7e1543e0ca812a2e0939f8d7b8e43dc19fd184645ff1",
+   "bytes": 7999
+  },
+  "apps/web/public/data/validation/ro_galati.json": {
+   "sha256": "dad6e3fca4cffc9b2403d9d5d24fcf0df00764aa0ce45d2f0b659a1b35fcbeeb",
+   "bytes": 8137
+  },
+  "apps/web/public/data/validation/ro_giurgiu.json": {
+   "sha256": "f094eb53c40b73ca262b227e786a9318d62e48e8ac4e23d50d5eb50bdb2f997f",
+   "bytes": 7601
+  },
+  "apps/web/public/data/validation/ro_gorj.json": {
+   "sha256": "ada39651b28d190b8e724db0127a5b12c3d348d7cac3187dfc0d4810afb60344",
+   "bytes": 4200
+  },
+  "apps/web/public/data/validation/ro_harghita.json": {
+   "sha256": "c1ffc79486382b16d623e6b668f183ef0fdcded0e715fd43bf6acbfad0372809",
+   "bytes": 3634
+  },
+  "apps/web/public/data/validation/ro_hunedoara.json": {
+   "sha256": "f9e89142e994353a027661b2be8caaa699df32428dbc7da117babd9261cd0dad",
+   "bytes": 4607
+  },
+  "apps/web/public/data/validation/ro_ialomita.json": {
+   "sha256": "c9382f9f2ea4a240fffad79b336845cf66093444806279e3b2927338c3d28c87",
+   "bytes": 8502
+  },
+  "apps/web/public/data/validation/ro_iasi.json": {
+   "sha256": "4d5ec43c68d1906f915ccdf7373ca451fa6da53cdfe0dc0500ad89ed01ff38c3",
+   "bytes": 7850
+  },
+  "apps/web/public/data/validation/ro_ilfov.json": {
+   "sha256": "e4d495be11c9c898ade90e0a4264aefa839cf95f577312c1988cbe94ea9eefc8",
+   "bytes": 4933
+  },
+  "apps/web/public/data/validation/ro_maramures.json": {
+   "sha256": "a2d4e83caf94bbc22cd6bc955799ed55b5064fda57690e6989887d7e4bd756c2",
+   "bytes": 4634
+  },
+  "apps/web/public/data/validation/ro_mehedinti.json": {
+   "sha256": "fdceccfa8c7a722ce63bda0b70378beaa7d35f3068ae49e286740a7697804083",
+   "bytes": 5947
+  },
+  "apps/web/public/data/validation/ro_mures.json": {
+   "sha256": "b07fd5eda505d65c1e1c41c9948984bc02e822f4145320ca2d9c224017f1a805",
+   "bytes": 6150
+  },
+  "apps/web/public/data/validation/ro_neamt.json": {
+   "sha256": "508b3470b16252a7c0b00192f1128c7bd82add68cf79f7469f2f8b9abcd874ec",
+   "bytes": 6934
+  },
+  "apps/web/public/data/validation/ro_olt.json": {
+   "sha256": "ba36886d9e6f81ea8929dad4319168106c1c554e784d9e83bda0723e09ed1fa3",
+   "bytes": 8069
+  },
+  "apps/web/public/data/validation/ro_prahova.json": {
+   "sha256": "35ffeb54165ca5fb9e3363bf0c49a8ffd09510473f178b8b8c151d553687c964",
+   "bytes": 6792
+  },
+  "apps/web/public/data/validation/ro_salaj.json": {
+   "sha256": "b893b3e25ad2e3d27b3f50c5850809b869264f927f5ded8eed9a09c9a8e587b7",
+   "bytes": 5512
+  },
+  "apps/web/public/data/validation/ro_satu_mare.json": {
+   "sha256": "f8abc59ce8f138d691b3032a7955556ea2d269b00c2dd90a222e81c65bb32c6f",
+   "bytes": 7541
+  },
+  "apps/web/public/data/validation/ro_sibiu.json": {
+   "sha256": "a74d0d4132e34824a64d24a02bcfcee238dd1b8c93fa7171396e542742b94296",
+   "bytes": 5366
+  },
+  "apps/web/public/data/validation/ro_suceava.json": {
+   "sha256": "c575d7c8635e21ac7b90829af0e27f879fa0d70d21140c93b0f7b03aefaca62a",
+   "bytes": 5877
+  },
+  "apps/web/public/data/validation/ro_teleorman.json": {
+   "sha256": "1d7f022f26b9851e87f3ea9eb3c79c1414233d4e3c63a1cfd742d8b62240b2cf",
+   "bytes": 8099
+  },
+  "apps/web/public/data/validation/ro_timis.json": {
+   "sha256": "f72749792ea696a8dc5582751c8f892d77a8b7f0fa5359abf09403d16d6ac88a",
+   "bytes": 8190
+  },
+  "apps/web/public/data/validation/ro_tulcea.json": {
+   "sha256": "7bf3eb94d76a0992af34943a12b0e50e6ac08041381d48b48e9e9251c2d38dd6",
+   "bytes": 8383
+  },
+  "apps/web/public/data/validation/ro_valcea.json": {
+   "sha256": "704f03c277fadc9c03a6efccb415004f21587ba902de7cf719192f6594715f76",
+   "bytes": 3872
+  },
+  "apps/web/public/data/validation/ro_vaslui.json": {
+   "sha256": "2af66ee2ea2b4a1f82530d4e09ba4eee4b50ae05a0cb2c9170687f0908f579dd",
+   "bytes": 7258
+  },
+  "apps/web/public/data/validation/ro_vrancea.json": {
+   "sha256": "bfeedbbfd95761c7dbfa211fc82df3d053913392074137b7fb83635c2f13165f",
+   "bytes": 5492
   },
   "apps/web/public/data/validation/summary.json": {
    "sha256": "3fae5e91be675d6bf15d1096f8cf1747143f1dd01862d263b08449b70d5304a4",

@@ -5,7 +5,9 @@
 //! nested selection on the pre-holdout years), `--legacy-gwet-normal` (diagnostic: the whole-record `mean_gwet`
 //! normal that looks into the future), `--quiet-load` (no load report on stderr).
 
-use hotar_bench::data::{load_all_regions, load_regions, LoadReport, PriceTable};
+use hotar_bench::data::{
+    load_all_regions, load_climate_indices, load_regions, LoadReport, PriceTable,
+};
 use hotar_bench::models::{Model, Task};
 use hotar_bench::provenance::Provenance;
 use hotar_bench::{markdown, run, tune_hybrid, Protocol};
@@ -145,6 +147,12 @@ fn main() {
         Some(t) => Model::hybrid_with("hotar-hybrid", t.selected),
         None => Model::hybrid("hotar-hybrid"),
     };
+    let climate = Arc::new(
+        load_climate_indices(&data.join("climate_indices.json")).unwrap_or_else(|e| fail(e)),
+    );
+    let hybrid_climate = hybrid
+        .hybrid_with_climate("hotar-hybrid-climate", climate)
+        .expect("hybrid model");
     // one memo per simulator, shared by the single-simulator models and the ensemble
     let fao_memo = hotar_bench::models::SimCache::shared();
     let can_memo = hotar_bench::models::SimCache::shared();
@@ -155,6 +163,7 @@ fn main() {
         Model::sim_shared("hotar-canopy", can_fn.clone(), &can_memo),
         Model::ensemble_shared("hotar-ensemble", (fao_fn, &fao_memo), (can_fn, &can_memo)),
         hybrid,
+        hybrid_climate,
     ];
     // All models cover every arable crop in the benchmark (all 9 crops in hotar-canopy + hotar-fao56)
     let all = run(&regions, &models, &prices, &pr).unwrap_or_else(|e| fail(e));

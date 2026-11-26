@@ -1,0 +1,27 @@
+{
+  "protocol": "walk-forward origins Jan 2004-2025, series ['Maize', 'Wheat, US HRW', 'Soybeans', 'Urea', 'DAP'], MAE of log price",
+  "n": 99,
+  "mae": {
+    "no-change": {
+      "h1": 0.045,
+      "h3": 0.1026,
+      "h6": 0.1377,
+      "h12": 0.2113,
+      "mean12": 0.1184
+    },
+    "ar1-log": {
+      "h1": 0.0464,
+      "h3": 0.1059,
+      "h6": 0.146,
+      "h12": 0.2199,
+      "mean12": 0.1311
+    },
+    "ttm-r2": {
+      "h1": 0.0485,
+      "h3": 0.118,
+      "h6": 0.1582,
+      "h12": 0.2162,
+      "mean12": 0.135
+    }
+  }
+}

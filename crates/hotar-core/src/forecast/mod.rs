@@ -15,11 +15,13 @@
 //! **Status: research.** The hybrid is backtested (`docs/BACKTEST.md`) but no front door calls it yet; on the
 //! pre-season task it has no skill over the trend (the interval of its skill contains zero), its value is in-season.
 
+pub mod climate;
 pub mod conformal;
 pub mod features;
 pub mod hybrid;
 pub mod trend;
 
+pub use climate::{AnalogParams, ClimateIndices};
 pub use features::{
     extract_features, in_season_cutoff, ndvi_up_to, splice_farm, warming_slope, BioFeatures,
     NDVI_COMPOSITE_SPAN,

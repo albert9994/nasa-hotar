@@ -1,6 +1,7 @@
 //! `hotar-hybrid`: cross-region scale-invariant Empirical-Bayes ridge stacking of FAO-56 + canopy yields and
 //! biophysical diagnostics, with exact leave-one-out conformal residual intervals.
 
+use super::climate::{replicate_counts, AnalogParams, ClimateIndices};
 use super::conformal::{dot, fit_ridge, loo_residuals};
 use super::features::{
     extract_features, in_season_cutoff, ndvi_up_to, splice_farm, warming_slope, BioFeatures,
@@ -52,6 +53,9 @@ pub struct Query<'a> {
     pub crop: &'a str,
     pub year: i32,
     pub task: ForecastTask,
+    /// Pre-season only: weight the analog years by their end-of-year climate state (ENSO, NAO, IOD) known before
+    /// `year` ([`super::climate`]). `None` keeps equal weights.
+    pub climate: Option<(&'a ClimateIndices, AnalogParams)>,
 }
 
 /// One region's data as the forecaster sees it.
@@ -97,7 +101,12 @@ pub fn forecast_hybrid(
     trend: &Trend,
     query: Query,
 ) -> Option<Forecast> {
-    let Query { crop, year, task } = query;
+    let Query {
+        crop,
+        year,
+        task,
+        climate,
+    } = query;
     // 1. Extract target region's training years (< year) strictly from `trend.ratios` (aligned with current climate)
     let train_years: Vec<i32> = trend.ratios.keys().copied().collect();
     let target_raw: Vec<(i32, BioFeatures)> = train_years
@@ -204,13 +213,20 @@ pub fn forecast_hybrid(
         }
         ForecastTask::PreSeason => {
             let slope = warming_slope(target.farm, year);
-            let mut members = Vec::with_capacity(target_raw.len() * loo_res.len());
-            for &(h, _) in &target_raw {
+            let analogs: Vec<i32> = target_raw.iter().map(|(h, _)| *h).collect();
+            // copies of each analog's block: 1 each (equal weights) or ~4 per analog spread by climate similarity
+            let copies: Vec<usize> = climate
+                .and_then(|(ci, p)| ci.analog_weights(year, &analogs, &p))
+                .map_or_else(|| vec![1; analogs.len()], |w| replicate_counts(&w, 4));
+            let mut members = Vec::with_capacity(copies.iter().sum::<usize>() * loo_res.len());
+            for (&h, &c) in analogs.iter().zip(&copies) {
                 let fh = feats.features(target, crop, h, slope * f64::from(year - h))?;
                 let xh = norm.transform(fh);
                 let yhat = (sy_reg * dot(&w_reg, &xh)).clamp(YHAT_MIN, YHAT_MAX);
-                for ei in &loo_res {
-                    members.push((t * (1.0 + yhat + k_prob * ei)).max(0.0));
+                for _ in 0..c {
+                    for ei in &loo_res {
+                        members.push((t * (1.0 + yhat + k_prob * ei)).max(0.0));
+                    }
                 }
             }
             let point = members.iter().sum::<f64>() / members.len().max(1) as f64;

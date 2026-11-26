@@ -7,7 +7,9 @@ pub use hotar_core::forecast::{
     warming_slope, widen, BioFeatures, Forecast, HybridParams, Trend, NDVI_COMPOSITE_SPAN,
     TREND_WINDOW,
 };
-use hotar_core::forecast::{forecast_hybrid, FeatureSource, ForecastTask, Query, Series};
+use hotar_core::forecast::{
+    forecast_hybrid, AnalogParams, ClimateIndices, FeatureSource, ForecastTask, Query, Series,
+};
 use hotar_core::PreparedFarm;
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap};
@@ -77,6 +79,8 @@ pub enum Model {
         name: String,
         feat_cache: Arc<FeatCache>,
         params: HybridParams,
+        /// Pre-season analog weighting by the end-of-year climate state (`None`: equal weights).
+        climate: Option<Arc<ClimateIndices>>,
     },
 }
 
@@ -128,6 +132,23 @@ impl Model {
             name: name.to_string(),
             feat_cache: Arc::new(Mutex::new(HashMap::new())),
             params,
+            climate: None,
+        }
+    }
+
+    /// A copy of a hybrid under another name that weights its pre-season analog years by the climate state
+    /// (sharing the feature memo).
+    pub fn hybrid_with_climate(&self, name: &str, ci: Arc<ClimateIndices>) -> Option<Model> {
+        match self {
+            Model::Hybrid {
+                feat_cache, params, ..
+            } => Some(Model::Hybrid {
+                name: name.to_string(),
+                feat_cache: feat_cache.clone(),
+                params: *params,
+                climate: Some(ci),
+            }),
+            _ => None,
         }
     }
 
@@ -136,11 +157,15 @@ impl Model {
     pub fn hybrid_sharing(&self, params: HybridParams) -> Option<Model> {
         match self {
             Model::Hybrid {
-                name, feat_cache, ..
+                name,
+                feat_cache,
+                climate,
+                ..
             } => Some(Model::Hybrid {
                 name: name.clone(),
                 feat_cache: feat_cache.clone(),
                 params,
+                climate: climate.clone(),
             }),
             _ => None,
         }
@@ -180,7 +205,10 @@ impl Model {
                 forecast_anomaly(members, region, crop, trend, year, task)
             }
             Model::Hybrid {
-                feat_cache, params, ..
+                feat_cache,
+                params,
+                climate,
+                ..
             } => {
                 let task = match task {
                     Task::EndOfSeason => ForecastTask::EndOfSeason,
@@ -193,7 +221,12 @@ impl Model {
                     region,
                     all_regions,
                     trend,
-                    Query { crop, year, task },
+                    Query {
+                        crop,
+                        year,
+                        task,
+                        climate: climate.as_deref().map(|c| (c, AnalogParams::default())),
+                    },
                 )
             }
         }
