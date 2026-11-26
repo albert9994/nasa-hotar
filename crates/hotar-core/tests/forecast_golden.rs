@@ -211,6 +211,7 @@ fn the_hybrid_forecast_is_bit_identical_to_the_recorded_golden() {
                 year: y,
                 task: task_k,
                 climate: None,
+                seasonal: None,
             },
         )
         .unwrap_or_else(|| panic!("no forecast {id} {crop} {y} {task}"));

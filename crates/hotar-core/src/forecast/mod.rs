@@ -19,6 +19,7 @@ pub mod climate;
 pub mod conformal;
 pub mod features;
 pub mod hybrid;
+pub mod seasonal;
 pub mod trend;
 
 pub use climate::{AnalogParams, ClimateIndices};
@@ -29,4 +30,5 @@ pub use features::{
 pub use hybrid::{
     forecast_hybrid, ComputeFeatures, FeatureSource, ForecastTask, HybridParams, Query, Series,
 };
+pub use seasonal::SeasonalForecast;
 pub use trend::{fit_trend, inflation, trend_forecast, widen, Forecast, Trend, TREND_WINDOW};

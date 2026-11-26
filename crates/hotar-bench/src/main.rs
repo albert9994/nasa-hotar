@@ -153,6 +153,9 @@ fn main() {
     let hybrid_climate = hybrid
         .hybrid_with_climate("hotar-hybrid-climate", climate)
         .expect("hybrid model");
+    let hybrid_seas5 = hybrid
+        .hybrid_with_seas5("hotar-hybrid-seas5")
+        .expect("hybrid model");
     // one memo per simulator, shared by the single-simulator models and the ensemble
     let fao_memo = hotar_bench::models::SimCache::shared();
     let can_memo = hotar_bench::models::SimCache::shared();
@@ -164,6 +167,7 @@ fn main() {
         Model::ensemble_shared("hotar-ensemble", (fao_fn, &fao_memo), (can_fn, &can_memo)),
         hybrid,
         hybrid_climate,
+        hybrid_seas5,
     ];
     // All models cover every arable crop in the benchmark (all 9 crops in hotar-canopy + hotar-fao56)
     let all = run(&regions, &models, &prices, &pr).unwrap_or_else(|e| fail(e));

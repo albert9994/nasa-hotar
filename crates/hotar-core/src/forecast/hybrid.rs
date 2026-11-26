@@ -7,6 +7,7 @@ use super::features::{
     extract_features, in_season_cutoff, ndvi_up_to, splice_farm, warming_slope, BioFeatures,
     NdviSeries, RegionNorm, N_FEAT,
 };
+use super::seasonal::{observed_season, seasonal_weights, SeasonalForecast};
 use super::trend::{fit_trend, inflation, Forecast, Trend};
 use crate::PreparedFarm;
 use serde::Serialize;
@@ -56,6 +57,9 @@ pub struct Query<'a> {
     /// Pre-season only: weight the analog years by their end-of-year climate state (ENSO, NAO, IOD) known before
     /// `year` ([`super::climate`]). `None` keeps equal weights.
     pub climate: Option<(&'a ClimateIndices, AnalogParams)>,
+    /// Pre-season only: weight the analog years by the SEAS5 forecast of the target's growing season
+    /// ([`super::seasonal`]; information of 1 March). Takes precedence over `climate`. `None` keeps equal weights.
+    pub seasonal: Option<&'a SeasonalForecast>,
 }
 
 /// One region's data as the forecaster sees it.
@@ -106,6 +110,7 @@ pub fn forecast_hybrid(
         year,
         task,
         climate,
+        seasonal,
     } = query;
     // 1. Extract target region's training years (< year) strictly from `trend.ratios` (aligned with current climate)
     let train_years: Vec<i32> = trend.ratios.keys().copied().collect();
@@ -215,8 +220,16 @@ pub fn forecast_hybrid(
             let slope = warming_slope(target.farm, year);
             let analogs: Vec<i32> = target_raw.iter().map(|(h, _)| *h).collect();
             // copies of each analog's block: 1 each (equal weights) or ~4 per analog spread by climate similarity
-            let copies: Vec<usize> = climate
-                .and_then(|(ci, p)| ci.analog_weights(year, &analogs, &p))
+            let by_seas5 = seasonal.and_then(|sf| {
+                let members = sf.recentred(year)?;
+                let states: Option<Vec<[f64; 2]>> = analogs
+                    .iter()
+                    .map(|&h| observed_season(target.farm, h, slope * f64::from(year - h)))
+                    .collect();
+                seasonal_weights(&states?, &members, &AnalogParams::default())
+            });
+            let copies: Vec<usize> = by_seas5
+                .or_else(|| climate.and_then(|(ci, p)| ci.analog_weights(year, &analogs, &p)))
                 .map_or_else(|| vec![1; analogs.len()], |w| replicate_counts(&w, 4));
             let mut members = Vec::with_capacity(copies.iter().sum::<usize>() * loo_res.len());
             for (&h, &c) in analogs.iter().zip(&copies) {

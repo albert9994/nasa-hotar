@@ -96,6 +96,8 @@ pub struct Region {
     /// Layers of the pack copied from a donor county instead of measured for this one (`meta.inherited`), e.g.
     /// `["soil", "ndvi", "scenarios"]` for the Romanian county packs built from a zone template.
     pub inherited: Vec<String>,
+    /// SEAS5 growing-season anomalies (`layers/<id>/seas5.json`), empty when not downloaded.
+    pub seas5: hotar_core::forecast::SeasonalForecast,
 }
 
 impl Region {
@@ -210,7 +212,11 @@ pub fn load_regions_by_ids(
                 .push((id.to_string(), format!("{missing} does not exist")));
             continue;
         };
-        out.push(build_region(id, pack, &val, &mut report)?);
+        let mut region = build_region(id, pack, &val, &mut report)?;
+        if let Some(sv) = read_json(&data_root.join(format!("layers/{id}/seas5.json")))? {
+            region.seas5 = parse_seas5(&sv);
+        }
+        out.push(region);
         report.loaded.push(id.to_string());
     }
     Ok((out, report))
@@ -297,6 +303,7 @@ pub fn build_region(
         observed,
         ndvi,
         inherited,
+        seas5: Default::default(),
     })
 }
 
@@ -517,4 +524,23 @@ pub fn load_climate_indices(
         }
     }
     Ok(hotar_core::forecast::ClimateIndices { end_of_year })
+}
+
+/// `seas5.json` (`pipeline/seas5/fetch_seas5.py`) -> init year -> members `[T, P]` anomalies.
+pub fn parse_seas5(v: &Value) -> hotar_core::forecast::SeasonalForecast {
+    let mut by_year = BTreeMap::new();
+    for (ys, o) in v["years"].as_object().into_iter().flatten() {
+        let Ok(y) = ys.parse::<i32>() else { continue };
+        let nums = |k: &str| -> Vec<f64> {
+            o[k].as_array()
+                .map(|a| a.iter().filter_map(Value::as_f64).collect())
+                .unwrap_or_default()
+        };
+        let (t, p) = (nums("t2m"), nums("tp"));
+        let m: Vec<[f64; 2]> = t.iter().zip(&p).map(|(a, b)| [*a, *b]).collect();
+        if !m.is_empty() {
+            by_year.insert(y, m);
+        }
+    }
+    hotar_core::forecast::SeasonalForecast { by_year }
 }

@@ -81,6 +81,8 @@ pub enum Model {
         params: HybridParams,
         /// Pre-season analog weighting by the end-of-year climate state (`None`: equal weights).
         climate: Option<Arc<ClimateIndices>>,
+        /// Pre-season analog weighting by the region's SEAS5 forecast (1 March information).
+        seas5: bool,
     },
 }
 
@@ -133,6 +135,24 @@ impl Model {
             feat_cache: Arc::new(Mutex::new(HashMap::new())),
             params,
             climate: None,
+            seas5: false,
+        }
+    }
+
+    /// A copy of a hybrid under another name that weights its pre-season analog years by the region's SEAS5
+    /// forecast (sharing the feature memo).
+    pub fn hybrid_with_seas5(&self, name: &str) -> Option<Model> {
+        match self {
+            Model::Hybrid {
+                feat_cache, params, ..
+            } => Some(Model::Hybrid {
+                name: name.to_string(),
+                feat_cache: feat_cache.clone(),
+                params: *params,
+                climate: None,
+                seas5: true,
+            }),
+            _ => None,
         }
     }
 
@@ -147,6 +167,7 @@ impl Model {
                 feat_cache: feat_cache.clone(),
                 params: *params,
                 climate: Some(ci),
+                seas5: false,
             }),
             _ => None,
         }
@@ -160,12 +181,14 @@ impl Model {
                 name,
                 feat_cache,
                 climate,
+                seas5,
                 ..
             } => Some(Model::Hybrid {
                 name: name.clone(),
                 feat_cache: feat_cache.clone(),
                 params,
                 climate: climate.clone(),
+                seas5: *seas5,
             }),
             _ => None,
         }
@@ -208,6 +231,7 @@ impl Model {
                 feat_cache,
                 params,
                 climate,
+                seas5,
                 ..
             } => {
                 let task = match task {
@@ -226,6 +250,8 @@ impl Model {
                         year,
                         task,
                         climate: climate.as_deref().map(|c| (c, AnalogParams::default())),
+                        seasonal: (*seas5 && !region.seas5.by_year.is_empty())
+                            .then_some(&region.seas5),
                     },
                 )
             }

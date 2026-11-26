@@ -1,6 +1,6 @@
 {
  "generated": "2026-11-26",
- "version": "b56f5bd79868e418",
+ "version": "d41a0ad445f5700f",
  "files": {
   "apps/web/public/data/catalog.json": {
    "sha256": "956f784e93717317f95f08ea66af6971122e6fe001526e077cb34b5d3cffa32b",
@@ -17,6 +17,310 @@
   "apps/web/public/data/farms/baragan.json": {
    "sha256": "ef01cfe8b15464a58fb93d66bf7f66cce713ac75d6a08d58555e458c7867bfea",
    "bytes": 571758
+  },
+  "apps/web/public/data/farms/cyb_at11.json": {
+   "sha256": "6552232393d35e0a72d33d99053a36fb4b67c617f8bef1802081f465b971b7c7",
+   "bytes": 566304
+  },
+  "apps/web/public/data/farms/cyb_at12.json": {
+   "sha256": "888503ad8911e89c6d7eea2fade043d86e31d9e32827a9b08d74339f35fcf7b0",
+   "bytes": 564989
+  },
+  "apps/web/public/data/farms/cyb_at22.json": {
+   "sha256": "24b26257e31afea687cc9fd81ad88129966554cc0a96c85ef0d08e64acf3eece",
+   "bytes": 565711
+  },
+  "apps/web/public/data/farms/cyb_at31.json": {
+   "sha256": "0ed34f530eb717365d2a4f639a02f1d26327b3eb17b90da9c0b766e29d37be91",
+   "bytes": 565044
+  },
+  "apps/web/public/data/farms/cyb_be25.json": {
+   "sha256": "536be9f80ee2efe804fc49b6384b16eb0cdd886ac1cbaf14130601dc7b747e9c",
+   "bytes": 560207
+  },
+  "apps/web/public/data/farms/cyb_be32.json": {
+   "sha256": "86d2f3f734750d7194baac7949554a773db037761290ded0aa0cd38a43a42568",
+   "bytes": 560202
+  },
+  "apps/web/public/data/farms/cyb_be33.json": {
+   "sha256": "dbe113cc281a6941e14e52fa1c4fadfd22dbaa060f1d48db9e4e5281ca9e7815",
+   "bytes": 559538
+  },
+  "apps/web/public/data/farms/cyb_be35.json": {
+   "sha256": "576bb1de3e06087882740fc934d7bc53163f97461ae1dd5397c5e6e4b2ea034d",
+   "bytes": 559844
+  },
+  "apps/web/public/data/farms/cyb_bg31.json": {
+   "sha256": "cd9e66edac7f488ae6d96ef495ec671ef0233e8f686f3c18b66599ce404e3824",
+   "bytes": 567818
+  },
+  "apps/web/public/data/farms/cyb_bg32.json": {
+   "sha256": "7f09b1744453f2c4f283ea7ae077f797a6c868685d55a6fccb07f2a6a3ae207f",
+   "bytes": 567547
+  },
+  "apps/web/public/data/farms/cyb_bg33.json": {
+   "sha256": "6a4d74a30e302497d2546c125f88851cf94f27f1d96ae874957d1636aa091192",
+   "bytes": 567815
+  },
+  "apps/web/public/data/farms/cyb_bg41.json": {
+   "sha256": "22bf3d365feb976c0371f6b3d9f0b7f3c07096d881623532c4d80b1192898814",
+   "bytes": 566214
+  },
+  "apps/web/public/data/farms/cyb_cz020.json": {
+   "sha256": "ef6a84eeefb4b9e869b4524992db49a96acf10bf6e9714ca16b07cbef7cbe9b6",
+   "bytes": 563646
+  },
+  "apps/web/public/data/farms/cyb_cz031.json": {
+   "sha256": "09d6e0410831ae4d5e7e75e754f9f2b3eed2928de4ee7c882b120d253afc1aff",
+   "bytes": 563871
+  },
+  "apps/web/public/data/farms/cyb_cz063.json": {
+   "sha256": "22c15f5c57d4721a86457b6ab719be0c42d15455c6658710484b872de74e090f",
+   "bytes": 564182
+  },
+  "apps/web/public/data/farms/cyb_cz064.json": {
+   "sha256": "d1572f10583e243e0ca589599fac3b277a2b8c201cb52b5f62ff1591496157ba",
+   "bytes": 564906
+  },
+  "apps/web/public/data/farms/cyb_dee07.json": {
+   "sha256": "d930646ef77520a9adb6572ad5141bf88086f6709060d887dfb438f6e75d2f30",
+   "bytes": 560927
+  },
+  "apps/web/public/data/farms/cyb_dee08.json": {
+   "sha256": "cd515e74c5a72b01a34b65606a603813922e56c96fe2fdbfaed05c12d9cb8559",
+   "bytes": 561526
+  },
+  "apps/web/public/data/farms/cyb_dee0b.json": {
+   "sha256": "1d4c2ada427e334530592879d48689991e0cee1a54fe7038805801a2ab9da7bf",
+   "bytes": 561646
+  },
+  "apps/web/public/data/farms/cyb_dee0c.json": {
+   "sha256": "c1f6abd0bc851af05ba44103cecf16ed3f5609acde17f8cee203f54b8392d35f",
+   "bytes": 561394
+  },
+  "apps/web/public/data/farms/cyb_el511.json": {
+   "sha256": "3b8e459ccf67f78c45ccaf047abf9c1bd203dc58f2425af51018353fbaf5fce2",
+   "bytes": 567536
+  },
+  "apps/web/public/data/farms/cyb_el522.json": {
+   "sha256": "af27bec906570ef86b480b35be248264c60a1b0a8bd50a2c8cc71a13ba69d115",
+   "bytes": 568826
+  },
+  "apps/web/public/data/farms/cyb_el523.json": {
+   "sha256": "b2b1c1837f506019cff91f56b9d2ee3c01779a649b99129f16c7cbc89ad1dbd6",
+   "bytes": 567035
+  },
+  "apps/web/public/data/farms/cyb_el531.json": {
+   "sha256": "c9c8a6ef9e36b7c6fea257b0560322e6afddc138386959fdcc2803eae1f0cfab",
+   "bytes": 564352
+  },
+  "apps/web/public/data/farms/cyb_es220.json": {
+   "sha256": "f772d1a759c07a6d4dbedf3bb11a58f6451da7ad3bef327fc2a274db0828bf5f",
+   "bytes": 564162
+  },
+  "apps/web/public/data/farms/cyb_es241.json": {
+   "sha256": "95245c6833591f32f0175556c1173a8ac3f154948c7f49b4bced2cbdd3e639ad",
+   "bytes": 566646
+  },
+  "apps/web/public/data/farms/cyb_es412.json": {
+   "sha256": "ea421600ba10dc6df9ae26c7b964e233572db813465e909fff77f78bab099d1f",
+   "bytes": 559938
+  },
+  "apps/web/public/data/farms/cyb_es431.json": {
+   "sha256": "73fdf43a05bb98f6f9494c55b56fde8e99837044e6c213c1d9a17f051b89d41b",
+   "bytes": 567369
+  },
+  "apps/web/public/data/farms/cyb_frb02.json": {
+   "sha256": "2254af1f4381b355f7ba8eeba5c022e53fece5214cebea5ee42ae947eecf31f1",
+   "bytes": 560726
+  },
+  "apps/web/public/data/farms/cyb_fre21.json": {
+   "sha256": "53db77227e2e4dcccc89f58270206e813beb44cbc266dca3370aa098025e99e2",
+   "bytes": 561140
+  },
+  "apps/web/public/data/farms/cyb_fre23.json": {
+   "sha256": "d12b67226c0a72967fc6ac5b15c578068108d2f8089d16537f148691dd124c05",
+   "bytes": 560393
+  },
+  "apps/web/public/data/farms/cyb_frf23.json": {
+   "sha256": "d2b6d4863596bbfa8cf9ce24cd5fead2d9b9883a51f89f0e274dd3e9d46286f2",
+   "bytes": 560982
+  },
+  "apps/web/public/data/farms/cyb_hu120.json": {
+   "sha256": "e224f29ef6869e6d2fe6057ee0458d23c67ced46b95556fd5376ef51146c6075",
+   "bytes": 566445
+  },
+  "apps/web/public/data/farms/cyb_hu211.json": {
+   "sha256": "032a918531e6916186e41e3f723c54403b5a9b5c019e569663f2f4529d64d930",
+   "bytes": 566447
+  },
+  "apps/web/public/data/farms/cyb_hu233.json": {
+   "sha256": "51148fb6bdac035f06ab292e55dc2bd012a8d29c65936f1f2c9259298c44ae02",
+   "bytes": 566925
+  },
+  "apps/web/public/data/farms/cyb_hu333.json": {
+   "sha256": "320671d4789ffce94834ea9efc69e219149592886eb5da19227b90505d0e4624",
+   "bytes": 566931
+  },
+  "apps/web/public/data/farms/cyb_itc4b.json": {
+   "sha256": "5abdb4954ddc57835cf0fc97a264ff3d58d809e867cb893b1392119074fcd568",
+   "bytes": 567862
+  },
+  "apps/web/public/data/farms/cyb_ith36.json": {
+   "sha256": "f595d61b41e8e35690495762a5dc5028f3308a4f1e3b0869a7985104aa153e37",
+   "bytes": 567259
+  },
+  "apps/web/public/data/farms/cyb_ith37.json": {
+   "sha256": "45c98c1c441a7d85d50f7ec0cfdea1e3367a683a3815703e2f41e32fe4737fba",
+   "bytes": 567609
+  },
+  "apps/web/public/data/farms/cyb_ith56.json": {
+   "sha256": "9b6461d2e1d520fe79ad7f40fcf220e33dfb0d527ec2bc95e75406988f43ba63",
+   "bytes": 567864
+  },
+  "apps/web/public/data/farms/cyb_lt022.json": {
+   "sha256": "da8708fbcfaeba95c52c0b56be08ced4d89090081ba5ceecab3f203efea326b0",
+   "bytes": 566252
+  },
+  "apps/web/public/data/farms/cyb_lt023.json": {
+   "sha256": "cdbc552932210689e4d5b1d5247fa94ff11258b807e54c6a56841e93cf971204",
+   "bytes": 562265
+  },
+  "apps/web/public/data/farms/cyb_lt026.json": {
+   "sha256": "6246da3a858df78abf84539ad2c869d16d1998d2bd8bf02dfa09add75443b2f3",
+   "bytes": 565813
+  },
+  "apps/web/public/data/farms/cyb_lt028.json": {
+   "sha256": "85cf54fc72ca6ad2fff8d84e3fb1603e77cc69f676ef2d0c6c57ea858f260b71",
+   "bytes": 563908
+  },
+  "apps/web/public/data/farms/cyb_lv003.json": {
+   "sha256": "09077c60fc0587239c202580f6884c0c0b43465feacb874b575552132e4edacb",
+   "bytes": 562704
+  },
+  "apps/web/public/data/farms/cyb_lv005.json": {
+   "sha256": "c4514127114bd69d76886db7c1c74cc9f4c75bdf510e958f008c37570b4768c1",
+   "bytes": 568683
+  },
+  "apps/web/public/data/farms/cyb_lv008.json": {
+   "sha256": "cf94f762213d36f4f8a516e1b760ced9e082186add6f00315c01248cfc9302a8",
+   "bytes": 568699
+  },
+  "apps/web/public/data/farms/cyb_lv009.json": {
+   "sha256": "575e1400afd52b40956fec75d8321fda2f5fd360be2b69a5f9dfb88388dc9b9d",
+   "bytes": 567802
+  },
+  "apps/web/public/data/farms/cyb_nl11.json": {
+   "sha256": "d428f07e7f4331ada2e22bbd434b97e5632b57b3a6965c9600e89600625def87",
+   "bytes": 559216
+  },
+  "apps/web/public/data/farms/cyb_nl23.json": {
+   "sha256": "a487dbca1b54e595d24cf248f5ff66b84d7a83680e93b81485ad7ea170db2525",
+   "bytes": 559744
+  },
+  "apps/web/public/data/farms/cyb_nl33.json": {
+   "sha256": "40a2160d02a411c79d918265385444b29d9d15288087a22ffc943e9f9d10ed3e",
+   "bytes": 559796
+  },
+  "apps/web/public/data/farms/cyb_nl34.json": {
+   "sha256": "8c0b503d41fa2eca022147803eb0a1978ce158145a785e5d34cd9bac0d85de26",
+   "bytes": 560243
+  },
+  "apps/web/public/data/farms/cyb_pl41.json": {
+   "sha256": "55e56f908e428bb5190b9c285c07f33770bb2f95ff5d788816f6aa25141b3518",
+   "bytes": 562983
+  },
+  "apps/web/public/data/farms/cyb_pl51.json": {
+   "sha256": "239f7c6e9414afcf120f9bec2d0cb7e94ff45ef809d30e717f82ae6beae0858e",
+   "bytes": 563509
+  },
+  "apps/web/public/data/farms/cyb_pl61.json": {
+   "sha256": "6a92b7257588def1d72dce8ef6254901d36d1145cfae0009f7b9f53f8189ca7e",
+   "bytes": 563667
+  },
+  "apps/web/public/data/farms/cyb_pl81.json": {
+   "sha256": "4256797a5f14602b08a6a4f306b143da726bfb38f4cc1f51f8f79d4b54a01933",
+   "bytes": 566452
+  },
+  "apps/web/public/data/farms/cyb_pt11.json": {
+   "sha256": "b98d878a223c1229079be2077c2736750577353b7b44104df5af4f31971987b8",
+   "bytes": 563049
+  },
+  "apps/web/public/data/farms/cyb_pt16.json": {
+   "sha256": "ece167c3c9dd4877bc976ad9d86c291344bfce86a6621b1c4777789039941d77",
+   "bytes": 567190
+  },
+  "apps/web/public/data/farms/cyb_pt17.json": {
+   "sha256": "1874f290100626a7df685a4a0d8fa2c25cb8893b0e743d2540c7710423bea1c6",
+   "bytes": 575256
+  },
+  "apps/web/public/data/farms/cyb_pt18.json": {
+   "sha256": "593dc1550d51fc6cab664ed53aa104389e6ed5743d3a980589dfb0385ee368dc",
+   "bytes": 571833
+  },
+  "apps/web/public/data/farms/cyb_se213.json": {
+   "sha256": "3ede9de9dd6e1bd6d9af7c71deadd3db7ea4553e5e8bf36aa20f4c438bf46385",
+   "bytes": 560292
+  },
+  "apps/web/public/data/farms/cyb_se224.json": {
+   "sha256": "f635c5c3d10bef9d898fc36fd980d5f341a4928623f8bab08bbec215152202bf",
+   "bytes": 559866
+  },
+  "apps/web/public/data/farms/cyb_se231.json": {
+   "sha256": "77ce6087837410df3cb4f796290dc521aa62841f949f4fee6dcd7d4dca71d2fe",
+   "bytes": 560924
+  },
+  "apps/web/public/data/farms/cyb_se232.json": {
+   "sha256": "b0fbbc2b3aae41ae0283756d9f6991d0c599c058385e58bd2c0187c66adab39a",
+   "bytes": 561729
+  },
+  "apps/web/public/data/farms/cyb_us_08_063.json": {
+   "sha256": "994b688fd868e2bb8f0dde9015eaceb495ff3842518b886350f990357d49611d",
+   "bytes": 576367
+  },
+  "apps/web/public/data/farms/cyb_us_08_121.json": {
+   "sha256": "f42768ec7d27e5768f692bf3da587d2712e94cf62ce418e47d3f6d467431465b",
+   "bytes": 576644
+  },
+  "apps/web/public/data/farms/cyb_us_17_037.json": {
+   "sha256": "57c6999b02a107e9d06b967bea54e86c0a7c371bdeef8b3ce3fe758c61a00ffb",
+   "bytes": 575389
+  },
+  "apps/web/public/data/farms/cyb_us_17_075.json": {
+   "sha256": "767620a7ee0af4dcc62c678f742463f5cbf80710a05df04192012da857f356f4",
+   "bytes": 574761
+  },
+  "apps/web/public/data/farms/cyb_us_17_105.json": {
+   "sha256": "cb768411c09e430b5e33cda092d20da0e6e333d415a985e47de563bf1f001b1f",
+   "bytes": 574989
+  },
+  "apps/web/public/data/farms/cyb_us_17_141.json": {
+   "sha256": "ce5bb6a65d0fc5a4b695e2105bf5e8e40e94ad94646585d5956658e4b1392ae3",
+   "bytes": 575456
+  },
+  "apps/web/public/data/farms/cyb_us_20_113.json": {
+   "sha256": "125ccbef010225774bcaf5cc7d59156d7b3a2cb8d5ffd3aefebb2743c13db768",
+   "bytes": 575864
+  },
+  "apps/web/public/data/farms/cyb_us_20_181.json": {
+   "sha256": "87494775b311bc1791c59f64887b5ca9422c4624b7dc13442dd48d0f8f4bb5fe",
+   "bytes": 575669
+  },
+  "apps/web/public/data/farms/cyb_us_20_191.json": {
+   "sha256": "ceea1f31f21ed0297b14092e45b8d32f118a5c218aa3769ea5df9ab62bc3ff68",
+   "bytes": 576094
+  },
+  "apps/web/public/data/farms/cyb_us_31_041.json": {
+   "sha256": "fa94ff72f183503316f97b710d90b6dd76542e52e65a739f7055abf85665c15a",
+   "bytes": 575282
+  },
+  "apps/web/public/data/farms/cyb_us_31_111.json": {
+   "sha256": "86c0b96a2a1e486ecba3b054db62e15720b08126a09278fa88739b7dfc90379e",
+   "bytes": 575400
+  },
+  "apps/web/public/data/farms/cyb_us_31_135.json": {
+   "sha256": "2f1be17963c9939d7482f0ef69b25ecea92941154064d57b01b41a5bdee9f406",
+   "bytes": 575283
   },
   "apps/web/public/data/farms/dolj.json": {
    "sha256": "1ae6884c66440a16e4e18347ca142cd205b3c8af4efee69a6208df0ee025b859",
@@ -431,6 +735,310 @@
   "apps/web/public/data/validation/baragan.json": {
    "sha256": "5f1d0bf91f5de989a23b1f4b7845c26b002c4b87b082532fc8655b527f52d238",
    "bytes": 10896
+  },
+  "apps/web/public/data/validation/cyb_at11.json": {
+   "sha256": "4e1e9a2d38265bf99c8c8b5b952b260bf024135a9e97a5de90cc42595a997990",
+   "bytes": 1058
+  },
+  "apps/web/public/data/validation/cyb_at12.json": {
+   "sha256": "4d10632088ea02aa8e6b0d099ab8892a67b94c2323e1fdb949f2b48e34f6538b",
+   "bytes": 1067
+  },
+  "apps/web/public/data/validation/cyb_at22.json": {
+   "sha256": "a2f80d721476b0f635951e59e94f65a74c819b487323b8f3518cca793c851bee",
+   "bytes": 1055
+  },
+  "apps/web/public/data/validation/cyb_at31.json": {
+   "sha256": "3b723565edf695545700e55e7731d4e64df34ba171290bdcf956eaa0253c0ecb",
+   "bytes": 1074
+  },
+  "apps/web/public/data/validation/cyb_be25.json": {
+   "sha256": "49ffba72102bee20d7b516e63ce5c4c74e61691ab5ada68d5d6e7ecd0e4674ce",
+   "bytes": 677
+  },
+  "apps/web/public/data/validation/cyb_be32.json": {
+   "sha256": "f266cb13fb4bc8e3c00eef07e69caae77325f83ca03ab2fe887c72222a9b1d83",
+   "bytes": 661
+  },
+  "apps/web/public/data/validation/cyb_be33.json": {
+   "sha256": "7a937b54c8261c2a11f5f1620e0774b620ba4f88607418dfc11d5f325ed171f5",
+   "bytes": 663
+  },
+  "apps/web/public/data/validation/cyb_be35.json": {
+   "sha256": "1676df11e710c87b18db554ca16ce993365feae14e8f56757441ec97c08326c3",
+   "bytes": 664
+  },
+  "apps/web/public/data/validation/cyb_bg31.json": {
+   "sha256": "4637cb711a779d827dafa9aae750a97579f40a05677b27900c6539aa4fd474a6",
+   "bytes": 690
+  },
+  "apps/web/public/data/validation/cyb_bg32.json": {
+   "sha256": "bf2413e08cc15894063ec1bbcc029b83c8c4e1860c44b833262d122726b71e60",
+   "bytes": 689
+  },
+  "apps/web/public/data/validation/cyb_bg33.json": {
+   "sha256": "23589ebc908840872f205046decfcb09757d10108fccf87729ec63042f6cf299",
+   "bytes": 685
+  },
+  "apps/web/public/data/validation/cyb_bg41.json": {
+   "sha256": "dcb8584d4dfac823178288aa88c9cca305ac097b0418d76c1b934dda91c031f1",
+   "bytes": 690
+  },
+  "apps/web/public/data/validation/cyb_cz020.json": {
+   "sha256": "c6e8f24d16d80480f4218e196878752d756f3e5938a9d8558aa8575ecdbab439",
+   "bytes": 692
+  },
+  "apps/web/public/data/validation/cyb_cz031.json": {
+   "sha256": "77f9616dad93b22879df118d53899fcfd447f628591061876e6ed5b68f0efe96",
+   "bytes": 694
+  },
+  "apps/web/public/data/validation/cyb_cz063.json": {
+   "sha256": "e0e30f8315617e20065efb8fb02e5efa7e403277d1fd27b743ef5820a2c6f08a",
+   "bytes": 693
+  },
+  "apps/web/public/data/validation/cyb_cz064.json": {
+   "sha256": "b8bc605d5bba22bc6ff1c8bcd0bbda02816e3921d11cc12e65eaa8b42112ee5f",
+   "bytes": 692
+  },
+  "apps/web/public/data/validation/cyb_dee07.json": {
+   "sha256": "e995c56e1997a574f6fc0aa92b0fc4623bd662127f18cd37fc8f1001e4ca08d4",
+   "bytes": 1058
+  },
+  "apps/web/public/data/validation/cyb_dee08.json": {
+   "sha256": "8fd146dc24f334db211d278a611b0c90995cd764715ae2334a4a061cb5e71b3b",
+   "bytes": 1042
+  },
+  "apps/web/public/data/validation/cyb_dee0b.json": {
+   "sha256": "67e03b1849635382337fd115f018c9ed7514db15577dd6395ae86db1a698a042",
+   "bytes": 1041
+  },
+  "apps/web/public/data/validation/cyb_dee0c.json": {
+   "sha256": "458a038ef846e91e955a769f638bf4e9be8b4bd3484bf99e835010ecbc2dd2ef",
+   "bytes": 1047
+  },
+  "apps/web/public/data/validation/cyb_el511.json": {
+   "sha256": "5351f1c640a591290ebe90d707b633f738e8ae7099fe6a75231b28eca391fb3f",
+   "bytes": 673
+  },
+  "apps/web/public/data/validation/cyb_el522.json": {
+   "sha256": "3c0b50c4370ab9fa58ea57c67c5543dadee0cb51d479838a57cae10f4ab1e47d",
+   "bytes": 680
+  },
+  "apps/web/public/data/validation/cyb_el523.json": {
+   "sha256": "1207df758e73f46cf505865b70df755b13e938ac37b155fd625cecf0760bd9da",
+   "bytes": 681
+  },
+  "apps/web/public/data/validation/cyb_el531.json": {
+   "sha256": "1fe2c6aa160a98f43265e69f578d769781c1de0a8519f4a78d567d94b0696103",
+   "bytes": 681
+  },
+  "apps/web/public/data/validation/cyb_es220.json": {
+   "sha256": "01f1535d22923694ca2ff79d994caa75e40a7c5578ccfa8595a4a4e5c247cc4d",
+   "bytes": 1081
+  },
+  "apps/web/public/data/validation/cyb_es241.json": {
+   "sha256": "f7da5efe8011699580e5c005277d74db9aee835b8a6a163d72da1f840a3a6156",
+   "bytes": 1066
+  },
+  "apps/web/public/data/validation/cyb_es412.json": {
+   "sha256": "03f3187d9984c254719cc7b21a4d5fafd68161dcc958158bcb510252006067c1",
+   "bytes": 1078
+  },
+  "apps/web/public/data/validation/cyb_es431.json": {
+   "sha256": "4e6391ea64e1c7160ae174c834e03f844b52e33def3ad6264af7c8b9e532de52",
+   "bytes": 1095
+  },
+  "apps/web/public/data/validation/cyb_frb02.json": {
+   "sha256": "ef530833e754c109d454e8b619803c9fafae8548a98d3a3e35a331b5e54ad55d",
+   "bytes": 1071
+  },
+  "apps/web/public/data/validation/cyb_fre21.json": {
+   "sha256": "6001d56b1bc9e88a65e3212d20e2ea3dc167b3534fe33f4139fe4680022d806b",
+   "bytes": 1063
+  },
+  "apps/web/public/data/validation/cyb_fre23.json": {
+   "sha256": "deed4e50f372992d56a67297a0d22a946cf7bc6cde6cc8db3b2f5b2c58d6220b",
+   "bytes": 1063
+  },
+  "apps/web/public/data/validation/cyb_frf23.json": {
+   "sha256": "f9924d01e22afb74bd44d877f8d98486a411606c4fda553222dc06ea805feb13",
+   "bytes": 1037
+  },
+  "apps/web/public/data/validation/cyb_hu120.json": {
+   "sha256": "fe85d22fccf15e36caa3ae79a6d9134444c1c07f6dbdaba3bfb5c62fb5ec3585",
+   "bytes": 1036
+  },
+  "apps/web/public/data/validation/cyb_hu211.json": {
+   "sha256": "9f3f6a21e935578a57630ec18d8d9c9b3437b2b3d37c7a322b57d8216983e1c8",
+   "bytes": 1038
+  },
+  "apps/web/public/data/validation/cyb_hu233.json": {
+   "sha256": "a7cfd14e7d0ba4a94ebd8126b45ade71e87a7673f2c26b13546c66cbc351de87",
+   "bytes": 1049
+  },
+  "apps/web/public/data/validation/cyb_hu333.json": {
+   "sha256": "1dec1fd1a1e3f3029f9f0d4299fb64c14e2466d87f5475ee7fd4b90dc8572cc3",
+   "bytes": 1048
+  },
+  "apps/web/public/data/validation/cyb_itc4b.json": {
+   "sha256": "95d0132bd7075b378a4db86f9cbb30ec94356b773abe72f00a470b77e7bc94e1",
+   "bytes": 1060
+  },
+  "apps/web/public/data/validation/cyb_ith36.json": {
+   "sha256": "abb2dab9537fd4d6f43d3bf2c7c655bebe872420ac3a8f420270a61a1cec095d",
+   "bytes": 1033
+  },
+  "apps/web/public/data/validation/cyb_ith37.json": {
+   "sha256": "e64bf8d33c0a031525abdff22f34683de2b6f648bf4879915ec7d62b9b6da8fc",
+   "bytes": 1042
+  },
+  "apps/web/public/data/validation/cyb_ith56.json": {
+   "sha256": "2cf77419f6c76472ffcead35f01477d9561b1f504fafd07fe27ca5b6f5f112d5",
+   "bytes": 1005
+  },
+  "apps/web/public/data/validation/cyb_lt022.json": {
+   "sha256": "c3143691f3842ecc578633aaeb00fbb5128b414667d2ffe0b3231ef999816248",
+   "bytes": 691
+  },
+  "apps/web/public/data/validation/cyb_lt023.json": {
+   "sha256": "c34d520da033c4926aabd136b14796d1189e60cf426840c4b8469658757a32dc",
+   "bytes": 1049
+  },
+  "apps/web/public/data/validation/cyb_lt026.json": {
+   "sha256": "69d8660235b8c2469675c2e90fdecc355fab688af5c6a0eff9a58c22e5efc3d8",
+   "bytes": 690
+  },
+  "apps/web/public/data/validation/cyb_lt028.json": {
+   "sha256": "329eb1bb0b3c9ddb81cc4e1796aa51c824bb8d127215fc71abc3c64c92a9f35c",
+   "bytes": 1037
+  },
+  "apps/web/public/data/validation/cyb_lv003.json": {
+   "sha256": "b5a4d27e618fe54f0d346f8f99af43de001a60a56ab5f66b9fac15fde90615ba",
+   "bytes": 668
+  },
+  "apps/web/public/data/validation/cyb_lv005.json": {
+   "sha256": "40b37a458b4f9e80c6b2c23eed8bdfa6e3942e3f03a2bb34fb63f99d603bd330",
+   "bytes": 667
+  },
+  "apps/web/public/data/validation/cyb_lv008.json": {
+   "sha256": "6de962ddba9b74265422d2b2c90e9b18e1f01cb2fb02a052f929fe785b58681d",
+   "bytes": 669
+  },
+  "apps/web/public/data/validation/cyb_lv009.json": {
+   "sha256": "5defcf74264f2b880be878fa74e1741108e6963641cfc5b745b7f46c410dcf08",
+   "bytes": 665
+  },
+  "apps/web/public/data/validation/cyb_nl11.json": {
+   "sha256": "ed26eb18ddcb310b44f496544f016c6ab59a6315dce6d3c9950adf9c29799d6e",
+   "bytes": 679
+  },
+  "apps/web/public/data/validation/cyb_nl23.json": {
+   "sha256": "a04d107b5030e8195506738e862bdd32939ed657935dd22ff24ad31af6aad1f6",
+   "bytes": 675
+  },
+  "apps/web/public/data/validation/cyb_nl33.json": {
+   "sha256": "eed13a62654867f6c2d4e3369057580689c808640e12db7ab677f2b6c68d1dd6",
+   "bytes": 690
+  },
+  "apps/web/public/data/validation/cyb_nl34.json": {
+   "sha256": "2cb872d4ed33b177b3d277e3faf09110a86c58734dbb7a637245705674ff3900",
+   "bytes": 693
+  },
+  "apps/web/public/data/validation/cyb_pl41.json": {
+   "sha256": "092d9539fbd22642831b9de75459972f2633ba08e6090f987f61d6483231a687",
+   "bytes": 1009
+  },
+  "apps/web/public/data/validation/cyb_pl51.json": {
+   "sha256": "11751722289043d2450d980ec69c2922f94e87ae6612e8091223fb67a2d6aac3",
+   "bytes": 1012
+  },
+  "apps/web/public/data/validation/cyb_pl61.json": {
+   "sha256": "6f323542993fbe51a28ec044fe6741b0c37f878e5e52ec1e5476c2221bebeb6b",
+   "bytes": 1006
+  },
+  "apps/web/public/data/validation/cyb_pl81.json": {
+   "sha256": "f6e887037f24b9a59a029b49e7ed7f9830ce4a374cd49ad518267901b86e87fa",
+   "bytes": 1011
+  },
+  "apps/web/public/data/validation/cyb_pt11.json": {
+   "sha256": "8c1d6aeded913d475af03d432c5043007f41598d70cdc61726a0c01a01d47db8",
+   "bytes": 1079
+  },
+  "apps/web/public/data/validation/cyb_pt16.json": {
+   "sha256": "3fcf2b62cbb55436c1846516c91808a3c7a9888e4ee78cb510b089167aab78c8",
+   "bytes": 1078
+  },
+  "apps/web/public/data/validation/cyb_pt17.json": {
+   "sha256": "35b782d3770fd76f4af49f3357ab44e40d8cd48975bf862f43f8173003ffde76",
+   "bytes": 1089
+  },
+  "apps/web/public/data/validation/cyb_pt18.json": {
+   "sha256": "93129db1270bbfe8ed55f69229a904830a1aed4efb7da1a38d7ce03bba82de3d",
+   "bytes": 1097
+  },
+  "apps/web/public/data/validation/cyb_se213.json": {
+   "sha256": "352222704c3b72d8dee34827dec2b0cbf541c71064c4f74659a9ce67bc0bd9e7",
+   "bytes": 694
+  },
+  "apps/web/public/data/validation/cyb_se224.json": {
+   "sha256": "f5fa6a4f65610813f0ef84986cb92df05bb74687650d95f0f75bfc2c73ca2901",
+   "bytes": 692
+  },
+  "apps/web/public/data/validation/cyb_se231.json": {
+   "sha256": "7e88c594b25353f6986957caff7b95c051b9906a96f813ca5056c095ec7aa15a",
+   "bytes": 693
+  },
+  "apps/web/public/data/validation/cyb_se232.json": {
+   "sha256": "30fc038b6df3c05b6101b134f97e5e9597eb38e8bf3d24d7ed352f4b8cc4bac8",
+   "bytes": 693
+  },
+  "apps/web/public/data/validation/cyb_us_08_063.json": {
+   "sha256": "94ff9474400690e441f205c0d2c8b27e518c7150dc0b23e1efef7adeb0f54eac",
+   "bytes": 1127
+  },
+  "apps/web/public/data/validation/cyb_us_08_121.json": {
+   "sha256": "41cd857bd815c88b7483a550de7ad4d6c7b6219b83168258dbcda18ab418c662",
+   "bytes": 1067
+  },
+  "apps/web/public/data/validation/cyb_us_17_037.json": {
+   "sha256": "70b7442a5b281a5cb8a33a7241e8a6c43ac1ae78c9320de01473ba61d9ec1fd8",
+   "bytes": 1190
+  },
+  "apps/web/public/data/validation/cyb_us_17_075.json": {
+   "sha256": "83585e157ea169bbdaef67716951fd2f9f4f74e859073848a3c4eece5c3d9215",
+   "bytes": 1172
+  },
+  "apps/web/public/data/validation/cyb_us_17_105.json": {
+   "sha256": "d871d6ab117cdccad7a5c8654d34739dba615a80170d30d427047fb1a2b467fe",
+   "bytes": 1153
+  },
+  "apps/web/public/data/validation/cyb_us_17_141.json": {
+   "sha256": "417a5cd65c50a2cabe90e85f52878472523e84598d1c7b4ed08c8d5fc92145bb",
+   "bytes": 1176
+  },
+  "apps/web/public/data/validation/cyb_us_20_113.json": {
+   "sha256": "e0d1da6cd8a9bca97780a2e2c9d0add57b4c99211a0fd56538e4f9e7d032dc8f",
+   "bytes": 1159
+  },
+  "apps/web/public/data/validation/cyb_us_20_181.json": {
+   "sha256": "7c021a1f4536dc7cced9d5863b97106abf7eabfbbea695bf25d9b0bcb3a69a22",
+   "bytes": 1160
+  },
+  "apps/web/public/data/validation/cyb_us_20_191.json": {
+   "sha256": "79e548398258d2ab4f84832ab569db6d58bbab3c3884ec287c1b26129603f85b",
+   "bytes": 1153
+  },
+  "apps/web/public/data/validation/cyb_us_31_041.json": {
+   "sha256": "24991e4e15312e573c2e6c7aa0cedee0b64a909a9373d3158e8eb94191daf1d7",
+   "bytes": 1124
+  },
+  "apps/web/public/data/validation/cyb_us_31_111.json": {
+   "sha256": "640958002b84212defbf6c1b0a65b5c787b7ea724743a40bba7944b6f29c469d",
+   "bytes": 1146
+  },
+  "apps/web/public/data/validation/cyb_us_31_135.json": {
+   "sha256": "0daa3f624aa87dc37b25aebb6b3b668c1fe4f22747977ca772792ea86996e99f",
+   "bytes": 1140
   },
   "apps/web/public/data/validation/dolj.json": {
    "sha256": "d254bec935be4959aa1dc002a49429503fbdeb602a682f3256cc3d9f8c87eecb",
