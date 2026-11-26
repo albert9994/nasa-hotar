@@ -9,8 +9,8 @@ scripts/bench-repro.sh            # re-run hotar-bench --json and diff numerical
 scripts/bench-repro.sh --update   # regenerate docs/backtest.json and docs/BACKTEST.tables.md
 ```
 
-Provenance of the committed numbers (`backtest.json` -> `provenance`): data version `b56f5bd79868e418`, manifest sha256
-`883a62627468ffe4...`, produced at git `7f935b1d7a68` (every re-run stamps its exact commit;
+Provenance of the committed numbers (`backtest.json` -> `provenance`): data version `a37da04395c3e00b`, manifest sha256
+`ede7cbad48be9cc5...`, produced at git `fbec00db7371` (every re-run stamps its exact commit;
 `scripts/bench-repro.sh` checks the numbers reproduce).
 
 **123 regions.** The same models on all 41 Romanian counties, the six, and 76 CY-Bench regions in 17 more

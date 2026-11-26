@@ -843,6 +843,146 @@
       },
       {
         "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.143,
+          "ci": {
+            "clusters": 17,
+            "coverage80": [
+              0.697,
+              0.851
+            ],
+            "crpsDiffPct": [
+              -6.479,
+              -1.988
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.325,
+              0.572
+            ]
+          },
+          "coverage80": 0.781,
+          "coverage90": 0.86,
+          "crps": 0.422,
+          "crpsDiffPct": -3.866,
+          "crpsPct": 13.7,
+          "mapePct": 39.3,
+          "n": 421,
+          "nrmsePct": 26.7,
+          "rmse": 0.822,
+          "skillVsTrend": 0.456
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.14,
+          "ci": {
+            "clusters": 17,
+            "coverage80": [
+              0.72,
+              0.866
+            ],
+            "crpsDiffPct": [
+              -5.341,
+              -1.247
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.338,
+              0.58
+            ]
+          },
+          "coverage80": 0.8,
+          "coverage90": 0.893,
+          "crps": 0.449,
+          "crpsDiffPct": -2.991,
+          "crpsPct": 14.6,
+          "mapePct": 39.7,
+          "n": 421,
+          "nrmsePct": 26.7,
+          "rmse": 0.822,
+          "skillVsTrend": 0.455
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.194,
+          "ci": {
+            "clusters": 17,
+            "coverage80": [
+              0.667,
+              0.834
+            ],
+            "crpsDiffPct": [
+              0.321,
+              1.657
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.021,
+              0.056
+            ]
+          },
+          "coverage80": 0.765,
+          "coverage90": 0.862,
+          "crps": 0.574,
+          "crpsDiffPct": 1.055,
+          "crpsPct": 18.6,
+          "mapePct": 50.4,
+          "n": 421,
+          "nrmsePct": 35.7,
+          "rmse": 1.099,
+          "skillVsTrend": 0.026
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.0,
+          "ci": {
+            "clusters": 17,
+            "coverage80": [
+              0.66,
+              0.877
+            ],
+            "crpsDiffPct": [
+              -0.835,
+              0.498
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.023,
+              0.048
+            ]
+          },
+          "coverage80": 0.778,
+          "coverage90": 0.844,
+          "crps": 166.01,
+          "crpsDiffPct": -0.106,
+          "crpsPct": 19.4,
+          "mapePct": 46.0,
+          "n": 409,
+          "nrmsePct": 35.2,
+          "rmse": 300.387,
+          "skillVsTrend": 0.014
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "all",
         "model": "trend",
         "region": "all",
         "scores": {
@@ -1820,6 +1960,146 @@
           "nrmsePct": 69.4,
           "rmse": 601.959,
           "skillVsTrend": -0.021
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.216,
+          "ci": {
+            "clusters": 3,
+            "coverage80": [
+              0.679,
+              0.724
+            ],
+            "crpsDiffPct": [
+              -11.513,
+              -0.904
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.126,
+              0.803
+            ]
+          },
+          "coverage80": 0.704,
+          "coverage90": 0.802,
+          "crps": 0.42,
+          "crpsDiffPct": -5.105,
+          "crpsPct": 14.0,
+          "mapePct": 29.1,
+          "n": 81,
+          "nrmsePct": 27.9,
+          "rmse": 0.837,
+          "skillVsTrend": 0.509
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.209,
+          "ci": {
+            "clusters": 3,
+            "coverage80": [
+              0.708,
+              0.724
+            ],
+            "crpsDiffPct": [
+              -10.816,
+              -0.15
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.126,
+              0.821
+            ]
+          },
+          "coverage80": 0.716,
+          "coverage90": 0.901,
+          "crps": 0.446,
+          "crpsDiffPct": -4.256,
+          "crpsPct": 14.9,
+          "mapePct": 29.1,
+          "n": 81,
+          "nrmsePct": 27.6,
+          "rmse": 0.827,
+          "skillVsTrend": 0.52
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.274,
+          "ci": {
+            "clusters": 3,
+            "coverage80": [
+              0.621,
+              0.75
+            ],
+            "crpsDiffPct": [
+              0.447,
+              0.727
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.001,
+              0.036
+            ]
+          },
+          "coverage80": 0.679,
+          "coverage90": 0.84,
+          "crps": 0.592,
+          "crpsDiffPct": 0.621,
+          "crpsPct": 19.7,
+          "mapePct": 45.0,
+          "n": 81,
+          "nrmsePct": 39.4,
+          "rmse": 1.181,
+          "skillVsTrend": 0.022
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.0,
+          "ci": {
+            "clusters": 3,
+            "coverage80": [
+              0.182,
+              0.737
+            ],
+            "crpsDiffPct": [
+              -0.726,
+              -0.14
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.01,
+              0.029
+            ]
+          },
+          "coverage80": 0.516,
+          "coverage90": 0.703,
+          "crps": 318.381,
+          "crpsDiffPct": -0.344,
+          "crpsPct": 36.7,
+          "mapePct": 80.1,
+          "n": 64,
+          "nrmsePct": 67.8,
+          "rmse": 588.198,
+          "skillVsTrend": 0.025
         },
         "task": "revenue"
       },
@@ -2807,6 +3087,146 @@
       },
       {
         "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.154,
+          "ci": {
+            "clusters": 20,
+            "coverage80": [
+              0.699,
+              0.829
+            ],
+            "crpsDiffPct": [
+              -6.387,
+              -2.197
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.338,
+              0.579
+            ]
+          },
+          "coverage80": 0.769,
+          "coverage90": 0.851,
+          "crps": 0.422,
+          "crpsDiffPct": -4.062,
+          "crpsPct": 13.8,
+          "mapePct": 37.6,
+          "n": 502,
+          "nrmsePct": 26.9,
+          "rmse": 0.824,
+          "skillVsTrend": 0.465
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.151,
+          "ci": {
+            "clusters": 20,
+            "coverage80": [
+              0.719,
+              0.845
+            ],
+            "crpsDiffPct": [
+              -5.392,
+              -1.427
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.345,
+              0.584
+            ]
+          },
+          "coverage80": 0.787,
+          "coverage90": 0.894,
+          "crps": 0.449,
+          "crpsDiffPct": -3.19,
+          "crpsPct": 14.6,
+          "mapePct": 38.0,
+          "n": 502,
+          "nrmsePct": 26.8,
+          "rmse": 0.823,
+          "skillVsTrend": 0.467
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.207,
+          "ci": {
+            "clusters": 20,
+            "coverage80": [
+              0.667,
+              0.814
+            ],
+            "crpsDiffPct": [
+              0.374,
+              1.524
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.011,
+              0.052
+            ]
+          },
+          "coverage80": 0.751,
+          "coverage90": 0.859,
+          "crps": 0.577,
+          "crpsDiffPct": 0.986,
+          "crpsPct": 18.8,
+          "mapePct": 49.5,
+          "n": 502,
+          "nrmsePct": 36.3,
+          "rmse": 1.113,
+          "skillVsTrend": 0.025
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.0,
+          "ci": {
+            "clusters": 20,
+            "coverage80": [
+              0.625,
+              0.84
+            ],
+            "crpsDiffPct": [
+              -0.75,
+              0.404
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.008,
+              0.041
+            ]
+          },
+          "coverage80": 0.742,
+          "coverage90": 0.825,
+          "crps": 186.626,
+          "crpsDiffPct": -0.139,
+          "crpsPct": 21.8,
+          "mapePct": 50.6,
+          "n": 473,
+          "nrmsePct": 41.3,
+          "rmse": 353.322,
+          "skillVsTrend": 0.018
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "all",
         "model": "trend",
         "region": "all",
         "scores": {
@@ -3481,6 +3901,82 @@
         "task": "revenue"
       },
       {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.123,
+          "coverage80": 0.7,
+          "coverage90": 0.75,
+          "crps": 0.561,
+          "crpsDiffPct": -3.577,
+          "crpsPct": 13.9,
+          "mapePct": 26.7,
+          "n": 20,
+          "nrmsePct": 24.8,
+          "rmse": 0.999,
+          "skillVsTrend": 0.448
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.11,
+          "coverage80": 0.7,
+          "coverage90": 0.8,
+          "crps": 0.577,
+          "crpsDiffPct": -3.164,
+          "crpsPct": 14.4,
+          "mapePct": 25.8,
+          "n": 20,
+          "nrmsePct": 23.9,
+          "rmse": 0.963,
+          "skillVsTrend": 0.488
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.159,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 0.748,
+          "crpsDiffPct": 1.089,
+          "crpsPct": 18.6,
+          "mapePct": 36.4,
+          "n": 20,
+          "nrmsePct": 33.0,
+          "rmse": 1.327,
+          "skillVsTrend": 0.027
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.8,
+          "coverage90": 0.8,
+          "crps": 144.239,
+          "crpsDiffPct": -0.106,
+          "crpsPct": 27.5,
+          "mapePct": 55.1,
+          "n": 15,
+          "nrmsePct": 48.7,
+          "rmse": 254.824,
+          "skillVsTrend": 0.018
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "maize",
         "model": "average",
         "region": "baragan",
@@ -4009,6 +4505,82 @@
           "nrmsePct": 55.5,
           "rmse": 539.248,
           "skillVsTrend": -0.008
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.14,
+          "coverage80": 0.7,
+          "coverage90": 0.85,
+          "crps": 0.849,
+          "crpsDiffPct": -9.006,
+          "crpsPct": 17.0,
+          "mapePct": 50.5,
+          "n": 20,
+          "nrmsePct": 33.6,
+          "rmse": 1.676,
+          "skillVsTrend": 0.513
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.108,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.863,
+          "crpsDiffPct": -8.738,
+          "crpsPct": 17.3,
+          "mapePct": 49.4,
+          "n": 20,
+          "nrmsePct": 32.5,
+          "rmse": 1.619,
+          "skillVsTrend": 0.545
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.209,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 1.328,
+          "crpsDiffPct": 0.587,
+          "crpsPct": 26.6,
+          "mapePct": 74.3,
+          "n": 20,
+          "nrmsePct": 46.6,
+          "rmse": 2.324,
+          "skillVsTrend": 0.064
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.6,
+          "coverage90": 0.75,
+          "crps": 294.31,
+          "crpsDiffPct": -0.261,
+          "crpsPct": 30.3,
+          "mapePct": 73.2,
+          "n": 20,
+          "nrmsePct": 54.1,
+          "rmse": 525.752,
+          "skillVsTrend": 0.042
         },
         "task": "revenue"
       },
@@ -4545,6 +5117,82 @@
         "task": "revenue"
       },
       {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.204,
+          "coverage80": 0.65,
+          "coverage90": 0.7,
+          "crps": 0.322,
+          "crpsDiffPct": -0.344,
+          "crpsPct": 17.2,
+          "mapePct": 32.4,
+          "n": 20,
+          "nrmsePct": 30.6,
+          "rmse": 0.573,
+          "skillVsTrend": 0.133
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.203,
+          "coverage80": 0.65,
+          "coverage90": 0.85,
+          "crps": 0.335,
+          "crpsDiffPct": 0.365,
+          "crpsPct": 17.9,
+          "mapePct": 31.7,
+          "n": 20,
+          "nrmsePct": 30.1,
+          "rmse": 0.565,
+          "skillVsTrend": 0.159
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.227,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.337,
+          "crpsDiffPct": 0.419,
+          "crpsPct": 17.9,
+          "mapePct": 34.3,
+          "n": 20,
+          "nrmsePct": 32.0,
+          "rmse": 0.6,
+          "skillVsTrend": 0.05
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.8,
+          "coverage90": 0.8,
+          "crps": 118.387,
+          "crpsDiffPct": -0.534,
+          "crpsPct": 19.2,
+          "mapePct": 37.5,
+          "n": 20,
+          "nrmsePct": 33.8,
+          "rmse": 208.459,
+          "skillVsTrend": 0.042
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "sorghum",
         "model": "average",
         "region": "baragan",
@@ -5073,6 +5721,82 @@
           "nrmsePct": 60.3,
           "rmse": 227.131,
           "skillVsTrend": 0.014
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.201,
+          "coverage80": 0.6,
+          "coverage90": 0.6,
+          "crps": 0.779,
+          "crpsDiffPct": 0.269,
+          "crpsPct": 37.7,
+          "mapePct": 41.4,
+          "n": 5,
+          "nrmsePct": 61.5,
+          "rmse": 1.272,
+          "skillVsTrend": -0.04
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.186,
+          "coverage80": 0.6,
+          "coverage90": 0.6,
+          "crps": 0.801,
+          "crpsDiffPct": 1.334,
+          "crpsPct": 38.8,
+          "mapePct": 40.9,
+          "n": 5,
+          "nrmsePct": 61.1,
+          "rmse": 1.263,
+          "skillVsTrend": -0.025
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.206,
+          "coverage80": 0.6,
+          "coverage90": 0.6,
+          "crps": 0.792,
+          "crpsDiffPct": 0.87,
+          "crpsPct": 38.3,
+          "mapePct": 40.7,
+          "n": 5,
+          "nrmsePct": 60.2,
+          "rmse": 1.244,
+          "skillVsTrend": 0.005
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.667,
+          "coverage90": 0.667,
+          "crps": 153.289,
+          "crpsDiffPct": -0.001,
+          "crpsPct": 40.7,
+          "mapePct": 42.6,
+          "n": 3,
+          "nrmsePct": 60.6,
+          "rmse": 227.949,
+          "skillVsTrend": 0.007
         },
         "task": "revenue"
       },
@@ -5609,6 +6333,82 @@
         "task": "revenue"
       },
       {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.16,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.326,
+          "crpsDiffPct": 0.65,
+          "crpsPct": 13.1,
+          "mapePct": 27.6,
+          "n": 20,
+          "nrmsePct": 23.2,
+          "rmse": 0.577,
+          "skillVsTrend": 0.043
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.152,
+          "coverage80": 0.75,
+          "coverage90": 0.85,
+          "crps": 0.354,
+          "crpsDiffPct": 1.75,
+          "crpsPct": 14.2,
+          "mapePct": 28.4,
+          "n": 20,
+          "nrmsePct": 23.5,
+          "rmse": 0.585,
+          "skillVsTrend": 0.015
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.185,
+          "coverage80": 0.85,
+          "coverage90": 0.9,
+          "crps": 0.338,
+          "crpsDiffPct": 1.117,
+          "crpsPct": 13.6,
+          "mapePct": 28.1,
+          "n": 20,
+          "nrmsePct": 23.6,
+          "rmse": 0.587,
+          "skillVsTrend": 0.009
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.7,
+          "coverage90": 0.8,
+          "crps": 173.725,
+          "crpsDiffPct": 0.237,
+          "crpsPct": 15.6,
+          "mapePct": 29.2,
+          "n": 20,
+          "nrmsePct": 25.7,
+          "rmse": 286.198,
+          "skillVsTrend": -0.012
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "sunflower",
         "model": "average",
         "region": "baragan",
@@ -6137,6 +6937,82 @@
           "nrmsePct": 36.3,
           "rmse": 482.561,
           "skillVsTrend": 0.022
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.134,
+          "coverage80": 0.6,
+          "coverage90": 0.8,
+          "crps": 0.297,
+          "crpsDiffPct": -3.512,
+          "crpsPct": 14.6,
+          "mapePct": 29.1,
+          "n": 20,
+          "nrmsePct": 27.5,
+          "rmse": 0.56,
+          "skillVsTrend": 0.241
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.12,
+          "coverage80": 0.8,
+          "coverage90": 0.9,
+          "crps": 0.298,
+          "crpsDiffPct": -3.507,
+          "crpsPct": 14.6,
+          "mapePct": 28.3,
+          "n": 20,
+          "nrmsePct": 26.2,
+          "rmse": 0.534,
+          "skillVsTrend": 0.309
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.169,
+          "coverage80": 0.6,
+          "coverage90": 0.75,
+          "crps": 0.371,
+          "crpsDiffPct": 0.087,
+          "crpsPct": 18.2,
+          "mapePct": 34.3,
+          "n": 20,
+          "nrmsePct": 30.6,
+          "rmse": 0.624,
+          "skillVsTrend": 0.057
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.6,
+          "coverage90": 0.7,
+          "crps": 277.43,
+          "crpsDiffPct": -0.276,
+          "crpsPct": 20.9,
+          "mapePct": 37.1,
+          "n": 20,
+          "nrmsePct": 36.0,
+          "rmse": 479.243,
+          "skillVsTrend": 0.035
         },
         "task": "revenue"
       },
@@ -6673,6 +7549,82 @@
         "task": "revenue"
       },
       {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.131,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 0.646,
+          "crpsDiffPct": -3.705,
+          "crpsPct": 15.9,
+          "mapePct": 24.5,
+          "n": 20,
+          "nrmsePct": 27.0,
+          "rmse": 1.098,
+          "skillVsTrend": 0.498
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.129,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.697,
+          "crpsDiffPct": -2.436,
+          "crpsPct": 17.1,
+          "mapePct": 25.0,
+          "n": 20,
+          "nrmsePct": 27.1,
+          "rmse": 1.102,
+          "skillVsTrend": 0.494
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.204,
+          "coverage80": 0.75,
+          "coverage90": 0.85,
+          "crps": 0.864,
+          "crpsDiffPct": 1.664,
+          "crpsPct": 21.2,
+          "mapePct": 37.6,
+          "n": 20,
+          "nrmsePct": 37.3,
+          "rmse": 1.519,
+          "skillVsTrend": 0.039
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 232.139,
+          "crpsDiffPct": 0.165,
+          "crpsPct": 23.3,
+          "mapePct": 36.9,
+          "n": 20,
+          "nrmsePct": 40.4,
+          "rmse": 402.913,
+          "skillVsTrend": 0.023
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "barley",
         "model": "average",
         "region": "dolj",
@@ -7201,6 +8153,82 @@
           "nrmsePct": 28.0,
           "rmse": 120.273,
           "skillVsTrend": -0.029
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.188,
+          "coverage80": 0.85,
+          "coverage90": 0.95,
+          "crps": 0.456,
+          "crpsDiffPct": -0.383,
+          "crpsPct": 13.9,
+          "mapePct": 25.0,
+          "n": 20,
+          "nrmsePct": 23.6,
+          "rmse": 0.772,
+          "skillVsTrend": 0.178
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.188,
+          "coverage80": 0.85,
+          "coverage90": 0.95,
+          "crps": 0.495,
+          "crpsDiffPct": 0.8,
+          "crpsPct": 15.1,
+          "mapePct": 25.0,
+          "n": 20,
+          "nrmsePct": 23.6,
+          "rmse": 0.771,
+          "skillVsTrend": 0.179
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.248,
+          "coverage80": 0.75,
+          "coverage90": 0.95,
+          "crps": 0.539,
+          "crpsDiffPct": 2.16,
+          "crpsPct": 16.5,
+          "mapePct": 31.2,
+          "n": 20,
+          "nrmsePct": 26.5,
+          "rmse": 0.867,
+          "skillVsTrend": -0.037
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.933,
+          "coverage90": 0.933,
+          "crps": 76.186,
+          "crpsDiffPct": 0.711,
+          "crpsPct": 17.7,
+          "mapePct": 28.0,
+          "n": 15,
+          "nrmsePct": 27.5,
+          "rmse": 117.934,
+          "skillVsTrend": 0.01
         },
         "task": "revenue"
       },
@@ -7737,6 +8765,82 @@
         "task": "revenue"
       },
       {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.095,
+          "coverage80": 0.9,
+          "coverage90": 0.95,
+          "crps": 0.558,
+          "crpsDiffPct": -12.094,
+          "crpsPct": 13.6,
+          "mapePct": 39.0,
+          "n": 20,
+          "nrmsePct": 25.0,
+          "rmse": 1.027,
+          "skillVsTrend": 0.695
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.106,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.587,
+          "crpsDiffPct": -11.397,
+          "crpsPct": 14.3,
+          "mapePct": 39.8,
+          "n": 20,
+          "nrmsePct": 24.1,
+          "rmse": 0.987,
+          "skillVsTrend": 0.718
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.265,
+          "coverage80": 0.75,
+          "coverage90": 0.95,
+          "crps": 1.092,
+          "crpsDiffPct": 0.932,
+          "crpsPct": 26.6,
+          "mapePct": 68.5,
+          "n": 20,
+          "nrmsePct": 45.0,
+          "rmse": 1.845,
+          "skillVsTrend": 0.014
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 219.435,
+          "crpsDiffPct": -0.906,
+          "crpsPct": 27.9,
+          "mapePct": 65.2,
+          "n": 20,
+          "nrmsePct": 47.1,
+          "rmse": 370.245,
+          "skillVsTrend": 0.023
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "pea",
         "model": "average",
         "region": "dolj",
@@ -8265,6 +9369,82 @@
           "nrmsePct": 34.9,
           "rmse": 208.638,
           "skillVsTrend": -0.024
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.196,
+          "coverage80": 0.941,
+          "coverage90": 1.0,
+          "crps": 0.244,
+          "crpsDiffPct": -1.971,
+          "crpsPct": 13.6,
+          "mapePct": 23.7,
+          "n": 17,
+          "nrmsePct": 25.2,
+          "rmse": 0.454,
+          "skillVsTrend": 0.215
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.183,
+          "coverage80": 0.941,
+          "coverage90": 1.0,
+          "crps": 0.261,
+          "crpsDiffPct": -0.987,
+          "crpsPct": 14.5,
+          "mapePct": 23.1,
+          "n": 17,
+          "nrmsePct": 24.8,
+          "rmse": 0.446,
+          "skillVsTrend": 0.239
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.244,
+          "coverage80": 0.941,
+          "coverage90": 1.0,
+          "crps": 0.305,
+          "crpsDiffPct": 1.466,
+          "crpsPct": 17.0,
+          "mapePct": 26.3,
+          "n": 17,
+          "nrmsePct": 28.5,
+          "rmse": 0.512,
+          "skillVsTrend": 0.002
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.824,
+          "coverage90": 0.941,
+          "crps": 120.942,
+          "crpsDiffPct": 0.213,
+          "crpsPct": 20.2,
+          "mapePct": 31.9,
+          "n": 17,
+          "nrmsePct": 34.3,
+          "rmse": 205.074,
+          "skillVsTrend": 0.01
         },
         "task": "revenue"
       },
@@ -8801,6 +9981,82 @@
         "task": "revenue"
       },
       {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.311,
+          "coverage80": 0.75,
+          "coverage90": 0.75,
+          "crps": 0.735,
+          "crpsDiffPct": 0.006,
+          "crpsPct": 35.7,
+          "mapePct": 47.8,
+          "n": 4,
+          "nrmsePct": 62.6,
+          "rmse": 1.288,
+          "skillVsTrend": -0.069
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.266,
+          "coverage80": 0.75,
+          "coverage90": 0.75,
+          "crps": 0.735,
+          "crpsDiffPct": -0.005,
+          "crpsPct": 35.7,
+          "mapePct": 48.8,
+          "n": 4,
+          "nrmsePct": 59.7,
+          "rmse": 1.228,
+          "skillVsTrend": 0.028
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.35,
+          "coverage80": 0.5,
+          "coverage90": 0.75,
+          "crps": 0.768,
+          "crpsDiffPct": 1.623,
+          "crpsPct": 37.3,
+          "mapePct": 60.0,
+          "n": 4,
+          "nrmsePct": 60.6,
+          "rmse": 1.247,
+          "skillVsTrend": -0.002
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 1.0,
+          "coverage90": 1.0,
+          "crps": 77.739,
+          "crpsDiffPct": -0.185,
+          "crpsPct": 32.9,
+          "mapePct": 55.1,
+          "n": 1,
+          "nrmsePct": 55.1,
+          "rmse": 130.465,
+          "skillVsTrend": -0.028
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "soybean",
         "model": "average",
         "region": "dolj",
@@ -9329,6 +10585,82 @@
           "nrmsePct": 36.8,
           "rmse": 345.23,
           "skillVsTrend": -0.072
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.234,
+          "coverage80": 0.75,
+          "coverage90": 0.833,
+          "crps": 0.393,
+          "crpsDiffPct": -1.029,
+          "crpsPct": 18.1,
+          "mapePct": 30.4,
+          "n": 12,
+          "nrmsePct": 34.6,
+          "rmse": 0.751,
+          "skillVsTrend": 0.076
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.234,
+          "coverage80": 0.833,
+          "coverage90": 0.833,
+          "crps": 0.419,
+          "crpsDiffPct": 0.159,
+          "crpsPct": 19.3,
+          "mapePct": 30.5,
+          "n": 12,
+          "nrmsePct": 34.7,
+          "rmse": 0.754,
+          "skillVsTrend": 0.07
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.225,
+          "coverage80": 0.833,
+          "coverage90": 0.917,
+          "crps": 0.449,
+          "crpsDiffPct": 1.527,
+          "crpsPct": 20.7,
+          "mapePct": 29.9,
+          "n": 12,
+          "nrmsePct": 36.1,
+          "rmse": 0.784,
+          "skillVsTrend": -0.005
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.917,
+          "coverage90": 1.0,
+          "crps": 184.91,
+          "crpsDiffPct": -0.513,
+          "crpsPct": 19.7,
+          "mapePct": 31.0,
+          "n": 12,
+          "nrmsePct": 35.6,
+          "rmse": 334.829,
+          "skillVsTrend": -0.008
         },
         "task": "revenue"
       },
@@ -9865,6 +11197,82 @@
         "task": "revenue"
       },
       {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.16,
+          "coverage80": 0.75,
+          "coverage90": 0.85,
+          "crps": 0.297,
+          "crpsDiffPct": -4.513,
+          "crpsPct": 15.9,
+          "mapePct": 33.7,
+          "n": 20,
+          "nrmsePct": 27.7,
+          "rmse": 0.518,
+          "skillVsTrend": 0.425
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.166,
+          "coverage80": 0.75,
+          "coverage90": 0.95,
+          "crps": 0.32,
+          "crpsDiffPct": -3.301,
+          "crpsPct": 17.1,
+          "mapePct": 33.8,
+          "n": 20,
+          "nrmsePct": 27.8,
+          "rmse": 0.519,
+          "skillVsTrend": 0.421
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.265,
+          "coverage80": 0.8,
+          "coverage90": 0.9,
+          "crps": 0.405,
+          "crpsDiffPct": 1.255,
+          "crpsPct": 21.7,
+          "mapePct": 41.9,
+          "n": 20,
+          "nrmsePct": 36.2,
+          "rmse": 0.676,
+          "skillVsTrend": 0.02
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 297.243,
+          "crpsDiffPct": 0.142,
+          "crpsPct": 24.4,
+          "mapePct": 43.9,
+          "n": 20,
+          "nrmsePct": 42.2,
+          "rmse": 513.258,
+          "skillVsTrend": 0.024
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "dolj",
@@ -10393,6 +11801,82 @@
           "nrmsePct": 29.5,
           "rmse": 240.402,
           "skillVsTrend": -0.036
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.166,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.353,
+          "crpsDiffPct": -0.84,
+          "crpsPct": 10.7,
+          "mapePct": 23.8,
+          "n": 20,
+          "nrmsePct": 17.9,
+          "rmse": 0.593,
+          "skillVsTrend": 0.328
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.165,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.382,
+          "crpsDiffPct": 0.048,
+          "crpsPct": 11.6,
+          "mapePct": 23.7,
+          "n": 20,
+          "nrmsePct": 17.8,
+          "rmse": 0.59,
+          "skillVsTrend": 0.335
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.202,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.446,
+          "crpsDiffPct": 1.97,
+          "crpsPct": 13.5,
+          "mapePct": 27.9,
+          "n": 20,
+          "nrmsePct": 22.1,
+          "rmse": 0.731,
+          "skillVsTrend": -0.021
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 143.846,
+          "crpsDiffPct": 0.726,
+          "crpsPct": 17.6,
+          "mapePct": 27.6,
+          "n": 20,
+          "nrmsePct": 29.1,
+          "rmse": 237.64,
+          "skillVsTrend": -0.012
         },
         "task": "revenue"
       },
@@ -10929,6 +12413,82 @@
         "task": "revenue"
       },
       {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.128,
+          "coverage80": 0.9,
+          "coverage90": 0.95,
+          "crps": 0.315,
+          "crpsDiffPct": -1.12,
+          "crpsPct": 8.7,
+          "mapePct": 16.6,
+          "n": 20,
+          "nrmsePct": 16.1,
+          "rmse": 0.581,
+          "skillVsTrend": 0.246
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.123,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.343,
+          "crpsDiffPct": -0.343,
+          "crpsPct": 9.5,
+          "mapePct": 16.4,
+          "n": 20,
+          "nrmsePct": 16.0,
+          "rmse": 0.579,
+          "skillVsTrend": 0.252
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.142,
+          "coverage80": 0.85,
+          "coverage90": 0.9,
+          "crps": 0.392,
+          "crpsDiffPct": 1.024,
+          "crpsPct": 10.9,
+          "mapePct": 20.1,
+          "n": 20,
+          "nrmsePct": 18.9,
+          "rmse": 0.683,
+          "skillVsTrend": -0.04
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.8,
+          "coverage90": 0.933,
+          "crps": 79.119,
+          "crpsDiffPct": 0.08,
+          "crpsPct": 17.0,
+          "mapePct": 23.8,
+          "n": 15,
+          "nrmsePct": 29.9,
+          "rmse": 138.816,
+          "skillVsTrend": 0.0
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "maize",
         "model": "average",
         "region": "teleorman",
@@ -11457,6 +13017,82 @@
           "nrmsePct": 61.9,
           "rmse": 436.556,
           "skillVsTrend": -0.049
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.127,
+          "coverage80": 0.95,
+          "coverage90": 0.95,
+          "crps": 0.604,
+          "crpsDiffPct": -15.285,
+          "crpsPct": 16.3,
+          "mapePct": 41.8,
+          "n": 20,
+          "nrmsePct": 30.7,
+          "rmse": 1.135,
+          "skillVsTrend": 0.709
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.126,
+          "coverage80": 0.95,
+          "coverage90": 0.95,
+          "crps": 0.657,
+          "crpsDiffPct": -13.875,
+          "crpsPct": 17.7,
+          "mapePct": 43.9,
+          "n": 20,
+          "nrmsePct": 31.8,
+          "rmse": 1.176,
+          "skillVsTrend": 0.688
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.262,
+          "coverage80": 0.55,
+          "coverage90": 0.8,
+          "crps": 1.229,
+          "crpsDiffPct": 1.586,
+          "crpsPct": 33.2,
+          "mapePct": 83.0,
+          "n": 20,
+          "nrmsePct": 56.6,
+          "rmse": 2.095,
+          "skillVsTrend": 0.01
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 238.483,
+          "crpsDiffPct": -0.243,
+          "crpsPct": 33.8,
+          "mapePct": 81.9,
+          "n": 20,
+          "nrmsePct": 60.2,
+          "rmse": 424.546,
+          "skillVsTrend": 0.008
         },
         "task": "revenue"
       },
@@ -11993,6 +13629,82 @@
         "task": "revenue"
       },
       {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.203,
+          "coverage80": 0.85,
+          "coverage90": 0.9,
+          "crps": 0.275,
+          "crpsDiffPct": -0.565,
+          "crpsPct": 15.7,
+          "mapePct": 28.0,
+          "n": 20,
+          "nrmsePct": 28.3,
+          "rmse": 0.496,
+          "skillVsTrend": 0.146
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.194,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.285,
+          "crpsDiffPct": -0.029,
+          "crpsPct": 16.3,
+          "mapePct": 26.8,
+          "n": 20,
+          "nrmsePct": 27.2,
+          "rmse": 0.476,
+          "skillVsTrend": 0.213
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.24,
+          "coverage80": 0.85,
+          "coverage90": 0.9,
+          "crps": 0.307,
+          "crpsDiffPct": 1.233,
+          "crpsPct": 17.5,
+          "mapePct": 28.7,
+          "n": 20,
+          "nrmsePct": 30.3,
+          "rmse": 0.53,
+          "skillVsTrend": 0.023
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.85,
+          "coverage90": 0.85,
+          "crps": 121.506,
+          "crpsDiffPct": -0.338,
+          "crpsPct": 20.8,
+          "mapePct": 37.6,
+          "n": 20,
+          "nrmsePct": 37.0,
+          "rmse": 216.786,
+          "skillVsTrend": 0.021
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "soybean",
         "model": "average",
         "region": "teleorman",
@@ -12521,6 +14233,82 @@
           "nrmsePct": 64.3,
           "rmse": 389.926,
           "skillVsTrend": 0.022
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.246,
+          "coverage80": 0.615,
+          "coverage90": 0.615,
+          "crps": 0.505,
+          "crpsDiffPct": -3.577,
+          "crpsPct": 35.0,
+          "mapePct": 238.0,
+          "n": 13,
+          "nrmsePct": 62.6,
+          "rmse": 0.904,
+          "skillVsTrend": 0.174
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.249,
+          "coverage80": 0.615,
+          "coverage90": 0.692,
+          "crps": 0.525,
+          "crpsDiffPct": -2.197,
+          "crpsPct": 36.4,
+          "mapePct": 240.4,
+          "n": 13,
+          "nrmsePct": 61.6,
+          "rmse": 0.889,
+          "skillVsTrend": 0.201
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.253,
+          "coverage80": 0.615,
+          "coverage90": 0.615,
+          "crps": 0.581,
+          "crpsDiffPct": 1.659,
+          "crpsPct": 40.3,
+          "mapePct": 264.6,
+          "n": 13,
+          "nrmsePct": 68.0,
+          "rmse": 0.981,
+          "skillVsTrend": 0.027
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.615,
+          "coverage90": 0.692,
+          "crps": 226.662,
+          "crpsDiffPct": -0.729,
+          "crpsPct": 37.4,
+          "mapePct": 227.5,
+          "n": 13,
+          "nrmsePct": 64.5,
+          "rmse": 391.214,
+          "skillVsTrend": 0.015
         },
         "task": "revenue"
       },
@@ -13057,6 +14845,82 @@
         "task": "revenue"
       },
       {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.128,
+          "coverage80": 0.6,
+          "coverage90": 0.7,
+          "crps": 0.295,
+          "crpsDiffPct": -7.072,
+          "crpsPct": 15.7,
+          "mapePct": 35.1,
+          "n": 20,
+          "nrmsePct": 30.7,
+          "rmse": 0.579,
+          "skillVsTrend": 0.44
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.125,
+          "coverage80": 0.6,
+          "coverage90": 0.85,
+          "crps": 0.317,
+          "crpsDiffPct": -5.892,
+          "crpsPct": 16.8,
+          "mapePct": 35.2,
+          "n": 20,
+          "nrmsePct": 30.8,
+          "rmse": 0.581,
+          "skillVsTrend": 0.435
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.238,
+          "coverage80": 0.5,
+          "coverage90": 0.7,
+          "crps": 0.432,
+          "crpsDiffPct": 0.2,
+          "crpsPct": 22.9,
+          "mapePct": 48.9,
+          "n": 20,
+          "nrmsePct": 40.2,
+          "rmse": 0.758,
+          "skillVsTrend": 0.04
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.6,
+          "coverage90": 0.75,
+          "crps": 284.188,
+          "crpsDiffPct": -0.409,
+          "crpsPct": 23.2,
+          "mapePct": 51.1,
+          "n": 20,
+          "nrmsePct": 43.1,
+          "rmse": 527.095,
+          "skillVsTrend": 0.04
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "teleorman",
@@ -13585,6 +15449,82 @@
           "nrmsePct": 30.4,
           "rmse": 277.92,
           "skillVsTrend": 0.002
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.143,
+          "coverage80": 0.75,
+          "coverage90": 0.85,
+          "crps": 0.416,
+          "crpsDiffPct": -1.02,
+          "crpsPct": 11.2,
+          "mapePct": 19.3,
+          "n": 20,
+          "nrmsePct": 20.6,
+          "rmse": 0.763,
+          "skillVsTrend": 0.174
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.138,
+          "coverage80": 0.75,
+          "coverage90": 0.9,
+          "crps": 0.443,
+          "crpsDiffPct": -0.3,
+          "crpsPct": 12.0,
+          "mapePct": 18.9,
+          "n": 20,
+          "nrmsePct": 20.2,
+          "rmse": 0.75,
+          "skillVsTrend": 0.201
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.17,
+          "coverage80": 0.75,
+          "coverage90": 0.85,
+          "crps": 0.491,
+          "crpsDiffPct": 0.985,
+          "crpsPct": 13.2,
+          "mapePct": 20.5,
+          "n": 20,
+          "nrmsePct": 22.5,
+          "rmse": 0.832,
+          "skillVsTrend": 0.017
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.8,
+          "coverage90": 0.8,
+          "crps": 161.162,
+          "crpsDiffPct": 0.253,
+          "crpsPct": 17.6,
+          "mapePct": 23.4,
+          "n": 20,
+          "nrmsePct": 30.3,
+          "rmse": 277.482,
+          "skillVsTrend": 0.006
         },
         "task": "revenue"
       },
@@ -14121,6 +16061,82 @@
         "task": "revenue"
       },
       {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.144,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.319,
+          "crpsDiffPct": -2.27,
+          "crpsPct": 13.7,
+          "mapePct": 30.0,
+          "n": 20,
+          "nrmsePct": 25.0,
+          "rmse": 0.582,
+          "skillVsTrend": 0.341
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.144,
+          "coverage80": 0.8,
+          "coverage90": 0.95,
+          "crps": 0.34,
+          "crpsDiffPct": -1.381,
+          "crpsPct": 14.6,
+          "mapePct": 29.6,
+          "n": 20,
+          "nrmsePct": 24.7,
+          "rmse": 0.576,
+          "skillVsTrend": 0.356
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.186,
+          "coverage80": 0.85,
+          "coverage90": 0.9,
+          "crps": 0.404,
+          "crpsDiffPct": 1.401,
+          "crpsPct": 17.4,
+          "mapePct": 39.2,
+          "n": 20,
+          "nrmsePct": 30.5,
+          "rmse": 0.71,
+          "skillVsTrend": 0.019
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "barley",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.8,
+          "coverage90": 0.8,
+          "crps": 68.61,
+          "crpsDiffPct": -0.19,
+          "crpsPct": 22.1,
+          "mapePct": 45.8,
+          "n": 15,
+          "nrmsePct": 38.8,
+          "rmse": 120.506,
+          "skillVsTrend": 0.023
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "maize",
         "model": "average",
         "region": "vaslui",
@@ -14649,6 +16665,82 @@
           "nrmsePct": 57.9,
           "rmse": 350.324,
           "skillVsTrend": -0.018
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.086,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.527,
+          "crpsDiffPct": -11.824,
+          "crpsPct": 16.7,
+          "mapePct": 48.1,
+          "n": 20,
+          "nrmsePct": 30.6,
+          "rmse": 0.967,
+          "skillVsTrend": 0.645
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.113,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.612,
+          "crpsDiffPct": -9.128,
+          "crpsPct": 19.4,
+          "mapePct": 51.8,
+          "n": 20,
+          "nrmsePct": 34.6,
+          "rmse": 1.09,
+          "skillVsTrend": 0.549
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.246,
+          "coverage80": 0.7,
+          "coverage90": 0.8,
+          "crps": 0.943,
+          "crpsDiffPct": 1.355,
+          "crpsPct": 29.9,
+          "mapePct": 82.1,
+          "n": 20,
+          "nrmsePct": 51.2,
+          "rmse": 1.615,
+          "skillVsTrend": 0.009
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.55,
+          "coverage90": 0.85,
+          "crps": 204.996,
+          "crpsDiffPct": -0.177,
+          "crpsPct": 33.9,
+          "mapePct": 78.7,
+          "n": 20,
+          "nrmsePct": 57.5,
+          "rmse": 347.783,
+          "skillVsTrend": -0.004
         },
         "task": "revenue"
       },
@@ -15185,6 +17277,82 @@
         "task": "revenue"
       },
       {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.21,
+          "coverage80": 0.667,
+          "coverage90": 0.833,
+          "crps": 0.351,
+          "crpsDiffPct": -2.653,
+          "crpsPct": 27.7,
+          "mapePct": 45.3,
+          "n": 12,
+          "nrmsePct": 48.8,
+          "rmse": 0.618,
+          "skillVsTrend": 0.179
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.179,
+          "coverage80": 0.667,
+          "coverage90": 0.833,
+          "crps": 0.361,
+          "crpsDiffPct": -1.866,
+          "crpsPct": 28.5,
+          "mapePct": 43.8,
+          "n": 12,
+          "nrmsePct": 49.0,
+          "rmse": 0.621,
+          "skillVsTrend": 0.169
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.226,
+          "coverage80": 0.75,
+          "coverage90": 0.833,
+          "crps": 0.395,
+          "crpsDiffPct": 0.855,
+          "crpsPct": 31.2,
+          "mapePct": 49.3,
+          "n": 12,
+          "nrmsePct": 53.8,
+          "rmse": 0.681,
+          "skillVsTrend": 0.002
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "pea",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.833,
+          "crps": 132.939,
+          "crpsDiffPct": -0.256,
+          "crpsPct": 32.1,
+          "mapePct": 52.9,
+          "n": 12,
+          "nrmsePct": 53.7,
+          "rmse": 222.477,
+          "skillVsTrend": -0.006
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "soybean",
         "model": "average",
         "region": "vaslui",
@@ -15713,6 +17881,82 @@
           "nrmsePct": 65.7,
           "rmse": 310.245,
           "skillVsTrend": -0.002
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.259,
+          "coverage80": 0.833,
+          "coverage90": 0.917,
+          "crps": 0.3,
+          "crpsDiffPct": -2.803,
+          "crpsPct": 28.1,
+          "mapePct": 130.9,
+          "n": 12,
+          "nrmsePct": 57.0,
+          "rmse": 0.609,
+          "skillVsTrend": 0.146
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.263,
+          "coverage80": 1.0,
+          "coverage90": 1.0,
+          "crps": 0.292,
+          "crpsDiffPct": -3.538,
+          "crpsPct": 27.3,
+          "mapePct": 139.3,
+          "n": 12,
+          "nrmsePct": 51.8,
+          "rmse": 0.553,
+          "skillVsTrend": 0.294
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.245,
+          "coverage80": 0.833,
+          "coverage90": 0.917,
+          "crps": 0.337,
+          "crpsDiffPct": 0.679,
+          "crpsPct": 31.5,
+          "mapePct": 205.2,
+          "n": 12,
+          "nrmsePct": 58.0,
+          "rmse": 0.62,
+          "skillVsTrend": 0.115
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.833,
+          "crps": 164.641,
+          "crpsDiffPct": -1.72,
+          "crpsPct": 34.9,
+          "mapePct": 173.8,
+          "n": 12,
+          "nrmsePct": 63.4,
+          "rmse": 299.4,
+          "skillVsTrend": 0.067
         },
         "task": "revenue"
       },
@@ -16249,6 +18493,82 @@
         "task": "revenue"
       },
       {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.198,
+          "coverage80": 0.55,
+          "coverage90": 0.8,
+          "crps": 0.38,
+          "crpsDiffPct": -6.417,
+          "crpsPct": 23.4,
+          "mapePct": 45.3,
+          "n": 20,
+          "nrmsePct": 46.5,
+          "rmse": 0.755,
+          "skillVsTrend": 0.307
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.203,
+          "coverage80": 0.55,
+          "coverage90": 0.85,
+          "crps": 0.411,
+          "crpsDiffPct": -4.508,
+          "crpsPct": 25.3,
+          "mapePct": 45.9,
+          "n": 20,
+          "nrmsePct": 47.4,
+          "rmse": 0.769,
+          "skillVsTrend": 0.28
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.258,
+          "coverage80": 0.65,
+          "coverage90": 0.75,
+          "crps": 0.503,
+          "crpsDiffPct": 1.133,
+          "crpsPct": 31.0,
+          "mapePct": 58.1,
+          "n": 20,
+          "nrmsePct": 55.6,
+          "rmse": 0.902,
+          "skillVsTrend": 0.011
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "sunflower",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.55,
+          "coverage90": 0.75,
+          "crps": 330.304,
+          "crpsDiffPct": 0.176,
+          "crpsPct": 31.7,
+          "mapePct": 59.9,
+          "n": 20,
+          "nrmsePct": 58.2,
+          "rmse": 607.347,
+          "skillVsTrend": 0.008
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "vaslui",
@@ -16777,6 +19097,82 @@
           "nrmsePct": 31.1,
           "rmse": 244.353,
           "skillVsTrend": 0.021
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.153,
+          "coverage80": 0.9,
+          "coverage90": 0.95,
+          "crps": 0.342,
+          "crpsDiffPct": -3.26,
+          "crpsPct": 10.7,
+          "mapePct": 17.8,
+          "n": 20,
+          "nrmsePct": 19.5,
+          "rmse": 0.624,
+          "skillVsTrend": 0.345
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.164,
+          "coverage80": 0.9,
+          "coverage90": 0.95,
+          "crps": 0.376,
+          "crpsDiffPct": -2.187,
+          "crpsPct": 11.8,
+          "mapePct": 18.5,
+          "n": 20,
+          "nrmsePct": 20.5,
+          "rmse": 0.654,
+          "skillVsTrend": 0.281
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.192,
+          "coverage80": 0.8,
+          "coverage90": 1.0,
+          "crps": 0.451,
+          "crpsDiffPct": 0.164,
+          "crpsPct": 14.1,
+          "mapePct": 23.3,
+          "n": 20,
+          "nrmsePct": 24.0,
+          "rmse": 0.768,
+          "skillVsTrend": 0.008
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 144.276,
+          "crpsDiffPct": -0.699,
+          "crpsPct": 18.3,
+          "mapePct": 26.6,
+          "n": 20,
+          "nrmsePct": 31.5,
+          "rmse": 247.35,
+          "skillVsTrend": -0.004
         },
         "task": "revenue"
       },
@@ -17313,6 +19709,82 @@
         "task": "revenue"
       },
       {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.007,
+          "coverage80": 0.667,
+          "coverage90": 0.833,
+          "crps": 0.55,
+          "crpsDiffPct": -0.151,
+          "crpsPct": 4.5,
+          "mapePct": 7.0,
+          "n": 12,
+          "nrmsePct": 8.2,
+          "rmse": 0.992,
+          "skillVsTrend": 0.177
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.003,
+          "coverage80": 0.583,
+          "coverage90": 0.75,
+          "crps": 0.584,
+          "crpsDiffPct": 0.13,
+          "crpsPct": 4.8,
+          "mapePct": 6.6,
+          "n": 12,
+          "nrmsePct": 8.3,
+          "rmse": 1.008,
+          "skillVsTrend": 0.15
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.008,
+          "coverage80": 0.75,
+          "coverage90": 0.833,
+          "crps": 0.62,
+          "crpsDiffPct": 0.423,
+          "crpsPct": 5.1,
+          "mapePct": 7.0,
+          "n": 12,
+          "nrmsePct": 8.9,
+          "rmse": 1.077,
+          "skillVsTrend": 0.031
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.833,
+          "coverage90": 0.917,
+          "crps": 234.797,
+          "crpsDiffPct": 0.023,
+          "crpsPct": 10.1,
+          "mapePct": 13.6,
+          "n": 12,
+          "nrmsePct": 18.6,
+          "rmse": 434.03,
+          "skillVsTrend": -0.018
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "soybean",
         "model": "average",
         "region": "iowa",
@@ -17841,6 +20313,82 @@
           "nrmsePct": 15.8,
           "rmse": 272.221,
           "skillVsTrend": -0.031
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.01,
+          "coverage80": 0.917,
+          "coverage90": 0.917,
+          "crps": 0.139,
+          "crpsDiffPct": -0.105,
+          "crpsPct": 3.6,
+          "mapePct": 5.4,
+          "n": 12,
+          "nrmsePct": 6.5,
+          "rmse": 0.248,
+          "skillVsTrend": 0.199
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.008,
+          "coverage80": 0.917,
+          "coverage90": 1.0,
+          "crps": 0.154,
+          "crpsDiffPct": 0.294,
+          "crpsPct": 4.0,
+          "mapePct": 5.6,
+          "n": 12,
+          "nrmsePct": 6.6,
+          "rmse": 0.254,
+          "skillVsTrend": 0.166
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.01,
+          "coverage80": 0.917,
+          "coverage90": 1.0,
+          "crps": 0.161,
+          "crpsDiffPct": 0.481,
+          "crpsPct": 4.2,
+          "mapePct": 5.4,
+          "n": 12,
+          "nrmsePct": 7.1,
+          "rmse": 0.273,
+          "skillVsTrend": 0.031
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "soybean",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.833,
+          "coverage90": 0.833,
+          "crps": 151.958,
+          "crpsDiffPct": -0.034,
+          "crpsPct": 8.8,
+          "mapePct": 12.3,
+          "n": 12,
+          "nrmsePct": 15.7,
+          "rmse": 271.108,
+          "skillVsTrend": -0.023
         },
         "task": "revenue"
       },
@@ -18377,6 +20925,82 @@
         "task": "revenue"
       },
       {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.158,
+          "coverage80": 0.833,
+          "coverage90": 0.833,
+          "crps": 0.561,
+          "crpsDiffPct": -2.489,
+          "crpsPct": 12.2,
+          "mapePct": 22.8,
+          "n": 12,
+          "nrmsePct": 23.4,
+          "rmse": 1.075,
+          "skillVsTrend": 0.233
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.136,
+          "coverage80": 0.833,
+          "coverage90": 0.833,
+          "crps": 0.609,
+          "crpsDiffPct": -1.447,
+          "crpsPct": 13.3,
+          "mapePct": 22.8,
+          "n": 12,
+          "nrmsePct": 23.8,
+          "rmse": 1.094,
+          "skillVsTrend": 0.206
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.152,
+          "coverage80": 0.667,
+          "coverage90": 0.833,
+          "crps": 0.672,
+          "crpsDiffPct": -0.073,
+          "crpsPct": 14.6,
+          "mapePct": 25.0,
+          "n": 12,
+          "nrmsePct": 26.3,
+          "rmse": 1.209,
+          "skillVsTrend": 0.03
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "sorghum",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.875,
+          "coverage90": 1.0,
+          "crps": 88.254,
+          "crpsDiffPct": -1.135,
+          "crpsPct": 9.7,
+          "mapePct": 8.9,
+          "n": 8,
+          "nrmsePct": 15.7,
+          "rmse": 142.441,
+          "skillVsTrend": 0.02
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "kansas",
@@ -18907,6 +21531,82 @@
           "skillVsTrend": 0.075
         },
         "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.181,
+          "coverage80": 0.545,
+          "coverage90": 0.727,
+          "crps": 0.357,
+          "crpsDiffPct": -5.301,
+          "crpsPct": 12.4,
+          "mapePct": 19.8,
+          "n": 11,
+          "nrmsePct": 22.0,
+          "rmse": 0.631,
+          "skillVsTrend": 0.495
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.177,
+          "coverage80": 0.545,
+          "coverage90": 0.727,
+          "crps": 0.378,
+          "crpsDiffPct": -4.6,
+          "crpsPct": 13.1,
+          "mapePct": 19.9,
+          "n": 11,
+          "nrmsePct": 22.0,
+          "rmse": 0.633,
+          "skillVsTrend": 0.492
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.206,
+          "coverage80": 0.636,
+          "coverage90": 0.818,
+          "crps": 0.523,
+          "crpsDiffPct": 0.471,
+          "crpsPct": 18.2,
+          "mapePct": 28.5,
+          "n": 11,
+          "nrmsePct": 30.5,
+          "rmse": 0.876,
+          "skillVsTrend": 0.029
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.727,
+          "coverage90": 1.0,
+          "crps": 113.29,
+          "crpsDiffPct": 0.104,
+          "crpsPct": 17.0,
+          "mapePct": 26.4,
+          "n": 11,
+          "nrmsePct": 31.4,
+          "rmse": 209.707,
+          "skillVsTrend": 0.012
+        },
+        "task": "revenue"
       }
     ]
   },
@@ -18942,9 +21642,9 @@
     }
   },
   "provenance": {
-    "dataVersion": "b56f5bd79868e418",
-    "gitSha": "7f935b1d7a682267f7af8ed6a2ca858dc36a80f0",
-    "manifestSha256": "883a62627468ffe4d8faf15f08a69618b667eb1b6b0178c982be26294bb78c25",
+    "dataVersion": "a37da04395c3e00b",
+    "gitSha": "fbec00db7371ac9ecce9a5de7eb5d4cc4bb74696",
+    "manifestSha256": "ede7cbad48be9cc57af564909c248b6415b1029cdf46faf5bb4c5a1fb31182c7",
     "protocol": "walk-forward 2006-2025, >= 12 training years, bad year < 85 % of trend; fair CRPS; frozen holdout 2023-2025; 95 % year-cluster bootstrap (B = 2000)"
   },
   "tuning": {
@@ -20633,6 +23333,146 @@
       },
       {
         "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.113,
+          "ci": {
+            "clusters": 17,
+            "coverage80": [
+              0.689,
+              0.873
+            ],
+            "crpsDiffPct": [
+              -8.706,
+              -3.048
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.393,
+              0.688
+            ]
+          },
+          "coverage80": 0.787,
+          "coverage90": 0.877,
+          "crps": 0.537,
+          "crpsDiffPct": -5.467,
+          "crpsPct": 12.5,
+          "mapePct": 32.0,
+          "n": 155,
+          "nrmsePct": 24.0,
+          "rmse": 1.032,
+          "skillVsTrend": 0.535
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.115,
+          "ci": {
+            "clusters": 17,
+            "coverage80": [
+              0.715,
+              0.876
+            ],
+            "crpsDiffPct": [
+              -7.486,
+              -2.438
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.387,
+              0.694
+            ]
+          },
+          "coverage80": 0.8,
+          "coverage90": 0.89,
+          "crps": 0.577,
+          "crpsDiffPct": -4.539,
+          "crpsPct": 13.4,
+          "mapePct": 32.8,
+          "n": 155,
+          "nrmsePct": 24.2,
+          "rmse": 1.043,
+          "skillVsTrend": 0.525
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.193,
+          "ci": {
+            "clusters": 17,
+            "coverage80": [
+              0.617,
+              0.796
+            ],
+            "crpsDiffPct": [
+              0.018,
+              1.844
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.022,
+              0.063
+            ]
+          },
+          "coverage80": 0.716,
+          "coverage90": 0.865,
+          "crps": 0.817,
+          "crpsDiffPct": 1.016,
+          "crpsPct": 19.0,
+          "mapePct": 47.1,
+          "n": 155,
+          "nrmsePct": 34.6,
+          "rmse": 1.49,
+          "skillVsTrend": 0.03
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.0,
+          "ci": {
+            "clusters": 17,
+            "coverage80": [
+              0.617,
+              0.888
+            ],
+            "crpsDiffPct": [
+              -0.946,
+              0.739
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.028,
+              0.053
+            ]
+          },
+          "coverage80": 0.761,
+          "coverage90": 0.839,
+          "crps": 184.039,
+          "crpsDiffPct": -0.061,
+          "crpsPct": 20.1,
+          "mapePct": 41.6,
+          "n": 155,
+          "nrmsePct": 35.4,
+          "rmse": 324.791,
+          "skillVsTrend": 0.013
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "all",
         "model": "trend",
         "region": "all",
         "scores": {
@@ -21610,6 +24450,146 @@
           "nrmsePct": 60.8,
           "rmse": 541.457,
           "skillVsTrend": -0.03
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.191,
+          "ci": {
+            "clusters": 3,
+            "coverage80": [
+              0.875,
+              0.9
+            ],
+            "crpsDiffPct": [
+              -15.041,
+              -1.813
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.197,
+              0.905
+            ]
+          },
+          "coverage80": 0.893,
+          "coverage90": 0.929,
+          "crps": 0.469,
+          "crpsDiffPct": -8.319,
+          "crpsPct": 11.5,
+          "mapePct": 22.4,
+          "n": 28,
+          "nrmsePct": 22.4,
+          "rmse": 0.914,
+          "skillVsTrend": 0.702
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.187,
+          "ci": {
+            "clusters": 3,
+            "coverage80": [
+              0.875,
+              0.9
+            ],
+            "crpsDiffPct": [
+              -14.736,
+              -1.081
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.179,
+              0.925
+            ]
+          },
+          "coverage80": 0.893,
+          "coverage90": 0.929,
+          "crps": 0.5,
+          "crpsDiffPct": -7.566,
+          "crpsPct": 12.3,
+          "mapePct": 22.4,
+          "n": 28,
+          "nrmsePct": 21.9,
+          "rmse": 0.895,
+          "skillVsTrend": 0.714
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.267,
+          "ci": {
+            "clusters": 3,
+            "coverage80": [
+              0.8,
+              0.9
+            ],
+            "crpsDiffPct": [
+              0.591,
+              0.902
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.01,
+              0.031
+            ]
+          },
+          "coverage80": 0.857,
+          "coverage90": 0.929,
+          "crps": 0.84,
+          "crpsDiffPct": 0.751,
+          "crpsPct": 20.6,
+          "mapePct": 51.4,
+          "n": 28,
+          "nrmsePct": 40.5,
+          "rmse": 1.655,
+          "skillVsTrend": 0.022
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.0,
+          "ci": {
+            "clusters": 3,
+            "coverage80": [
+              0.2,
+              0.75
+            ],
+            "crpsDiffPct": [
+              -0.529,
+              0.074
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.012,
+              0.022
+            ]
+          },
+          "coverage80": 0.536,
+          "coverage90": 0.75,
+          "crps": 296.812,
+          "crpsDiffPct": -0.243,
+          "crpsPct": 33.3,
+          "mapePct": 81.4,
+          "n": 28,
+          "nrmsePct": 59.4,
+          "rmse": 528.715,
+          "skillVsTrend": 0.018
         },
         "task": "revenue"
       },
@@ -22597,6 +25577,146 @@
       },
       {
         "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.125,
+          "ci": {
+            "clusters": 20,
+            "coverage80": [
+              0.717,
+              0.877
+            ],
+            "crpsDiffPct": [
+              -8.832,
+              -3.543
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.431,
+              0.703
+            ]
+          },
+          "coverage80": 0.803,
+          "coverage90": 0.885,
+          "crps": 0.527,
+          "crpsDiffPct": -5.884,
+          "crpsPct": 12.3,
+          "mapePct": 30.6,
+          "n": 183,
+          "nrmsePct": 23.8,
+          "rmse": 1.015,
+          "skillVsTrend": 0.565
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.126,
+          "ci": {
+            "clusters": 20,
+            "coverage80": [
+              0.739,
+              0.878
+            ],
+            "crpsDiffPct": [
+              -7.771,
+              -2.863
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              0.421,
+              0.708
+            ]
+          },
+          "coverage80": 0.814,
+          "coverage90": 0.896,
+          "crps": 0.566,
+          "crpsDiffPct": -4.981,
+          "crpsPct": 13.2,
+          "mapePct": 31.2,
+          "n": 183,
+          "nrmsePct": 23.9,
+          "rmse": 1.022,
+          "skillVsTrend": 0.559
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.204,
+          "ci": {
+            "clusters": 20,
+            "coverage80": [
+              0.652,
+              0.807
+            ],
+            "crpsDiffPct": [
+              0.134,
+              1.699
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.011,
+              0.059
+            ]
+          },
+          "coverage80": 0.738,
+          "coverage90": 0.874,
+          "crps": 0.82,
+          "crpsDiffPct": 0.977,
+          "crpsPct": 19.2,
+          "mapePct": 47.8,
+          "n": 183,
+          "nrmsePct": 35.5,
+          "rmse": 1.517,
+          "skillVsTrend": 0.029
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "all",
+        "model": "hotar-hybrid-seas5",
+        "region": "all",
+        "scores": {
+          "brierBadYear": 0.0,
+          "ci": {
+            "clusters": 20,
+            "coverage80": [
+              0.594,
+              0.842
+            ],
+            "crpsDiffPct": [
+              -0.816,
+              0.584
+            ],
+            "replicates": 2000,
+            "skillVsTrend": [
+              -0.015,
+              0.044
+            ]
+          },
+          "coverage80": 0.727,
+          "coverage90": 0.825,
+          "crps": 201.294,
+          "crpsDiffPct": -0.088,
+          "crpsPct": 22.1,
+          "mapePct": 47.7,
+          "n": 183,
+          "nrmsePct": 39.8,
+          "rmse": 363.483,
+          "skillVsTrend": 0.015
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "all",
         "model": "trend",
         "region": "all",
         "scores": {
@@ -23271,6 +26391,82 @@
         "task": "revenue"
       },
       {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.14,
+          "coverage80": 0.7,
+          "coverage90": 0.85,
+          "crps": 0.849,
+          "crpsDiffPct": -9.006,
+          "crpsPct": 17.0,
+          "mapePct": 50.5,
+          "n": 20,
+          "nrmsePct": 33.6,
+          "rmse": 1.676,
+          "skillVsTrend": 0.513
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.108,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.863,
+          "crpsDiffPct": -8.738,
+          "crpsPct": 17.3,
+          "mapePct": 49.4,
+          "n": 20,
+          "nrmsePct": 32.5,
+          "rmse": 1.619,
+          "skillVsTrend": 0.545
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.209,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 1.328,
+          "crpsDiffPct": 0.587,
+          "crpsPct": 26.6,
+          "mapePct": 74.3,
+          "n": 20,
+          "nrmsePct": 46.6,
+          "rmse": 2.324,
+          "skillVsTrend": 0.064
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.6,
+          "coverage90": 0.75,
+          "crps": 294.31,
+          "crpsDiffPct": -0.261,
+          "crpsPct": 30.3,
+          "mapePct": 73.2,
+          "n": 20,
+          "nrmsePct": 54.1,
+          "rmse": 525.752,
+          "skillVsTrend": 0.042
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "baragan",
@@ -23799,6 +26995,82 @@
           "nrmsePct": 39.2,
           "rmse": 390.839,
           "skillVsTrend": 0.081
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.131,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 0.646,
+          "crpsDiffPct": -3.705,
+          "crpsPct": 15.9,
+          "mapePct": 24.5,
+          "n": 20,
+          "nrmsePct": 27.0,
+          "rmse": 1.098,
+          "skillVsTrend": 0.498
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.129,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.697,
+          "crpsDiffPct": -2.436,
+          "crpsPct": 17.1,
+          "mapePct": 25.0,
+          "n": 20,
+          "nrmsePct": 27.1,
+          "rmse": 1.102,
+          "skillVsTrend": 0.494
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.204,
+          "coverage80": 0.75,
+          "coverage90": 0.85,
+          "crps": 0.864,
+          "crpsDiffPct": 1.664,
+          "crpsPct": 21.2,
+          "mapePct": 37.6,
+          "n": 20,
+          "nrmsePct": 37.3,
+          "rmse": 1.519,
+          "skillVsTrend": 0.039
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "baragan",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 232.139,
+          "crpsDiffPct": 0.165,
+          "crpsPct": 23.3,
+          "mapePct": 36.9,
+          "n": 20,
+          "nrmsePct": 40.4,
+          "rmse": 402.913,
+          "skillVsTrend": 0.023
         },
         "task": "revenue"
       },
@@ -24335,6 +27607,82 @@
         "task": "revenue"
       },
       {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.095,
+          "coverage80": 0.9,
+          "coverage90": 0.95,
+          "crps": 0.558,
+          "crpsDiffPct": -12.094,
+          "crpsPct": 13.6,
+          "mapePct": 39.0,
+          "n": 20,
+          "nrmsePct": 25.0,
+          "rmse": 1.027,
+          "skillVsTrend": 0.695
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.106,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.587,
+          "crpsDiffPct": -11.397,
+          "crpsPct": 14.3,
+          "mapePct": 39.8,
+          "n": 20,
+          "nrmsePct": 24.1,
+          "rmse": 0.987,
+          "skillVsTrend": 0.718
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.265,
+          "coverage80": 0.75,
+          "coverage90": 0.95,
+          "crps": 1.092,
+          "crpsDiffPct": 0.932,
+          "crpsPct": 26.6,
+          "mapePct": 68.5,
+          "n": 20,
+          "nrmsePct": 45.0,
+          "rmse": 1.845,
+          "skillVsTrend": 0.014
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 219.435,
+          "crpsDiffPct": -0.906,
+          "crpsPct": 27.9,
+          "mapePct": 65.2,
+          "n": 20,
+          "nrmsePct": 47.1,
+          "rmse": 370.245,
+          "skillVsTrend": 0.023
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "dolj",
@@ -24863,6 +28211,82 @@
           "nrmsePct": 29.5,
           "rmse": 240.402,
           "skillVsTrend": -0.036
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.166,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.353,
+          "crpsDiffPct": -0.84,
+          "crpsPct": 10.7,
+          "mapePct": 23.8,
+          "n": 20,
+          "nrmsePct": 17.9,
+          "rmse": 0.593,
+          "skillVsTrend": 0.328
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.165,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.382,
+          "crpsDiffPct": 0.048,
+          "crpsPct": 11.6,
+          "mapePct": 23.7,
+          "n": 20,
+          "nrmsePct": 17.8,
+          "rmse": 0.59,
+          "skillVsTrend": 0.335
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.202,
+          "coverage80": 0.9,
+          "coverage90": 1.0,
+          "crps": 0.446,
+          "crpsDiffPct": 1.97,
+          "crpsPct": 13.5,
+          "mapePct": 27.9,
+          "n": 20,
+          "nrmsePct": 22.1,
+          "rmse": 0.731,
+          "skillVsTrend": -0.021
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "dolj",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 143.846,
+          "crpsDiffPct": 0.726,
+          "crpsPct": 17.6,
+          "mapePct": 27.6,
+          "n": 20,
+          "nrmsePct": 29.1,
+          "rmse": 237.64,
+          "skillVsTrend": -0.012
         },
         "task": "revenue"
       },
@@ -25399,6 +28823,82 @@
         "task": "revenue"
       },
       {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.127,
+          "coverage80": 0.95,
+          "coverage90": 0.95,
+          "crps": 0.604,
+          "crpsDiffPct": -15.285,
+          "crpsPct": 16.3,
+          "mapePct": 41.8,
+          "n": 20,
+          "nrmsePct": 30.7,
+          "rmse": 1.135,
+          "skillVsTrend": 0.709
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.126,
+          "coverage80": 0.95,
+          "coverage90": 0.95,
+          "crps": 0.657,
+          "crpsDiffPct": -13.875,
+          "crpsPct": 17.7,
+          "mapePct": 43.9,
+          "n": 20,
+          "nrmsePct": 31.8,
+          "rmse": 1.176,
+          "skillVsTrend": 0.688
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.262,
+          "coverage80": 0.55,
+          "coverage90": 0.8,
+          "crps": 1.229,
+          "crpsDiffPct": 1.586,
+          "crpsPct": 33.2,
+          "mapePct": 83.0,
+          "n": 20,
+          "nrmsePct": 56.6,
+          "rmse": 2.095,
+          "skillVsTrend": 0.01
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.75,
+          "coverage90": 0.8,
+          "crps": 238.483,
+          "crpsDiffPct": -0.243,
+          "crpsPct": 33.8,
+          "mapePct": 81.9,
+          "n": 20,
+          "nrmsePct": 60.2,
+          "rmse": 424.546,
+          "skillVsTrend": 0.008
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "teleorman",
@@ -25927,6 +29427,82 @@
           "nrmsePct": 30.4,
           "rmse": 277.92,
           "skillVsTrend": 0.002
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.143,
+          "coverage80": 0.75,
+          "coverage90": 0.85,
+          "crps": 0.416,
+          "crpsDiffPct": -1.02,
+          "crpsPct": 11.2,
+          "mapePct": 19.3,
+          "n": 20,
+          "nrmsePct": 20.6,
+          "rmse": 0.763,
+          "skillVsTrend": 0.174
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.138,
+          "coverage80": 0.75,
+          "coverage90": 0.9,
+          "crps": 0.443,
+          "crpsDiffPct": -0.3,
+          "crpsPct": 12.0,
+          "mapePct": 18.9,
+          "n": 20,
+          "nrmsePct": 20.2,
+          "rmse": 0.75,
+          "skillVsTrend": 0.201
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.17,
+          "coverage80": 0.75,
+          "coverage90": 0.85,
+          "crps": 0.491,
+          "crpsDiffPct": 0.985,
+          "crpsPct": 13.2,
+          "mapePct": 20.5,
+          "n": 20,
+          "nrmsePct": 22.5,
+          "rmse": 0.832,
+          "skillVsTrend": 0.017
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "teleorman",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.8,
+          "coverage90": 0.8,
+          "crps": 161.162,
+          "crpsDiffPct": 0.253,
+          "crpsPct": 17.6,
+          "mapePct": 23.4,
+          "n": 20,
+          "nrmsePct": 30.3,
+          "rmse": 277.482,
+          "skillVsTrend": 0.006
         },
         "task": "revenue"
       },
@@ -26463,6 +30039,82 @@
         "task": "revenue"
       },
       {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.086,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.527,
+          "crpsDiffPct": -11.824,
+          "crpsPct": 16.7,
+          "mapePct": 48.1,
+          "n": 20,
+          "nrmsePct": 30.6,
+          "rmse": 0.967,
+          "skillVsTrend": 0.645
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.113,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 0.612,
+          "crpsDiffPct": -9.128,
+          "crpsPct": 19.4,
+          "mapePct": 51.8,
+          "n": 20,
+          "nrmsePct": 34.6,
+          "rmse": 1.09,
+          "skillVsTrend": 0.549
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.246,
+          "coverage80": 0.7,
+          "coverage90": 0.8,
+          "crps": 0.943,
+          "crpsDiffPct": 1.355,
+          "crpsPct": 29.9,
+          "mapePct": 82.1,
+          "n": 20,
+          "nrmsePct": 51.2,
+          "rmse": 1.615,
+          "skillVsTrend": 0.009
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.55,
+          "coverage90": 0.85,
+          "crps": 204.996,
+          "crpsDiffPct": -0.177,
+          "crpsPct": 33.9,
+          "mapePct": 78.7,
+          "n": 20,
+          "nrmsePct": 57.5,
+          "rmse": 347.783,
+          "skillVsTrend": -0.004
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "vaslui",
@@ -26991,6 +30643,82 @@
           "nrmsePct": 31.1,
           "rmse": 244.353,
           "skillVsTrend": 0.021
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.153,
+          "coverage80": 0.9,
+          "coverage90": 0.95,
+          "crps": 0.342,
+          "crpsDiffPct": -3.26,
+          "crpsPct": 10.7,
+          "mapePct": 17.8,
+          "n": 20,
+          "nrmsePct": 19.5,
+          "rmse": 0.624,
+          "skillVsTrend": 0.345
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.164,
+          "coverage80": 0.9,
+          "coverage90": 0.95,
+          "crps": 0.376,
+          "crpsDiffPct": -2.187,
+          "crpsPct": 11.8,
+          "mapePct": 18.5,
+          "n": 20,
+          "nrmsePct": 20.5,
+          "rmse": 0.654,
+          "skillVsTrend": 0.281
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.192,
+          "coverage80": 0.8,
+          "coverage90": 1.0,
+          "crps": 0.451,
+          "crpsDiffPct": 0.164,
+          "crpsPct": 14.1,
+          "mapePct": 23.3,
+          "n": 20,
+          "nrmsePct": 24.0,
+          "rmse": 0.768,
+          "skillVsTrend": 0.008
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "vaslui",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.8,
+          "coverage90": 0.85,
+          "crps": 144.276,
+          "crpsDiffPct": -0.699,
+          "crpsPct": 18.3,
+          "mapePct": 26.6,
+          "n": 20,
+          "nrmsePct": 31.5,
+          "rmse": 247.35,
+          "skillVsTrend": -0.004
         },
         "task": "revenue"
       },
@@ -27527,6 +31255,82 @@
         "task": "revenue"
       },
       {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.007,
+          "coverage80": 0.667,
+          "coverage90": 0.833,
+          "crps": 0.55,
+          "crpsDiffPct": -0.151,
+          "crpsPct": 4.5,
+          "mapePct": 7.0,
+          "n": 12,
+          "nrmsePct": 8.2,
+          "rmse": 0.992,
+          "skillVsTrend": 0.177
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.003,
+          "coverage80": 0.583,
+          "coverage90": 0.75,
+          "crps": 0.584,
+          "crpsDiffPct": 0.13,
+          "crpsPct": 4.8,
+          "mapePct": 6.6,
+          "n": 12,
+          "nrmsePct": 8.3,
+          "rmse": 1.008,
+          "skillVsTrend": 0.15
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.008,
+          "coverage80": 0.75,
+          "coverage90": 0.833,
+          "crps": 0.62,
+          "crpsDiffPct": 0.423,
+          "crpsPct": 5.1,
+          "mapePct": 7.0,
+          "n": 12,
+          "nrmsePct": 8.9,
+          "rmse": 1.077,
+          "skillVsTrend": 0.031
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "maize",
+        "model": "hotar-hybrid-seas5",
+        "region": "iowa",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.833,
+          "coverage90": 0.917,
+          "crps": 234.797,
+          "crpsDiffPct": 0.023,
+          "crpsPct": 10.1,
+          "mapePct": 13.6,
+          "n": 12,
+          "nrmsePct": 18.6,
+          "rmse": 434.03,
+          "skillVsTrend": -0.018
+        },
+        "task": "revenue"
+      },
+      {
         "crop": "wheat",
         "model": "average",
         "region": "kansas",
@@ -28055,6 +31859,82 @@
           "nrmsePct": 30.4,
           "rmse": 202.992,
           "skillVsTrend": 0.075
+        },
+        "task": "revenue"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.181,
+          "coverage80": 0.545,
+          "coverage90": 0.727,
+          "crps": 0.357,
+          "crpsDiffPct": -5.301,
+          "crpsPct": 12.4,
+          "mapePct": 19.8,
+          "n": 11,
+          "nrmsePct": 22.0,
+          "rmse": 0.631,
+          "skillVsTrend": 0.495
+        },
+        "task": "endOfSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.177,
+          "coverage80": 0.545,
+          "coverage90": 0.727,
+          "crps": 0.378,
+          "crpsDiffPct": -4.6,
+          "crpsPct": 13.1,
+          "mapePct": 19.9,
+          "n": 11,
+          "nrmsePct": 22.0,
+          "rmse": 0.633,
+          "skillVsTrend": 0.492
+        },
+        "task": "inSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.206,
+          "coverage80": 0.636,
+          "coverage90": 0.818,
+          "crps": 0.523,
+          "crpsDiffPct": 0.471,
+          "crpsPct": 18.2,
+          "mapePct": 28.5,
+          "n": 11,
+          "nrmsePct": 30.5,
+          "rmse": 0.876,
+          "skillVsTrend": 0.029
+        },
+        "task": "preSeason"
+      },
+      {
+        "crop": "wheat",
+        "model": "hotar-hybrid-seas5",
+        "region": "kansas",
+        "scores": {
+          "brierBadYear": 0.0,
+          "coverage80": 0.727,
+          "coverage90": 1.0,
+          "crps": 113.29,
+          "crpsDiffPct": 0.104,
+          "crpsPct": 17.0,
+          "mapePct": 26.4,
+          "n": 11,
+          "nrmsePct": 31.4,
+          "rmse": 209.707,
+          "skillVsTrend": 0.012
         },
         "task": "revenue"
       }
