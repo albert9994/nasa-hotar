@@ -9,8 +9,8 @@ scripts/bench-repro.sh            # re-run hotar-bench --json and diff numerical
 scripts/bench-repro.sh --update   # regenerate docs/backtest.json and docs/BACKTEST.tables.md
 ```
 
-Provenance of the committed numbers (`backtest.json` -> `provenance`): data version `a37da04395c3e00b`, manifest sha256
-`ede7cbad48be9cc5...`, produced at git `fbec00db7371` (every re-run stamps its exact commit;
+Provenance of the committed numbers (`backtest.json` -> `provenance`): data version `c18adb7890468ca1`, manifest sha256
+`76a1905dfcc0c11a...`, produced at git `09dbee7206ed` (every re-run stamps its exact commit;
 `scripts/bench-repro.sh` checks the numbers reproduce).
 
 **123 regions.** The same models on all 41 Romanian counties, the six, and 76 CY-Bench regions in 17 more
@@ -87,7 +87,7 @@ year-clusters: the intervals are indicative only):
 | hotar-hybrid | 81 | 0.509 [0.126, 0.803] | -5.105 [-11.513, -0.904] | 0.704 [0.679, 0.724] |
 | trend | 81 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.617 [0.517, 0.679] |
 
-Pre-season revenue (yield x real price, no-change price forecast) shows the same picture as pre-season yield: skill 0.007-0.012,
+Pre-season revenue (yield x real price, no-change price forecast) shows the same picture as pre-season yield: skill -0.007 to 0.018,
 all intervals contain zero (full table in `BACKTEST.tables.md`).
 
 ## Protocol
