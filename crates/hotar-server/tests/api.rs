@@ -198,7 +198,10 @@ async fn optimize_route_matches_the_shared_core_entry_point() {
         env!("CARGO_MANIFEST_DIR")
     );
     let farm = prepare_farm_json(&std::fs::read_to_string(pack).unwrap()).unwrap();
-    let baseline = vec![RotationStep::new("maize", false), RotationStep::new("soybean", false)];
+    let baseline = vec![
+        RotationStep::new("maize", false),
+        RotationStep::new("soybean", false),
+    ];
     let pool: Vec<String> = ["maize", "soybean", "wheat", "sorghum", "pea", "sunflower"]
         .map(String::from)
         .to_vec();
@@ -223,9 +226,16 @@ async fn optimize_route_matches_the_shared_core_entry_point() {
     assert_eq!(s, StatusCode::OK, "{b}");
     let v: Value = serde_json::from_str(&b).unwrap();
     let want = serde_json::to_value(&ranked).unwrap();
-    assert_eq!(v["ranked"], want, "server ranking differs from optimize_ranked");
+    assert_eq!(
+        v["ranked"], want,
+        "server ranking differs from optimize_ranked"
+    );
     assert_eq!(v["picks"], serde_json::to_value(&picks).unwrap());
     // the leaders carry the stage-2 tail risk on both paths
-    assert!(v["ranked"].as_array().unwrap().iter().any(|r| r["tail"]["cvar95"].is_number()));
+    assert!(v["ranked"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|r| r["tail"]["cvar95"].is_number()));
     assert_eq!(v["picks"].as_array().unwrap().len(), 3);
 }

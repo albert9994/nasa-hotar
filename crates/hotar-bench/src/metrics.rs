@@ -488,11 +488,21 @@ mod tests {
             }
         }
         let years: Vec<i32> = (2006..2026).collect();
-        let a = s.summary_with_ci(&year_resamples(&years, 500, 7)).ci.unwrap();
-        let b = s.summary_with_ci(&year_resamples(&years, 500, 7)).ci.unwrap();
+        let a = s
+            .summary_with_ci(&year_resamples(&years, 500, 7))
+            .ci
+            .unwrap();
+        let b = s
+            .summary_with_ci(&year_resamples(&years, 500, 7))
+            .ci
+            .unwrap();
         assert_eq!(a.skill_vs_trend, b.skill_vs_trend);
         let point = s.summary().skill_vs_trend;
-        assert!(a.skill_vs_trend[0] > 0.8 && a.skill_vs_trend[0] <= point && point <= a.skill_vs_trend[1]);
+        assert!(
+            a.skill_vs_trend[0] > 0.8
+                && a.skill_vs_trend[0] <= point
+                && point <= a.skill_vs_trend[1]
+        );
         // a window keeps only its own years
         assert_eq!(s.window(2023, 2025).n(), 6);
         assert_eq!(s.window(2023, 2025).years(), 3);

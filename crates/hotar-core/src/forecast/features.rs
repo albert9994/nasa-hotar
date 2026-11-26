@@ -25,7 +25,12 @@ pub struct BioFeatures {
 }
 
 /// Extracts the 5 causal biophysical diagnostics for one simulated year.
-pub fn extract_features(farm: &PreparedFarm, crop: &str, year: i32, dt: f64) -> Option<BioFeatures> {
+pub fn extract_features(
+    farm: &PreparedFarm,
+    crop: &str,
+    year: i32,
+    dt: f64,
+) -> Option<BioFeatures> {
     let fao = simulate_season(
         farm,
         crop,

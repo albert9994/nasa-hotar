@@ -373,13 +373,22 @@ mod tests {
             env!("CARGO_MANIFEST_DIR")
         );
         let farm = prepare_farm_json(&std::fs::read_to_string(pack).unwrap()).unwrap();
-        let baseline = vec![RotationStep::new("maize", false), RotationStep::new("soybean", false)];
+        let baseline = vec![
+            RotationStep::new("maize", false),
+            RotationStep::new("soybean", false),
+        ];
         let pool: Vec<String> = ["maize", "soybean", "wheat", "sorghum", "pea", "sunflower"]
             .map(String::from)
             .to_vec();
-        let (opts, weights, constraints) = (SimOptions::default(), Weights::default(), Constraints::default());
-        let via_wasm = optimize_core(&farm, &pool, &opts, &weights, &baseline, &constraints).unwrap();
-        let direct = optimize_ranked(&farm, &pool, &opts, &weights, &baseline, &constraints, None).unwrap();
+        let (opts, weights, constraints) = (
+            SimOptions::default(),
+            Weights::default(),
+            Constraints::default(),
+        );
+        let via_wasm =
+            optimize_core(&farm, &pool, &opts, &weights, &baseline, &constraints).unwrap();
+        let direct =
+            optimize_ranked(&farm, &pool, &opts, &weights, &baseline, &constraints, None).unwrap();
         assert_eq!(
             serde_json::to_string(&via_wasm).unwrap(),
             serde_json::to_string(&direct).unwrap()
@@ -389,6 +398,9 @@ mod tests {
             .map(|p| format!("{}:{}", p.label, hotar_core::rotation_label(&p.rot)))
             .collect();
         assert_eq!(top3.len(), 3);
-        assert!(via_wasm.iter().any(|r| r.tail.is_some()), "stage-2 tail risk reaches the browser too");
+        assert!(
+            via_wasm.iter().any(|r| r.tail.is_some()),
+            "stage-2 tail risk reaches the browser too"
+        );
     }
 }

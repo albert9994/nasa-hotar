@@ -172,7 +172,8 @@ impl QuantModel {
 
 /// The calibrated market model shipped with the app (`apps/web/public/data/quant_params.json`, written by
 /// `pipeline/quant/calibrate.py`), embedded at compile time so the engine's defaults and the file can never differ.
-pub const QUANT_PARAMS_JSON: &str = include_str!("../../../../apps/web/public/data/quant_params.json");
+pub const QUANT_PARAMS_JSON: &str =
+    include_str!("../../../../apps/web/public/data/quant_params.json");
 
 /// Defaults when no model is passed: the measured calibration (World Bank Pink Sheet real annual prices, see
 /// `docs/SCIENCE.md`), i.e. exactly `quant_params.json`.

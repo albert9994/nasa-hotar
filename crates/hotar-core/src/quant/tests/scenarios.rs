@@ -309,12 +309,20 @@ fn parameter_uncertainty_keeps_the_mean_price_near_inflation() {
         ..Default::default()
     };
     let mut m = default_quant_model();
-    assert!(m.n_draws() > 0, "the shipped model carries bootstrap replicates");
+    assert!(
+        m.n_draws() > 0,
+        "the shipped model carries bootstrap replicates"
+    );
     m.inputs.drift = 0.0;
     let sc = resolve_scenario(&f, &o, &c);
     let w = build_worlds(&f, &o, &c, &m, &sc, &years);
     let wheat = CROP_IDS.iter().position(|x| *x == "wheat").unwrap();
-    let p0 = f.meta.prices.get("wheat").copied().unwrap_or(m.crops["wheat"].price_mean);
+    let p0 = f
+        .meta
+        .prices
+        .get("wheat")
+        .copied()
+        .unwrap_or(m.crops["wheat"].price_mean);
     for t in [5usize, 15, 24] {
         let r = w.iter().map(|p| p[t].prices[wheat]).sum::<f64>() / w.len() as f64 / p0;
         assert!((r - 1.0).abs() < 0.05, "year {t}: mean wheat price x{r:.3}");
@@ -683,7 +691,10 @@ fn credit_metrics_pd_and_dscr_monotone_in_debt_service() {
     assert!(ch.pd_5y <= ch.pd_10y && ch.pd_10y <= ch.pd_horizon);
     assert!(ch.pd_horizon > cl.pd_horizon, "{ch:?} vs {cl:?}");
     assert!(cl.dscr_p50.unwrap() > 0.0, "{cl:?}");
-    assert!(ch.dscr_p50.unwrap() < cl.dscr_p50.unwrap(), "{ch:?} vs {cl:?}");
+    assert!(
+        ch.dscr_p50.unwrap() < cl.dscr_p50.unwrap(),
+        "{ch:?} vs {cl:?}"
+    );
     assert!(ch.dscr_p10.unwrap() <= ch.dscr_p50.unwrap());
 }
 
@@ -693,10 +704,18 @@ fn rapeseed_simulates_cleanly_in_fao56_canopy_and_quant() {
     let yr = *f.record_years.last().unwrap();
     let s = crate::season::simulate_season(&f, "rapeseed", yr, &SimOptions::default(), false)
         .expect("fao56 rapeseed");
-    assert!(s.yield_t_ha > 0.5 && s.yield_t_ha < 7.0, "fao56 rapeseed: {}", s.yield_t_ha);
+    assert!(
+        s.yield_t_ha > 0.5 && s.yield_t_ha < 7.0,
+        "fao56 rapeseed: {}",
+        s.yield_t_ha
+    );
     let c = crate::canopy::simulate(&f, "rapeseed", yr, &crate::canopy::CanopyOptions::default())
         .expect("canopy rapeseed");
-    assert!(c.yield_t_ha > 0.5 && c.yield_t_ha < 8.0, "canopy rapeseed: {}", c.yield_t_ha);
+    assert!(
+        c.yield_t_ha > 0.5 && c.yield_t_ha < 8.0,
+        "canopy rapeseed: {}",
+        c.yield_t_ha
+    );
     let q = one(&f, &["wheat", "rapeseed", "maize", "sunflower"], &cfg(320));
     assert!(q.mean_annual.is_finite() && q.cvar95 < q.mean_annual);
 }

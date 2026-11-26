@@ -3,6 +3,7 @@
 //! One crate, three front-ends: `hotar-wasm` (browser / Tauri), `hotar-server` (Axum) and the tests.
 //! All numbers are `f64`; all JSON is camelCase and matches `apps/web/lib/engine/types.ts` exactly.
 
+pub mod canopy;
 pub mod climate;
 pub mod co2;
 pub mod crops;
@@ -20,7 +21,6 @@ pub mod soil;
 pub mod soil_health;
 pub mod stress;
 pub mod validate;
-pub mod canopy;
 
 /// Structured, language-neutral companion of an engine-produced English reason string: a stable `code` plus its
 /// variables (camelCase keys, flattened next to `code`). The UI renders it through i18n and falls back to the English text.
@@ -576,9 +576,11 @@ pub const SCHEMA_MAJOR: i64 = 1;
 pub fn check_schema_version(v: Option<&serde_json::Value>, what: &str) -> Result<()> {
     let major = match v {
         None | Some(serde_json::Value::Null) => return Ok(()),
-        Some(serde_json::Value::Number(n)) => n
-            .as_i64()
-            .or_else(|| n.as_f64().filter(|f| f.is_finite()).map(|f| f.floor() as i64)),
+        Some(serde_json::Value::Number(n)) => n.as_i64().or_else(|| {
+            n.as_f64()
+                .filter(|f| f.is_finite())
+                .map(|f| f.floor() as i64)
+        }),
         Some(serde_json::Value::String(s)) => s
             .trim()
             .split('.')
@@ -753,7 +755,11 @@ impl PreparedFarm {
         if prior.len() < MIN_GWET_NORMAL_YEARS {
             return None;
         }
-        let recent: Vec<i32> = prior.iter().copied().filter(|&y| y >= RECENT_FROM).collect();
+        let recent: Vec<i32> = prior
+            .iter()
+            .copied()
+            .filter(|&y| y >= RECENT_FROM)
+            .collect();
         let used = if recent.len() >= 15 { recent } else { prior };
         let (mut gs, mut gc) = (0.0_f64, 0.0_f64);
         for y in &used {

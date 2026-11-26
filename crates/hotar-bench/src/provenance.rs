@@ -59,8 +59,11 @@ fn git_sha(repo_root: &Path) -> String {
         return "unknown".into();
     };
     // only tracked files count: untracked scratch files do not change what produced the numbers
-    let dirty = git(repo_root, &["status", "--porcelain", "--untracked-files=no"])
-        .is_some_and(|s| !s.is_empty());
+    let dirty = git(
+        repo_root,
+        &["status", "--porcelain", "--untracked-files=no"],
+    )
+    .is_some_and(|s| !s.is_empty());
     if dirty {
         format!("{sha}-dirty")
     } else {

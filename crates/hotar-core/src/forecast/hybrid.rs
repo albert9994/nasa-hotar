@@ -159,8 +159,7 @@ pub fn forecast_hybrid(
 
     // 5. Exact closed-form Leave-One-Out conformal residuals (Allen PRESS / Jackknife+ style)
     let loo_res = loo_residuals(&x_reg, &y_reg_z, &w_reg, &a_inv, sy_reg);
-    let k_eos =
-        inflation(loo_res.len(), 3) * (1.0 + params.k_eos_c / loo_res.len().max(4) as f64);
+    let k_eos = inflation(loo_res.len(), 3) * (1.0 + params.k_eos_c / loo_res.len().max(4) as f64);
     let k_prob = inflation(loo_res.len(), 2);
     let t = trend.at(year);
 

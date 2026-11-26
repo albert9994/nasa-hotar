@@ -64,7 +64,12 @@ pub(super) fn path_weights(sc: &Scenario, worlds: &[Vec<WorldYear>]) -> Vec<f64>
 }
 
 /// Weighted headline statistics of the paths `lo..hi`: (mean annual, VaR95, CVaR95, P(ruin)).
-pub(super) fn headline(pn: &PathNets, ruined: &[bool], lo: usize, hi: usize) -> (f64, f64, f64, f64) {
+pub(super) fn headline(
+    pn: &PathNets,
+    ruined: &[bool],
+    lo: usize,
+    hi: usize,
+) -> (f64, f64, f64, f64) {
     let ny = pn.n_years;
     let v = &pn.nets[lo * ny..hi * ny];
     let w = pn.year_weights(lo, hi);

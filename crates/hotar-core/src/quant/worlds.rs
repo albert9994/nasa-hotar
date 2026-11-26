@@ -43,7 +43,11 @@ pub(super) struct Scenario {
     pub(super) hist_years: Vec<i32>,
 }
 
-pub(super) fn resolve_scenario(farm: &PreparedFarm, opts: &SimOptions, cfg: &QuantConfig) -> Scenario {
+pub(super) fn resolve_scenario(
+    farm: &PreparedFarm,
+    opts: &SimOptions,
+    cfg: &QuantConfig,
+) -> Scenario {
     let series = farm.scenario_series(cfg.ssp.as_str());
     let models = farm.scenario_models(cfg.ssp.as_str());
     let mut shapes = Vec::new();
@@ -616,7 +620,8 @@ impl WorldCtx<'_> {
         if self.pp_draws.is_empty() {
             return &self.pp;
         }
-        let mut r = ChaCha8Rng::seed_from_u64(mix(self.cfg.seed ^ PARAM_DRAW_SALT, path_idx as u64));
+        let mut r =
+            ChaCha8Rng::seed_from_u64(mix(self.cfg.seed ^ PARAM_DRAW_SALT, path_idx as u64));
         &self.pp_draws[r.random_range(0..self.pp_draws.len())]
     }
 }
@@ -766,7 +771,11 @@ pub(super) fn build_worlds(
 ) -> Vec<Vec<WorldYear>> {
     let n_paths = cfg.paths.clamp(10, MAX_PATHS);
     let nu = cfg.t_df.clamp(3.0, 60.0);
-    let n_draws = if cfg.param_uncertainty { model.n_draws() } else { 0 };
+    let n_draws = if cfg.param_uncertainty {
+        model.n_draws()
+    } else {
+        0
+    };
     let pp_draws = if n_draws > 0 {
         draw_price_params(farm, opts, model, nu, n_draws)
     } else {

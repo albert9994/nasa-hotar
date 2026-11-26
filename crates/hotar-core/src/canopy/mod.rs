@@ -463,7 +463,8 @@ pub fn simulate_with(
         let cvf = 1.0 / ((fl / p.cvl + fs / p.cvs + fo / p.cvo) * (1.0 - fr) + fr / p.cvr);
         let dmi = cvf * asrc;
         let admi = (1.0 - fr) * dmi;
-        let (grrt, grlv, grst, mut grso) = (fr * dmi, fl * admi, fs * admi, fo * admi * sink_factor);
+        let (grrt, grlv, grst, mut grso) =
+            (fr * dmi, fl * admi, fs * admi, fo * admi * sink_factor);
         // Pre-anthesis stem soluble-carbohydrate remobilisation during grain fill (Blum 1998; Asseng & van Herwaarden
         // 2003): up to 22 % of anthesis stem mass buffers post-anthesis water/heat deficits.
         if dvs >= 1.0 && !stem_reserve_init {
@@ -827,7 +828,8 @@ mod tests {
         .unwrap();
         let normal = simulate(&iowa, "maize", 2018, &CanopyOptions::default()).unwrap();
         assert!(
-            wet.excess_water_mm > normal.excess_water_mm && wet.waterlog_days >= normal.waterlog_days,
+            wet.excess_water_mm > normal.excess_water_mm
+                && wet.waterlog_days >= normal.waterlog_days,
             "wet {:?} vs normal {:?}",
             wet,
             normal

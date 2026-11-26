@@ -36,7 +36,9 @@ impl RateLimiter {
     /// Records a hit without checking the limit (a call that is part of an already admitted request, e.g. the judge).
     pub fn charge(&self, key: &str) {
         if let Ok(mut map) = self.hits.lock() {
-            map.entry(key.to_string()).or_default().push_back(Instant::now());
+            map.entry(key.to_string())
+                .or_default()
+                .push_back(Instant::now());
         }
     }
 

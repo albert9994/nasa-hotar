@@ -35,12 +35,21 @@ struct Resp {
     body: String,
 }
 
-async fn send(state: &AppState, method: &str, uri: &str, headers: &[(&str, &str)], body: Body) -> Resp {
+async fn send(
+    state: &AppState,
+    method: &str,
+    uri: &str,
+    headers: &[(&str, &str)],
+    body: Body,
+) -> Resp {
     let mut req = Request::builder().method(method).uri(uri);
     for (k, v) in headers {
         req = req.header(*k, *v);
     }
-    let res = app(state.clone()).oneshot(req.body(body).unwrap()).await.unwrap();
+    let res = app(state.clone())
+        .oneshot(req.body(body).unwrap())
+        .await
+        .unwrap();
     let (status, headers) = (res.status(), res.headers().clone());
     let bytes = res.into_body().collect().await.unwrap().to_bytes();
     Resp {
@@ -80,7 +89,12 @@ async fn embedded_requires_the_token() {
 #[tokio::test]
 async fn embedded_rejects_foreign_hosts_even_with_the_token() {
     let st = embedded();
-    for host in ["evil.example", "evil.example:8788", "127.0.0.1:9999", "127.0.0.1"] {
+    for host in [
+        "evil.example",
+        "evil.example:8788",
+        "127.0.0.1:9999",
+        "127.0.0.1",
+    ] {
         let r = get_health(&st, &[("host", host), (TOKEN_HEADER, TOKEN)]).await;
         assert_eq!(r.status, StatusCode::FORBIDDEN, "host {host}");
     }
@@ -125,7 +139,10 @@ async fn embedded_preflight_is_limited_to_tauri_origins_and_allows_the_token_hea
                     ("host", "127.0.0.1:8788"),
                     ("origin", origin),
                     ("access-control-request-method", "POST"),
-                    ("access-control-request-headers", "content-type,x-hotar-token"),
+                    (
+                        "access-control-request-headers",
+                        "content-type,x-hotar-token",
+                    ),
                 ],
                 Body::empty(),
             )
@@ -139,8 +156,14 @@ async fn embedded_preflight_is_limited_to_tauri_origins_and_allows_the_token_hea
         bad.headers
     );
     let good = pre("tauri://localhost").await;
-    assert_eq!(good.headers["access-control-allow-origin"], "tauri://localhost");
-    let allowed = good.headers["access-control-allow-headers"].to_str().unwrap().to_lowercase();
+    assert_eq!(
+        good.headers["access-control-allow-origin"],
+        "tauri://localhost"
+    );
+    let allowed = good.headers["access-control-allow-headers"]
+        .to_str()
+        .unwrap()
+        .to_lowercase();
     assert!(allowed.contains("x-hotar-token"), "{allowed}");
     assert_ne!(good.headers["access-control-allow-origin"], "*");
 }
@@ -152,9 +175,17 @@ async fn embedded_dev_origin_can_be_added_and_nothing_else() {
         port: PORT,
         extra_origins: vec!["http://localhost:1420/".into()],
     });
-    let h = [("host", "127.0.0.1:8788"), (TOKEN_HEADER, TOKEN), ("origin", "http://localhost:1420")];
+    let h = [
+        ("host", "127.0.0.1:8788"),
+        (TOKEN_HEADER, TOKEN),
+        ("origin", "http://localhost:1420"),
+    ];
     assert_eq!(get_health(&st, &h).await.status, StatusCode::OK);
-    let h = [("host", "127.0.0.1:8788"), (TOKEN_HEADER, TOKEN), ("origin", "http://localhost:3000")];
+    let h = [
+        ("host", "127.0.0.1:8788"),
+        (TOKEN_HEADER, TOKEN),
+        ("origin", "http://localhost:3000"),
+    ];
     assert_eq!(get_health(&st, &h).await.status, StatusCode::FORBIDDEN);
 }
 
@@ -163,11 +194,19 @@ async fn embedded_dev_origin_can_be_added_and_nothing_else() {
 struct Counting(AtomicUsize);
 
 impl LlmClient for Counting {
-    fn stream(&self, _m: Vec<ChatMessage>, _o: ChatOpts) -> BoxFuture<'_, Result<TokenStream, LlmError>> {
+    fn stream(
+        &self,
+        _m: Vec<ChatMessage>,
+        _o: ChatOpts,
+    ) -> BoxFuture<'_, Result<TokenStream, LlmError>> {
         self.0.fetch_add(1, Ordering::SeqCst);
         Box::pin(async { Err(LlmError::Unavailable("test".into())) })
     }
-    fn complete(&self, _m: Vec<ChatMessage>, _o: ChatOpts) -> BoxFuture<'_, Result<String, LlmError>> {
+    fn complete(
+        &self,
+        _m: Vec<ChatMessage>,
+        _o: ChatOpts,
+    ) -> BoxFuture<'_, Result<String, LlmError>> {
         self.0.fetch_add(1, Ordering::SeqCst);
         Box::pin(async { Ok(r#"{"delta":0,"reason":"fine","confidence":"low"}"#.to_string()) })
     }
@@ -198,13 +237,20 @@ async fn a_web_page_without_the_token_cannot_burn_the_llm_quota() {
             &st,
             "POST",
             path,
-            &[("host", "127.0.0.1:8788"), ("content-type", "application/json")],
+            &[
+                ("host", "127.0.0.1:8788"),
+                ("content-type", "application/json"),
+            ],
             body(),
         )
         .await;
         assert_eq!(r.status, StatusCode::UNAUTHORIZED, "{path}");
     }
-    assert_eq!(llm.0.load(Ordering::SeqCst), 0, "no model call without the token");
+    assert_eq!(
+        llm.0.load(Ordering::SeqCst),
+        0,
+        "no model call without the token"
+    );
 }
 
 // ---------- standalone ----------
@@ -213,17 +259,29 @@ async fn a_web_page_without_the_token_cannot_burn_the_llm_quota() {
 async fn standalone_cors_defaults_to_local_origins_not_any() {
     let st = AppState::new(dirs());
     let ok = get_health(&st, &[("origin", "http://localhost:3000")]).await;
-    assert_eq!(ok.headers["access-control-allow-origin"], "http://localhost:3000");
+    assert_eq!(
+        ok.headers["access-control-allow-origin"],
+        "http://localhost:3000"
+    );
     let evil = get_health(&st, &[("origin", "https://evil.example")]).await;
-    assert_eq!(evil.status, StatusCode::OK, "standalone has no token; CORS only stops browsers reading");
+    assert_eq!(
+        evil.status,
+        StatusCode::OK,
+        "standalone has no token; CORS only stops browsers reading"
+    );
     assert!(evil.headers.get("access-control-allow-origin").is_none());
 }
 
 #[tokio::test]
 async fn standalone_cors_is_configurable_and_any_is_opt_in() {
-    let st = AppState::new(dirs()).with_cors(CorsPolicy::parse("https://app.example.com/, https://b.example"));
+    let st = AppState::new(dirs()).with_cors(CorsPolicy::parse(
+        "https://app.example.com/, https://b.example",
+    ));
     let a = get_health(&st, &[("origin", "https://app.example.com")]).await;
-    assert_eq!(a.headers["access-control-allow-origin"], "https://app.example.com");
+    assert_eq!(
+        a.headers["access-control-allow-origin"],
+        "https://app.example.com"
+    );
     let none = get_health(&st, &[("origin", "http://localhost:3000")]).await;
     assert!(none.headers.get("access-control-allow-origin").is_none());
     let any = AppState::new(dirs()).with_cors(CorsPolicy::parse("*"));
@@ -240,11 +298,32 @@ async fn bodies_over_1_mib_get_413() {
     assert_eq!(MAX_BODY_BYTES, 1024 * 1024);
     let st = AppState::new(dirs());
     for (label, headers) in [
-        ("chunked / no length", vec![("content-type", "application/json")]),
-        ("with content-length", vec![("content-type", "application/json"), ("content-length", "2097200")]),
+        (
+            "chunked / no length",
+            vec![("content-type", "application/json")],
+        ),
+        (
+            "with content-length",
+            vec![
+                ("content-type", "application/json"),
+                ("content-length", "2097200"),
+            ],
+        ),
     ] {
-        let r = send(&st, "POST", "/api/simulate", &headers, Body::from(big_json(2 * 1024 * 1024))).await;
-        assert_eq!(r.status, StatusCode::PAYLOAD_TOO_LARGE, "{label}: {}", r.body);
+        let r = send(
+            &st,
+            "POST",
+            "/api/simulate",
+            &headers,
+            Body::from(big_json(2 * 1024 * 1024)),
+        )
+        .await;
+        assert_eq!(
+            r.status,
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "{label}: {}",
+            r.body
+        );
     }
     // the embedded server has the same limit
     let em = embedded();
@@ -252,7 +331,11 @@ async fn bodies_over_1_mib_get_413() {
         &em,
         "POST",
         "/api/explain",
-        &[("host", "127.0.0.1:8788"), (TOKEN_HEADER, TOKEN), ("content-type", "application/json")],
+        &[
+            ("host", "127.0.0.1:8788"),
+            (TOKEN_HEADER, TOKEN),
+            ("content-type", "application/json"),
+        ],
         Body::from(big_json(2 * 1024 * 1024)),
     )
     .await;
@@ -277,7 +360,9 @@ async fn http_paths_are_capped_at_10k() {
         "POST",
         "/api/stress",
         &[("content-type", "application/json")],
-        Body::from(json!({ "farmId": "iowa", "kind": "quant", "params": { "paths": 10_001 } }).to_string()),
+        Body::from(
+            json!({ "farmId": "iowa", "kind": "quant", "params": { "paths": 10_001 } }).to_string(),
+        ),
     )
     .await;
     assert_eq!(r.status, StatusCode::BAD_REQUEST, "{}", r.body);
@@ -304,7 +389,10 @@ async fn rate_limit_key_is_the_rightmost_trusted_forwarded_hop() {
                 &st,
                 "POST",
                 "/api/score",
-                &[("content-type", "application/json"), ("x-forwarded-for", &xff)],
+                &[
+                    ("content-type", "application/json"),
+                    ("x-forwarded-for", &xff),
+                ],
                 Body::from(json!({ "farmId": "iowa", "lang": lang }).to_string()),
             )
             .await;
@@ -321,14 +409,19 @@ async fn rate_limit_key_is_the_rightmost_trusted_forwarded_hop() {
     let first = post(&st, "en", "spoof-1, 203.0.113.7").await;
     assert!(!first["llm"].is_null(), "first call is within quota");
     let spoofed = post(&st, "ro", "spoof-2, 203.0.113.7").await;
-    assert!(spoofed["llm"].is_null(), "same rightmost hop -> same client -> over quota");
+    assert!(
+        spoofed["llm"].is_null(),
+        "same rightmost hop -> same client -> over quota"
+    );
     // a different client behind the proxy has its own quota
     let other = post(&st, "fr", "spoof-1, 198.51.100.9").await;
     assert!(!other["llm"].is_null());
     assert_eq!(llm.0.load(Ordering::SeqCst), 2);
 
     // without trusted hops the header is ignored entirely: every request is the same "unknown" peer here
-    let st0 = AppState::new(dirs()).with_llm(Arc::new(Counting::default())).with_rate_limit(1);
+    let st0 = AppState::new(dirs())
+        .with_llm(Arc::new(Counting::default()))
+        .with_rate_limit(1);
     assert!(!post(&st0, "en", "a").await["llm"].is_null());
     assert!(post(&st0, "ro", "b").await["llm"].is_null());
 }
@@ -359,9 +452,18 @@ async fn saturated_gate_answers_503_and_a_slow_request_times_out() {
         Body::from(json!({ "farmId": "iowa" }).to_string()),
     )
     .await;
-    assert_eq!(shed.status, StatusCode::SERVICE_UNAVAILABLE, "{}", shed.body);
+    assert_eq!(
+        shed.status,
+        StatusCode::SERVICE_UNAVAILABLE,
+        "{}",
+        shed.body
+    );
     let first = heavy.await.unwrap();
-    assert_eq!(first.status, StatusCode::OK, "the admitted request still completes");
+    assert_eq!(
+        first.status,
+        StatusCode::OK,
+        "the admitted request still completes"
+    );
     // after it finished the permit is back
     let again = send(
         &st,

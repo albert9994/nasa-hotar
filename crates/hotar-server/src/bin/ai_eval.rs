@@ -28,8 +28,15 @@ fn main() {
         }
     }
     if generate {
-        match eval::generate(&eval::default_packs_dir()).and_then(|f| eval::write(&dir, &f).map(|()| f)) {
-            Ok(f) => eprintln!("wrote {} sheets and {} candidates to {}", f.sheets.len(), f.candidates.len(), dir.display()),
+        match eval::generate(&eval::default_packs_dir())
+            .and_then(|f| eval::write(&dir, &f).map(|()| f))
+        {
+            Ok(f) => eprintln!(
+                "wrote {} sheets and {} candidates to {}",
+                f.sheets.len(),
+                f.candidates.len(),
+                dir.display()
+            ),
             Err(e) => {
                 eprintln!("generate failed: {e}");
                 std::process::exit(1);
@@ -43,9 +50,15 @@ fn main() {
             std::process::exit(1);
         }
     };
-    let reports: Vec<_> = Verifier::ALL.iter().map(|v| eval::evaluate(&fixtures, *v)).collect();
+    let reports: Vec<_> = Verifier::ALL
+        .iter()
+        .map(|v| eval::evaluate(&fixtures, *v))
+        .collect();
     if json {
-        println!("{}", serde_json::to_string_pretty(&reports).unwrap_or_default());
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&reports).unwrap_or_default()
+        );
     } else {
         print!("{}", eval::format_reports(&reports));
     }
@@ -56,7 +69,10 @@ fn main() {
         fail = true;
     }
     if let Some(m) = max_fp.filter(|m| best.false_positive_rate() > *m) {
-        eprintln!("FAIL: false-positive rate {:.3} > {m}", best.false_positive_rate());
+        eprintln!(
+            "FAIL: false-positive rate {:.3} > {m}",
+            best.false_positive_rate()
+        );
         fail = true;
     }
     if fail {

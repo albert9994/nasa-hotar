@@ -24,7 +24,10 @@ struct Region {
 }
 
 fn data() -> PathBuf {
-    PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../apps/web/public/data"))
+    PathBuf::from(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/web/public/data"
+    ))
 }
 
 fn load(id: &str) -> Region {
@@ -63,7 +66,12 @@ fn load(id: &str) -> Region {
             }
         }
     }
-    Region { id: id.into(), farm, observed, ndvi }
+    Region {
+        id: id.into(),
+        farm,
+        observed,
+        ndvi,
+    }
 }
 
 /// Memo of the feature bundles (deterministic per key), shared by all cases of the test.
@@ -72,7 +80,12 @@ struct Memo(Mutex<HashMap<Key, Option<BioFeatures>>>);
 
 impl FeatureSource for Memo {
     fn features(&self, s: &Series, crop: &str, year: i32, dt: f64) -> Option<BioFeatures> {
-        let key = (s.id.to_string(), crop.to_string(), year, (dt * 100.0).round() as i32);
+        let key = (
+            s.id.to_string(),
+            crop.to_string(),
+            year,
+            (dt * 100.0).round() as i32,
+        );
         if let Some(v) = self.0.lock().unwrap().get(&key) {
             return *v;
         }
@@ -94,13 +107,22 @@ fn fnv(bits: impl IntoIterator<Item = u64>) -> u64 {
 }
 
 fn series_of<'a>(r: &'a Region, crop: &str) -> Option<Series<'a>> {
-    Some(Series { id: &r.id, farm: &r.farm, observed: r.observed.get(crop)?, ndvi: &r.ndvi })
+    Some(Series {
+        id: &r.id,
+        farm: &r.farm,
+        observed: r.observed.get(crop)?,
+        ndvi: &r.ndvi,
+    })
 }
 
 fn params(i: usize) -> HybridParams {
     match i {
         0 => HybridParams::default(),
-        _ => HybridParams { alpha_pool: 40.0, alpha_reg: 24.0, k_eos_c: 0.0 },
+        _ => HybridParams {
+            alpha_pool: 40.0,
+            alpha_reg: 24.0,
+            k_eos_c: 0.0,
+        },
     }
 }
 
@@ -168,18 +190,36 @@ fn the_hybrid_forecast_is_bit_identical_to_the_recorded_golden() {
         let target = regions.iter().find(|r| r.id == id).unwrap();
         let target_s = series_of(target, crop).unwrap();
         let peers: Vec<Series> = regions.iter().filter_map(|r| series_of(r, crop)).collect();
-        let train: BTreeMap<i32, f64> =
-            target.observed[crop].range(..y).map(|(k, v)| (*k, *v)).collect();
+        let train: BTreeMap<i32, f64> = target.observed[crop]
+            .range(..y)
+            .map(|(k, v)| (*k, *v))
+            .collect();
         let trend = fit_trend(&train, y);
         let task_k = match task {
             "eos" => ForecastTask::EndOfSeason,
             "in" => ForecastTask::InSeason,
             _ => ForecastTask::PreSeason,
         };
-        let f = forecast_hybrid(&memo, &params(pi), &target_s, &peers, &trend, Query { crop, year: y, task: task_k })
-            .unwrap_or_else(|| panic!("no forecast {id} {crop} {y} {task}"));
-        let got = fnv(std::iter::once(f.point.to_bits()).chain(f.members.iter().map(|v| v.to_bits())));
+        let f = forecast_hybrid(
+            &memo,
+            &params(pi),
+            &target_s,
+            &peers,
+            &trend,
+            Query {
+                crop,
+                year: y,
+                task: task_k,
+            },
+        )
+        .unwrap_or_else(|| panic!("no forecast {id} {crop} {y} {task}"));
+        let got =
+            fnv(std::iter::once(f.point.to_bits()).chain(f.members.iter().map(|v| v.to_bits())));
         assert_eq!(f.members.len(), n, "{id} {crop} {y} {task} ensemble size");
-        assert_eq!(got, hash, "{id} {crop} {y} {task} params#{pi}: forecast changed (point {})", f.point);
+        assert_eq!(
+            got, hash,
+            "{id} {crop} {y} {task} params#{pi}: forecast changed (point {})",
+            f.point
+        );
     }
 }

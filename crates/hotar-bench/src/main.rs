@@ -65,8 +65,9 @@ fn main() {
         load_regions(&data)
     };
     let (mut regions, region_report) = loaded.unwrap_or_else(|e| fail(e));
-    let (prices, price_report) = PriceTable::load(&root.join("pipeline/quant/data/pinksheet_annual.json"))
-        .unwrap_or_else(|e| fail(e));
+    let (prices, price_report) =
+        PriceTable::load(&root.join("pipeline/quant/data/pinksheet_annual.json"))
+            .unwrap_or_else(|e| fail(e));
     if !flag("--quiet-load") {
         for (what, r) in [("regions", &region_report), ("prices", &price_report)] {
             for l in r.lines() {
@@ -92,9 +93,8 @@ fn main() {
                     for (&y, &ov) in obs {
                         let f = fao56(&r.farm, crop, y, 0.0).unwrap_or(0.0);
                         let c = canopy::simulate(&r.farm, crop, y, &CanopyOptions::default()).ok();
-                        let (cy, ant, mat, tr, vpd, hd, wl, exc) = c.map_or(
-                            (0.0, 0, 0, 0.0, 0.0, 0, 0, 0.0),
-                            |c| {
+                        let (cy, ant, mat, tr, vpd, hd, wl, exc) =
+                            c.map_or((0.0, 0, 0, 0.0, 0.0, 0, 0, 0.0), |c| {
                                 let tr = if c.potential_transpiration > 1.0 {
                                     c.transpiration / c.potential_transpiration
                                 } else {
@@ -110,8 +110,7 @@ fn main() {
                                     c.waterlog_days,
                                     c.excess_water_mm,
                                 )
-                            },
-                        );
+                            });
                         println!(
                             "  {y}  {ov:5.2}  {f:5.2}  {cy:5.2}  {ant:3}  {mat:3}   {tr:4.2}   {vpd:4.2}  {hd:3}   {wl:3}  {exc:6.1}"
                         );

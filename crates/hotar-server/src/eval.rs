@@ -76,13 +76,18 @@ pub fn default_packs_dir() -> std::path::PathBuf {
 }
 
 pub fn load(dir: &Path) -> Result<Fixtures, String> {
-    let read = |n: &str| std::fs::read_to_string(dir.join(n)).map_err(|e| format!("{}: {e}", dir.join(n).display()));
-    let sheets: SheetsFile = serde_json::from_str(&read(SHEETS_FILE)?).map_err(|e| format!("{SHEETS_FILE}: {e}"))?;
+    let read = |n: &str| {
+        std::fs::read_to_string(dir.join(n)).map_err(|e| format!("{}: {e}", dir.join(n).display()))
+    };
+    let sheets: SheetsFile =
+        serde_json::from_str(&read(SHEETS_FILE)?).map_err(|e| format!("{SHEETS_FILE}: {e}"))?;
     let candidates = read(CANDIDATES_FILE)?
         .lines()
         .filter(|l| !l.trim().is_empty())
         .enumerate()
-        .map(|(i, l)| serde_json::from_str(l).map_err(|e| format!("{CANDIDATES_FILE}:{}: {e}", i + 1)))
+        .map(|(i, l)| {
+            serde_json::from_str(l).map_err(|e| format!("{CANDIDATES_FILE}:{}: {e}", i + 1))
+        })
         .collect::<Result<Vec<Candidate>, _>>()?;
     Ok(Fixtures {
         sheets: sheets.sheets,
@@ -133,10 +138,12 @@ impl Verifier {
 /// Indices of the sentences of `answer` the verifier flags (disclaimers are never flagged).
 fn flagged(v: Verifier, sheet: &FactSheet, answer: &str) -> Vec<(usize, String)> {
     match v {
-        Verifier::Numbers | Verifier::Cited => deterministic_problems(sheet, answer, v == Verifier::Cited)
-            .into_iter()
-            .map(|(i, s, _)| (i, s))
-            .collect(),
+        Verifier::Numbers | Verifier::Cited => {
+            deterministic_problems(sheet, answer, v == Verifier::Cited)
+                .into_iter()
+                .map(|(i, s, _)| (i, s))
+                .collect()
+        }
         Verifier::Legacy => {
             let mut allowed = allowed_numbers(sheet);
             allowed.extend([1.0, 2.0, 3.0]);
@@ -222,7 +229,8 @@ pub fn evaluate(f: &Fixtures, v: Verifier) -> Report {
             if !hits.is_empty() {
                 r.false_positive_answers += 1;
                 if r.false_positive_examples.len() < 8 {
-                    r.false_positive_examples.push((c.id.clone(), hits[0].1.clone()));
+                    r.false_positive_examples
+                        .push((c.id.clone(), hits[0].1.clone()));
                 }
             }
         } else {
@@ -275,7 +283,10 @@ pub fn format_reports(reports: &[Report]) -> String {
     let kinds: Vec<&String> = first.by_kind.keys().collect();
     s.push_str(&format!("{:<20}", "kind"));
     for r in reports {
-        s.push_str(&format!(" {:>16}", r.verifier.split(' ').next().unwrap_or("")));
+        s.push_str(&format!(
+            " {:>16}",
+            r.verifier.split(' ').next().unwrap_or("")
+        ));
     }
     s.push('\n');
     for k in kinds {
@@ -321,7 +332,9 @@ impl Rng {
 /// Number text the way a farmer would see it: RO `1.234,5`, EN `1234.5` or `1,234.5`.
 fn fmt(v: f64, dec: usize, ro: bool, rng: &mut Rng) -> String {
     let plain = format!("{:.*}", dec, v.abs());
-    let (int, frac) = plain.split_once('.').map_or((plain.as_str(), ""), |(a, b)| (a, b));
+    let (int, frac) = plain
+        .split_once('.')
+        .map_or((plain.as_str(), ""), |(a, b)| (a, b));
     let sep = if ro {
         Some('.')
     } else if rng.next().is_multiple_of(3) {
@@ -343,7 +356,11 @@ fn fmt(v: f64, dec: usize, ro: bool, rng: &mut Rng) -> String {
         _ => int.to_string(),
     };
     let point = if ro { ',' } else { '.' };
-    let sign = if v < 0.0 && plain.chars().any(|c| c.is_ascii_digit() && c != '0') { "-" } else { "" };
+    let sign = if v < 0.0 && plain.chars().any(|c| c.is_ascii_digit() && c != '0') {
+        "-"
+    } else {
+        ""
+    };
     if frac.is_empty() {
         format!("{sign}{grouped}")
     } else {
@@ -376,7 +393,11 @@ struct Vals {
 fn vals(s: &FactSheet, ro: bool, rng: &mut Rng) -> Vals {
     let signed = |v: f64, rng: &mut Rng| {
         let t = fmt(v, 1, ro, rng);
-        if v > 0.0 { format!("+{t}") } else { t }
+        if v > 0.0 {
+            format!("+{t}")
+        } else {
+            t
+        }
     };
     Vals {
         farm: s.farm.name.clone(),
@@ -392,7 +413,11 @@ fn vals(s: &FactSheet, ro: bool, rng: &mut Rng) -> Vals {
         soil: fmt(s.soil.score, 1, ro, rng),
         carbon: fmt(s.soil.carbon_trend_pct_yr, 2, ro, rng),
         erosion: fmt(s.soil.erosion_t_ha_yr, 2, ro, rng),
-        ero_unit: if ro { "t/ha/an".into() } else { "t/ha/yr".into() },
+        ero_unit: if ro {
+            "t/ha/an".into()
+        } else {
+            "t/ha/yr".into()
+        },
         why: s.worst_year_why.first().cloned(),
         alt: s.alternatives.first().map(|a| {
             (
@@ -427,19 +452,35 @@ enum Sent {
 
 fn sentence(id: Sent, v: &Vals, ro: bool) -> Option<String> {
     Some(match (id, ro) {
-        (Sent::Farm, false) => format!("On {} the {} rotation had {} bad years in the record.", v.farm, v.rotation, v.bad_years),
-        (Sent::Farm, true) => format!("La {} rotația {} a avut {} ani proști în istoric.", v.farm, v.rotation, v.bad_years),
+        (Sent::Farm, false) => format!(
+            "On {} the {} rotation had {} bad years in the record.",
+            v.farm, v.rotation, v.bad_years
+        ),
+        (Sent::Farm, true) => format!(
+            "La {} rotația {} a avut {} ani proști în istoric.",
+            v.farm, v.rotation, v.bad_years
+        ),
         (Sent::Net, false) => format!("Average net income was {} {}.", v.mean_net, v.net_unit),
         (Sent::Net, true) => format!("Venitul net mediu a fost de {} {}.", v.mean_net, v.net_unit),
         (Sent::Worst, false) => format!("The worst season was {}.", v.worst_year),
         (Sent::Worst, true) => format!("Cel mai slab sezon a fost {}.", v.worst_year),
         (Sent::Margin, false) => format!(
             "The adaptation margin is {} {} and the farm tolerates {}% {} rain.",
-            v.d_t, v.t_unit, v.rain, if v.rain_less { "less" } else { "more" }
+            v.d_t,
+            v.t_unit,
+            v.rain,
+            if v.rain_less { "less" } else { "more" }
         ),
         (Sent::Margin, true) => format!(
             "Marja de adaptare este de {} {} iar ferma suportă cu {}% {} ploaie.",
-            v.d_t, v.t_unit, v.rain, if v.rain_less { "mai puțină" } else { "mai multă" }
+            v.d_t,
+            v.t_unit,
+            v.rain,
+            if v.rain_less {
+                "mai puțină"
+            } else {
+                "mai multă"
+            }
         ),
         (Sent::Soil, false) => format!(
             "Soil score is {}, with a carbon trend of {}%/yr and erosion of {} {}.",
@@ -471,7 +512,14 @@ fn sentence(id: Sent, v: &Vals, ro: bool) -> Option<String> {
 }
 
 const PHRASING_A: [Sent; 5] = [Sent::Farm, Sent::Net, Sent::Worst, Sent::Margin, Sent::Soil];
-const PHRASING_B: [Sent; 6] = [Sent::Net, Sent::Why, Sent::Alt, Sent::Quant, Sent::Margin, Sent::Soil];
+const PHRASING_B: [Sent; 6] = [
+    Sent::Net,
+    Sent::Why,
+    Sent::Alt,
+    Sent::Quant,
+    Sent::Margin,
+    Sent::Soil,
+];
 
 fn disclaimer(ro: bool) -> &'static str {
     if ro {
@@ -481,7 +529,12 @@ fn disclaimer(ro: bool) -> &'static str {
     }
 }
 
-fn compose(plan: &[Sent], v: &Vals, ro: bool, extra: Option<&str>) -> (String, Vec<(Sent, String)>) {
+fn compose(
+    plan: &[Sent],
+    v: &Vals,
+    ro: bool,
+    extra: Option<&str>,
+) -> (String, Vec<(Sent, String)>) {
     let parts: Vec<(Sent, String)> = plan
         .iter()
         .filter_map(|&id| sentence(id, v, ro).map(|t| (id, t)))
@@ -537,16 +590,28 @@ fn inject(
                 y += 1.0;
             }
             v.worst_year = format!("{y:.0}");
-            target = if plan.contains(&Sent::Worst) { Sent::Worst } else { Sent::Net };
+            target = if plan.contains(&Sent::Worst) {
+                Sent::Worst
+            } else {
+                Sent::Net
+            };
             if target == Sent::Net {
                 // phrasing B has no year sentence: state it in the net sentence's place
-                extra = Some(if ro { format!("Cel mai slab sezon a fost {}.", v.worst_year) } else { format!("The worst season was {}.", v.worst_year) });
+                extra = Some(if ro {
+                    format!("Cel mai slab sezon a fost {}.", v.worst_year)
+                } else {
+                    format!("The worst season was {}.", v.worst_year)
+                });
             }
         }
         "decimal_shift" => {
             // the decimal comma / point moved: the value is 10x (or 1/10) of the sheet's
             let base = sheet.margin.d_t;
-            let (x, which) = if base.abs() >= 0.1 { (base * 10.0, Sent::Margin) } else { (sheet.soil.score * 10.0, Sent::Soil) };
+            let (x, which) = if base.abs() >= 0.1 {
+                (base * 10.0, Sent::Margin)
+            } else {
+                (sheet.soil.score * 10.0, Sent::Soil)
+            };
             let mut x = x;
             while !absent(&allowed, x) {
                 x += 0.7;
@@ -569,8 +634,15 @@ fn inject(
                 "Asigurarea ar plăti 412 $/ha după o secetă.",
                 "Prețurile ar trebui să crească cu 37% până în 2030.",
             ];
-            let t = if ro { pool_ro[salt % 3] } else { pool_en[salt % 3] };
-            if !hotar_core::explain::parse_numbers_from_str(t).iter().all(|&n| absent(&allowed, n)) {
+            let t = if ro {
+                pool_ro[salt % 3]
+            } else {
+                pool_en[salt % 3]
+            };
+            if !hotar_core::explain::parse_numbers_from_str(t)
+                .iter()
+                .all(|&n| absent(&allowed, n))
+            {
                 return None;
             }
             extra = Some(t.to_string());
@@ -592,9 +664,15 @@ fn inject(
         },
         "wrong_crop" => {
             let t = if ro {
-                ["Ia în calcul sfecla de zahăr pe o parte din teren.", "Bumbacul ar putea înlocui un an din rotație."][salt % 2]
+                [
+                    "Ia în calcul sfecla de zahăr pe o parte din teren.",
+                    "Bumbacul ar putea înlocui un an din rotație.",
+                ][salt % 2]
             } else {
-                ["Consider planting sugar beet on part of the field.", "Cotton could replace one year of the rotation."][salt % 2]
+                [
+                    "Consider planting sugar beet on part of the field.",
+                    "Cotton could replace one year of the rotation.",
+                ][salt % 2]
             };
             if hotar_core::explain::unverified_crops(sheet, t).is_empty() {
                 return None;
@@ -630,15 +708,31 @@ fn inject(
 }
 
 fn pack_variants(pack: &FarmPack) -> Vec<(Vec<RotationStep>, SimOptions, bool)> {
-    let pool: Vec<String> = pack.meta.crop_pool.iter().filter(|c| *c != "fallow").cloned().collect();
+    let pool: Vec<String> = pack
+        .meta
+        .crop_pool
+        .iter()
+        .filter(|c| *c != "fallow")
+        .cloned()
+        .collect();
     let step = |c: &str| RotationStep::new(c, false);
     let def: Vec<RotationStep> = pack.meta.rotation.iter().map(|c| step(c)).collect();
     let at = |i: usize| pool[i % pool.len()].as_str();
     let rot2 = vec![step(at(0)), step(at(1))];
     let rot3 = vec![step(at(1)), step(at(2)), step(at(3))];
-    let warm = SimOptions { d_t: 1.0, d_p: -0.1, ..SimOptions::default() };
-    let hot = SimOptions { d_t: 2.0, ..SimOptions::default() };
-    let strict = SimOptions { fail_net: 150.0, ..SimOptions::default() };
+    let warm = SimOptions {
+        d_t: 1.0,
+        d_p: -0.1,
+        ..SimOptions::default()
+    };
+    let hot = SimOptions {
+        d_t: 2.0,
+        ..SimOptions::default()
+    };
+    let strict = SimOptions {
+        fail_net: 150.0,
+        ..SimOptions::default()
+    };
     vec![
         (def.clone(), SimOptions::default(), true),
         (def.clone(), warm, false),
@@ -646,7 +740,15 @@ fn pack_variants(pack: &FarmPack) -> Vec<(Vec<RotationStep>, SimOptions, bool)> 
         (rot3, SimOptions::default(), true),
         (def, strict, false),
         (rot2.clone(), hot, false),
-        (rot2, SimOptions { d_t: 1.0, d_p: -0.2, ..SimOptions::default() }, false),
+        (
+            rot2,
+            SimOptions {
+                d_t: 1.0,
+                d_p: -0.2,
+                ..SimOptions::default()
+            },
+            false,
+        ),
     ]
 }
 
@@ -658,8 +760,16 @@ fn sheet_for(
     pool: &[String],
 ) -> Result<FactSheet, String> {
     let picks: Vec<PickResult> = if picks {
-        let ranked = optimize_ranked(farm, pool, opts, &Weights::default(), rot, &Constraints::default(), None)
-            .map_err(|e| e.to_string())?;
+        let ranked = optimize_ranked(
+            farm,
+            pool,
+            opts,
+            &Weights::default(),
+            rot,
+            &Constraints::default(),
+            None,
+        )
+        .map_err(|e| e.to_string())?;
         pick_three(&ranked, rot)
     } else {
         Vec::new()
@@ -679,10 +789,17 @@ pub fn generate(packs_dir: &Path) -> Result<Fixtures, String> {
     ids.sort();
     let mut sheets = Vec::new();
     for id in &ids {
-        let text = std::fs::read_to_string(packs_dir.join(format!("{id}.json"))).map_err(|e| e.to_string())?;
+        let text = std::fs::read_to_string(packs_dir.join(format!("{id}.json")))
+            .map_err(|e| e.to_string())?;
         let pack: FarmPack = serde_json::from_str(&text).map_err(|e| format!("{id}: {e}"))?;
         let farm = prepare_farm_json(&text).map_err(|e| format!("{id}: {e}"))?;
-        let pool: Vec<String> = pack.meta.crop_pool.iter().filter(|c| *c != "fallow").cloned().collect();
+        let pool: Vec<String> = pack
+            .meta
+            .crop_pool
+            .iter()
+            .filter(|c| *c != "fallow")
+            .cloned()
+            .collect();
         for (rot, opts, picks) in pack_variants(&pack) {
             let sheet = sheet_for(&farm, &rot, &opts, picks, &pool)?;
             sheets.push(SheetFixture {
@@ -700,7 +817,12 @@ pub fn generate(packs_dir: &Path) -> Result<Fixtures, String> {
     let mut rng = Rng(0x00C0_FFEE_2026);
     let mut candidates = Vec::new();
     let mut n = 0;
-    let mut push = |sheet: &str, lang: &str, label: &str, kind: &str, fault: Option<String>, answer: String| {
+    let mut push = |sheet: &str,
+                    lang: &str,
+                    label: &str,
+                    kind: &str,
+                    fault: Option<String>,
+                    answer: String| {
         n += 1;
         candidates.push(Candidate {
             id: format!("c{n:03}"),
@@ -719,18 +841,40 @@ pub fn generate(packs_dir: &Path) -> Result<Fixtures, String> {
         let s = &sf.sheet;
         // two clean answers: the engine's own template, and a hand-written phrasing
         let mode = if i % 2 == 0 { "short" } else { "plan" };
-        push(&sf.id, lang, "clean", "template", None, render_template_explanation(s, lang, mode, None));
+        push(
+            &sf.id,
+            lang,
+            "clean",
+            "template",
+            None,
+            render_template_explanation(s, lang, mode, None),
+        );
         let v = vals(s, ro, &mut rng);
         let plan: &[Sent] = if i % 2 == 0 { &PHRASING_A } else { &PHRASING_B };
         let (clean, _) = compose(plan, &v, ro, None);
-        push(&sf.id, lang, "clean", if i % 2 == 0 { "phrasing_a" } else { "phrasing_b" }, None, clean);
+        push(
+            &sf.id,
+            lang,
+            "clean",
+            if i % 2 == 0 {
+                "phrasing_a"
+            } else {
+                "phrasing_b"
+            },
+            None,
+            clean,
+        );
         // three faulty answers of rotating kinds
         let mut made = 0;
         let mut j = 0;
         while made < 3 && j < 14 {
             let kind = KINDS[(i * 3 + j) % KINDS.len()];
             j += 1;
-            let fplan: &[Sent] = if (i + made) % 2 == 0 { &PHRASING_A } else { &PHRASING_B };
+            let fplan: &[Sent] = if (i + made) % 2 == 0 {
+                &PHRASING_A
+            } else {
+                &PHRASING_B
+            };
             if let Some((answer, fault)) = inject(kind, s, fplan, ro, i + made, &mut rng) {
                 push(&sf.id, lang, "fault", kind, Some(fault), answer);
                 made += 1;

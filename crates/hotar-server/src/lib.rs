@@ -25,8 +25,6 @@ use axum::{Json, Router};
 use hotar_core::explain::{
     build_fact_sheet, render_template_explanation, verify_numbers_in_text, FactSheet,
 };
-use std::collections::HashSet;
-use std::time::Duration;
 use hotar_core::optimize::{optimize_ranked, pick_three, PickResult};
 use hotar_core::portfolio::{optimize_portfolio, PortfolioConstraints};
 use hotar_core::quant::{quant_simulate, QuantConfig, QuantModel};
@@ -47,6 +45,7 @@ use ratelimit::RateLimiter;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::convert::Infallible;
 use std::hash::{Hash, Hasher};
 use std::net::SocketAddr;
@@ -54,6 +53,7 @@ use std::num::NonZeroUsize;
 use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex, RwLock};
+use std::time::Duration;
 use tower_http::cors::{AllowOrigin, Any, CorsLayer};
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::timeout::TimeoutLayer;
@@ -268,7 +268,9 @@ impl AppState {
         st.trusted_hops = std::env::var("HOTAR_TRUSTED_HOPS")
             .ok()
             .and_then(|v| v.trim().parse().ok())
-            .unwrap_or_else(|| usize::from(std::env::var("HOTAR_TRUST_PROXY").is_ok_and(|v| v == "1")));
+            .unwrap_or_else(|| {
+                usize::from(std::env::var("HOTAR_TRUST_PROXY").is_ok_and(|v| v == "1"))
+            });
         if let Ok(v) = std::env::var("HOTAR_CORS_ORIGINS") {
             st.security = Security::Standalone(CorsPolicy::parse(&v));
         }
@@ -324,9 +326,12 @@ impl AppState {
         );
         self.security = Security::Embedded(Arc::new(EmbeddedGuard {
             token: cfg.token,
-            hosts: [format!("127.0.0.1:{}", cfg.port), format!("localhost:{}", cfg.port)]
-                .into_iter()
-                .collect(),
+            hosts: [
+                format!("127.0.0.1:{}", cfg.port),
+                format!("localhost:{}", cfg.port),
+            ]
+            .into_iter()
+            .collect(),
             origins,
         }));
         self.request_timeout = None;
@@ -1247,11 +1252,7 @@ fn plain(status: StatusCode, msg: &str) -> Response {
 
 /// Embedded-mode gate, in the order a cheap attacker is cheapest to reject: `Host` (DNS rebinding), `Origin` (a web
 /// page), then the bearer token. Preflights never reach it (the CORS layer answers them).
-async fn embedded_guard(
-    State(g): State<Arc<EmbeddedGuard>>,
-    req: Request,
-    next: Next,
-) -> Response {
+async fn embedded_guard(State(g): State<Arc<EmbeddedGuard>>, req: Request, next: Next) -> Response {
     let h = req.headers();
     let host_ok = h
         .get(header::HOST)
@@ -1275,7 +1276,9 @@ async fn embedded_guard(
 }
 
 fn origin_values(list: &[String]) -> Vec<HeaderValue> {
-    list.iter().filter_map(|o| HeaderValue::from_str(o).ok()).collect()
+    list.iter()
+        .filter_map(|o| HeaderValue::from_str(o).ok())
+        .collect()
 }
 
 /// Builds the router for the security model set on the state ([`AppState::embedded`] or the standalone default).
@@ -1306,7 +1309,10 @@ pub fn app(state: AppState) -> Router {
         .route("/api/portfolio", post(portfolio_route))
         .route("/api/score", post(score));
     let compute = match state.request_timeout {
-        Some(t) => compute.layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, t)),
+        Some(t) => compute.layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            t,
+        )),
         None => compute,
     };
     let router = Router::new()
@@ -1347,10 +1353,16 @@ mod tests {
     #[test]
     fn forwarded_client_takes_the_rightmost_trusted_hop() {
         // one trusted proxy: the last entry is the address it saw; everything left of it is client-written
-        assert_eq!(forwarded_client("evil, 1.2.3.4", 1).as_deref(), Some("1.2.3.4"));
+        assert_eq!(
+            forwarded_client("evil, 1.2.3.4", 1).as_deref(),
+            Some("1.2.3.4")
+        );
         assert_eq!(forwarded_client("1.2.3.4", 1).as_deref(), Some("1.2.3.4"));
         // two trusted proxies (CDN -> LB): the second from the right
-        assert_eq!(forwarded_client("evil, 5.6.7.8, 10.0.0.1", 2).as_deref(), Some("5.6.7.8"));
+        assert_eq!(
+            forwarded_client("evil, 5.6.7.8, 10.0.0.1", 2).as_deref(),
+            Some("5.6.7.8")
+        );
         assert_eq!(forwarded_client(" a , b ,, c ", 1).as_deref(), Some("c"));
         // fewer entries than trusted hops: not through all of them, do not trust it
         assert_eq!(forwarded_client("1.2.3.4", 2), None);
@@ -1362,7 +1374,10 @@ mod tests {
     #[test]
     fn cors_policy_parsing() {
         assert!(matches!(CorsPolicy::parse("*"), CorsPolicy::Any));
-        assert!(matches!(CorsPolicy::parse("https://a.example, *"), CorsPolicy::Any));
+        assert!(matches!(
+            CorsPolicy::parse("https://a.example, *"),
+            CorsPolicy::Any
+        ));
         match CorsPolicy::parse(" https://a.example/ ,https://b.example,, ") {
             CorsPolicy::List(l) => assert_eq!(l, ["https://a.example", "https://b.example"]),
             CorsPolicy::Any => panic!("not any"),

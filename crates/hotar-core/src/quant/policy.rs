@@ -130,7 +130,7 @@ pub(crate) fn plan(
                 let mut net = nets[r][p * ny + t];
                 if switched_at[p] == Some(t) {
                     net -= pc.switch_cost; // every change of rotation costs once
-                    // Mid-horizon switch: carry prior rotation's soil moisture and realized APH into transition year
+                                           // Mid-horizon switch: carry prior rotation's soil moisture and realized APH into transition year
                     if t > 0 {
                         if let (Some(ts), Some(a)) = (trans, target) {
                             if a < ts.len() {
@@ -348,7 +348,14 @@ mod tests {
             .flat_map(|_| (0..20).map(|t| if t < 10 { 120.0 } else { 20.0 }))
             .collect();
         let alt = vec![70.0; np * 20];
-        let flat = plan(&[cur.clone(), alt.clone()], &vec![1.0; np], &years, &pc(), None).unwrap();
+        let flat = plan(
+            &[cur.clone(), alt.clone()],
+            &vec![1.0; np],
+            &years,
+            &pc(),
+            None,
+        )
+        .unwrap();
         let disc = plan(
             &[cur, alt],
             &vec![1.0; np],
@@ -414,7 +421,14 @@ mod tests {
                 aph_ratio: vec![1.0; np * ny],
             },
         ];
-        let no_t = plan(&[cur.clone(), alt.clone()], &vec![1.0; np], &years, &pc(), None).unwrap();
+        let no_t = plan(
+            &[cur.clone(), alt.clone()],
+            &vec![1.0; np],
+            &years,
+            &pc(),
+            None,
+        )
+        .unwrap();
         let with_t = plan(&[cur, alt], &vec![1.0; np], &years, &pc(), Some(&ts)).unwrap();
         // Switch-at-year-2 curve point must be strictly lower with the dry soil & lower APH carry-over
         assert!(

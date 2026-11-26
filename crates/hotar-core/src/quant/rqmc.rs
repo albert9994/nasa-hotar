@@ -34,37 +34,161 @@ struct DimSpec {
 }
 
 const SPECS: [DimSpec; MAX_DIMS - 1] = [
-    DimSpec { s: 1, a: 0, m: &[1] },
-    DimSpec { s: 2, a: 1, m: &[1, 3] },
-    DimSpec { s: 3, a: 1, m: &[1, 3, 1] },
-    DimSpec { s: 3, a: 2, m: &[1, 1, 1] },
-    DimSpec { s: 4, a: 1, m: &[1, 1, 3, 3] },
-    DimSpec { s: 4, a: 4, m: &[1, 3, 5, 13] },
-    DimSpec { s: 5, a: 2, m: &[1, 1, 5, 5, 17] },
-    DimSpec { s: 5, a: 4, m: &[1, 1, 5, 5, 5] },
-    DimSpec { s: 5, a: 7, m: &[1, 1, 7, 11, 19] },
-    DimSpec { s: 5, a: 11, m: &[1, 1, 5, 1, 1] },
-    DimSpec { s: 5, a: 13, m: &[1, 1, 1, 3, 11] },
-    DimSpec { s: 5, a: 14, m: &[1, 3, 5, 5, 31] },
-    DimSpec { s: 6, a: 1, m: &[1, 3, 3, 9, 7, 49] },
-    DimSpec { s: 6, a: 13, m: &[1, 1, 1, 15, 21, 21] },
-    DimSpec { s: 6, a: 16, m: &[1, 3, 1, 13, 27, 49] },
-    DimSpec { s: 6, a: 19, m: &[1, 1, 1, 15, 7, 5] },
-    DimSpec { s: 6, a: 22, m: &[1, 3, 1, 15, 13, 25] },
-    DimSpec { s: 6, a: 25, m: &[1, 1, 5, 5, 19, 61] },
-    DimSpec { s: 7, a: 1, m: &[1, 3, 7, 11, 23, 15, 103] },
-    DimSpec { s: 7, a: 4, m: &[1, 3, 7, 13, 13, 15, 69] },
-    DimSpec { s: 7, a: 7, m: &[1, 1, 3, 13, 7, 35, 63] },
-    DimSpec { s: 7, a: 8, m: &[1, 3, 5, 9, 1, 25, 53] },
-    DimSpec { s: 7, a: 14, m: &[1, 3, 1, 13, 9, 35, 107] },
-    DimSpec { s: 7, a: 19, m: &[1, 3, 1, 5, 27, 61, 31] },
-    DimSpec { s: 7, a: 21, m: &[1, 1, 5, 11, 19, 41, 61] },
-    DimSpec { s: 7, a: 28, m: &[1, 3, 5, 3, 3, 13, 69] },
-    DimSpec { s: 7, a: 31, m: &[1, 1, 7, 13, 1, 19, 1] },
-    DimSpec { s: 7, a: 32, m: &[1, 3, 7, 5, 13, 41, 59] },
-    DimSpec { s: 7, a: 37, m: &[1, 1, 3, 9, 25, 29, 41] },
-    DimSpec { s: 7, a: 41, m: &[1, 3, 5, 13, 23, 1, 55] },
-    DimSpec { s: 7, a: 42, m: &[1, 3, 7, 3, 13, 59, 17] },
+    DimSpec {
+        s: 1,
+        a: 0,
+        m: &[1],
+    },
+    DimSpec {
+        s: 2,
+        a: 1,
+        m: &[1, 3],
+    },
+    DimSpec {
+        s: 3,
+        a: 1,
+        m: &[1, 3, 1],
+    },
+    DimSpec {
+        s: 3,
+        a: 2,
+        m: &[1, 1, 1],
+    },
+    DimSpec {
+        s: 4,
+        a: 1,
+        m: &[1, 1, 3, 3],
+    },
+    DimSpec {
+        s: 4,
+        a: 4,
+        m: &[1, 3, 5, 13],
+    },
+    DimSpec {
+        s: 5,
+        a: 2,
+        m: &[1, 1, 5, 5, 17],
+    },
+    DimSpec {
+        s: 5,
+        a: 4,
+        m: &[1, 1, 5, 5, 5],
+    },
+    DimSpec {
+        s: 5,
+        a: 7,
+        m: &[1, 1, 7, 11, 19],
+    },
+    DimSpec {
+        s: 5,
+        a: 11,
+        m: &[1, 1, 5, 1, 1],
+    },
+    DimSpec {
+        s: 5,
+        a: 13,
+        m: &[1, 1, 1, 3, 11],
+    },
+    DimSpec {
+        s: 5,
+        a: 14,
+        m: &[1, 3, 5, 5, 31],
+    },
+    DimSpec {
+        s: 6,
+        a: 1,
+        m: &[1, 3, 3, 9, 7, 49],
+    },
+    DimSpec {
+        s: 6,
+        a: 13,
+        m: &[1, 1, 1, 15, 21, 21],
+    },
+    DimSpec {
+        s: 6,
+        a: 16,
+        m: &[1, 3, 1, 13, 27, 49],
+    },
+    DimSpec {
+        s: 6,
+        a: 19,
+        m: &[1, 1, 1, 15, 7, 5],
+    },
+    DimSpec {
+        s: 6,
+        a: 22,
+        m: &[1, 3, 1, 15, 13, 25],
+    },
+    DimSpec {
+        s: 6,
+        a: 25,
+        m: &[1, 1, 5, 5, 19, 61],
+    },
+    DimSpec {
+        s: 7,
+        a: 1,
+        m: &[1, 3, 7, 11, 23, 15, 103],
+    },
+    DimSpec {
+        s: 7,
+        a: 4,
+        m: &[1, 3, 7, 13, 13, 15, 69],
+    },
+    DimSpec {
+        s: 7,
+        a: 7,
+        m: &[1, 1, 3, 13, 7, 35, 63],
+    },
+    DimSpec {
+        s: 7,
+        a: 8,
+        m: &[1, 3, 5, 9, 1, 25, 53],
+    },
+    DimSpec {
+        s: 7,
+        a: 14,
+        m: &[1, 3, 1, 13, 9, 35, 107],
+    },
+    DimSpec {
+        s: 7,
+        a: 19,
+        m: &[1, 3, 1, 5, 27, 61, 31],
+    },
+    DimSpec {
+        s: 7,
+        a: 21,
+        m: &[1, 1, 5, 11, 19, 41, 61],
+    },
+    DimSpec {
+        s: 7,
+        a: 28,
+        m: &[1, 3, 5, 3, 3, 13, 69],
+    },
+    DimSpec {
+        s: 7,
+        a: 31,
+        m: &[1, 1, 7, 13, 1, 19, 1],
+    },
+    DimSpec {
+        s: 7,
+        a: 32,
+        m: &[1, 3, 7, 5, 13, 41, 59],
+    },
+    DimSpec {
+        s: 7,
+        a: 37,
+        m: &[1, 1, 3, 9, 25, 29, 41],
+    },
+    DimSpec {
+        s: 7,
+        a: 41,
+        m: &[1, 3, 5, 13, 23, 1, 55],
+    },
+    DimSpec {
+        s: 7,
+        a: 42,
+        m: &[1, 3, 7, 3, 13, 59, 17],
+    },
 ];
 
 /// Precomputed 32-bit left-aligned direction numbers `V[dim][bit]`.
@@ -175,7 +299,10 @@ impl RqmcPoint {
         let dim = self.next_dim;
         self.next_dim += 1;
         let raw = sobol_u32(self.sobol_idx, dim);
-        let dim_seed = hash32(self.rep_seed.wrapping_add((dim as u64 + 1).wrapping_mul(0x517C_C1B7_2722_0A95)));
+        let dim_seed = hash32(
+            self.rep_seed
+                .wrapping_add((dim as u64 + 1).wrapping_mul(0x517C_C1B7_2722_0A95)),
+        );
         let scrambled = owen_scramble(raw, dim_seed);
         // Map u32 -> strictly interior (0, 1) midpoint so inv_norm never hits +/- infinity
         Some((f64::from(scrambled) + 0.5) / 4_294_967_296.0)
@@ -221,9 +348,7 @@ pub fn inject_orthonormal_modes(g: &mut [f64], qmc_modes: &[f64]) {
         if m >= n {
             break;
         }
-        let mut b: Vec<f64> = (0..n)
-            .map(|t| (t as f64 - mid).powi(m as i32))
-            .collect();
+        let mut b: Vec<f64> = (0..n).map(|t| (t as f64 - mid).powi(m as i32)).collect();
         for prev in &basis {
             let proj: f64 = b.iter().zip(prev).map(|(x, y)| x * y).sum();
             for (x, y) in b.iter_mut().zip(prev) {
@@ -402,7 +527,12 @@ mod tests {
             );
             assert_eq!(spec.m.len(), spec.s);
             for (k, &mk) in spec.m.iter().enumerate() {
-                assert!(mk % 2 == 1 && mk < (1u32 << (k + 1)), "dim {} m_{}", i + 2, k + 1);
+                assert!(
+                    mk % 2 == 1 && mk < (1u32 << (k + 1)),
+                    "dim {} m_{}",
+                    i + 2,
+                    k + 1
+                );
             }
         }
     }

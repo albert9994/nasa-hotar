@@ -75,9 +75,7 @@ impl Default for Protocol {
 #[derive(Debug, Clone)]
 pub enum RunError {
     /// The in-season task needs the county's own NDVI and soil; these regions' packs inherit them from a donor.
-    InheritedLayers {
-        regions: Vec<(String, Vec<String>)>,
-    },
+    InheritedLayers { regions: Vec<(String, Vec<String>)> },
 }
 
 impl std::fmt::Display for RunError {
@@ -410,8 +408,10 @@ fn score_group(
                                 )
                             })
                             .clone();
-                        let (Some(f), Some((pf, p_true, (price_sum, price_n), ref_rev, ref_rev_crps))) =
-                            (f, revenue_case.as_ref())
+                        let (
+                            Some(f),
+                            Some((pf, p_true, (price_sum, price_n), ref_rev, ref_rev_crps)),
+                        ) = (f, revenue_case.as_ref())
                         else {
                             continue;
                         };
@@ -540,7 +540,8 @@ pub fn tune_hybrid(
         .cloned()
         .unwrap_or_else(|| rows[best].clone());
     Ok(Tuning {
-        criterion: "mean fair CRPS (t/ha), hotar-hybrid end-of-season, all regions and crops".into(),
+        criterion: "mean fair CRPS (t/ha), hotar-hybrid end-of-season, all regions and crops"
+            .into(),
         tuning_years: [pr.first_test, pr.holdout_from - 1],
         selected: rows[best].params,
         previous,

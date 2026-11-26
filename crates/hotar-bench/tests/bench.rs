@@ -92,10 +92,7 @@ fn a_forecast_never_sees_the_future() {
         for task in [Task::PreSeason, Task::EndOfSeason] {
             let run_one = |regs: &[hotar_bench::data::Region], m: &Model| {
                 let r = &regs[idx];
-                let train = r.observed[crop]
-                    .range(..y)
-                    .map(|(k, v)| (*k, *v))
-                    .collect();
+                let train = r.observed[crop].range(..y).map(|(k, v)| (*k, *v)).collect();
                 let tr = fit_trend(&train, y);
                 m.forecast(r, crop, &train, &tr, y, task, regs)
                     .unwrap()
@@ -137,10 +134,7 @@ fn in_season_never_sees_weather_or_ndvi_after_cutoff() {
     let m2 = Model::hybrid("hotar-hybrid");
     let run_one = |regs: &[hotar_bench::data::Region], m: &Model| {
         let r = &regs[idx];
-        let train = r.observed[crop]
-            .range(..y)
-            .map(|(k, v)| (*k, *v))
-            .collect();
+        let train = r.observed[crop].range(..y).map(|(k, v)| (*k, *v)).collect();
         let tr = fit_trend(&train, y);
         m.forecast(r, crop, &train, &tr, y, Task::InSeason, regs)
             .unwrap()
@@ -251,7 +245,10 @@ const HARNESS_IDS: [&str; 3] = ["baragan", "vaslui", "iowa"];
 #[test]
 fn forecasts_from_a_truncated_pack_are_bit_identical() {
     let bad = differential(false, &[2012, 2022], &HARNESS_IDS, &["wheat", "maize"]);
-    assert!(bad.is_empty(), "look-ahead through load-time state: {bad:?}");
+    assert!(
+        bad.is_empty(),
+        "look-ahead through load-time state: {bad:?}"
+    );
 }
 
 /// The harness has power: with the old whole-record `mean_gwet` normal it must flag mismatches (this is the
@@ -259,7 +256,10 @@ fn forecasts_from_a_truncated_pack_are_bit_identical() {
 #[test]
 fn the_harness_detects_the_whole_record_gwet_normal() {
     let bad = differential(true, &[2012], &["baragan"], &["wheat"]);
-    assert!(!bad.is_empty(), "whole-record mean_gwet should leak into a hindcast");
+    assert!(
+        !bad.is_empty(),
+        "whole-record mean_gwet should leak into a hindcast"
+    );
 }
 
 #[test]
@@ -318,7 +318,11 @@ fn loaders_report_skips_and_fail_on_corrupt_files() {
     assert!(matches!(err, LoadError::Parse { .. }), "{err}");
     assert!(err.to_string().contains("broken.json"), "{err}");
     // a pack the engine refuses (unsupported schemaVersion) is a Prepare error
-    std::fs::write(dir.join("farms/future.json"), r#"{"schemaVersion": 2, "meta": {}}"#).unwrap();
+    std::fs::write(
+        dir.join("farms/future.json"),
+        r#"{"schemaVersion": 2, "meta": {}}"#,
+    )
+    .unwrap();
     std::fs::write(dir.join("validation/future.json"), "{}").unwrap();
     let err = load_regions_by_ids(&dir, &["future"]).unwrap_err();
     assert!(matches!(err, LoadError::Prepare { .. }), "{err}");
@@ -330,7 +334,8 @@ fn loaders_report_skips_and_fail_on_corrupt_files() {
     assert!(matches!(load_all_regions(&dir), Err(LoadError::Io { .. })));
     let _ = std::fs::remove_dir_all(&dir);
     // the committed price table loads with every series
-    let (_, prep) = PriceTable::load(&root().join("pipeline/quant/data/pinksheet_annual.json")).unwrap();
+    let (_, prep) =
+        PriceTable::load(&root().join("pipeline/quant/data/pinksheet_annual.json")).unwrap();
     assert!(prep.skipped.is_empty(), "{:?}", prep.skipped);
     assert!(PriceTable::load(&root().join("does/not/exist.json")).is_err());
 }
@@ -340,8 +345,14 @@ fn the_committed_regions_load_cleanly() {
     let (regs, rep) = load_regions(&data()).unwrap();
     assert_eq!(rep.loaded.len(), 6);
     assert!(rep.skipped.is_empty());
-    assert!(regs.iter().all(|r| r.inherited.is_empty()), "canonical packs own their layers");
-    assert!(regs.iter().all(|r| r.farm.gwet_normals.is_some()), "hindcast farms use causal normals");
+    assert!(
+        regs.iter().all(|r| r.inherited.is_empty()),
+        "canonical packs own their layers"
+    );
+    assert!(
+        regs.iter().all(|r| r.farm.gwet_normals.is_some()),
+        "hindcast farms use causal normals"
+    );
 }
 
 /// Invariant gate (blocks PRs): the benchmark's size, calibration band and ordering invariants. Exact numbers are
@@ -393,6 +404,15 @@ fn backtest_meets_the_invariants() {
         let c = get(m, t).coverage80.unwrap();
         assert!((0.70..=0.88).contains(&c), "{m} {t:?} coverage80 {c}");
     }
+    // stricter Phase 0 gate for the model behind the shipped pre-season futures: its 80 % bands must hold 75-85 % of
+    // the outcomes (the research rows above keep the wider band while they are being calibrated)
+    for t in [Task::PreSeason, Task::Revenue] {
+        let c = get("hotar-fao56", t).coverage80.unwrap();
+        assert!(
+            (0.75..=0.85).contains(&c),
+            "hotar-fao56 {t:?} coverage80 {c} outside the 75-85 % gate"
+        );
+    }
     // every aggregate row carries a year-cluster interval that brackets its point estimate
     for r in rep.overall.iter().filter(|r| r.model != "trend") {
         let ci = r.scores.ci.as_ref().expect("overall rows have a CI");
@@ -408,7 +428,11 @@ fn backtest_meets_the_invariants() {
         );
     }
     // the holdout is a strict subset of the cases
-    let ho = rep.holdout.iter().find(|r| r.model == "trend" && r.task == Task::EndOfSeason).unwrap();
+    let ho = rep
+        .holdout
+        .iter()
+        .find(|r| r.model == "trend" && r.task == Task::EndOfSeason)
+        .unwrap();
     assert!(ho.scores.n > 0 && ho.scores.n < 100, "{}", ho.scores.n);
 }
 

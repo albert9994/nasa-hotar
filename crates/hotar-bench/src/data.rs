@@ -31,7 +31,9 @@ impl std::fmt::Display for LoadError {
         match self {
             LoadError::Io { path, source } => write!(f, "cannot read {path}: {source}"),
             LoadError::Parse { path, message } => write!(f, "cannot parse {path}: {message}"),
-            LoadError::Prepare { id, message } => write!(f, "cannot prepare region {id}: {message}"),
+            LoadError::Prepare { id, message } => {
+                write!(f, "cannot prepare region {id}: {message}")
+            }
         }
     }
 }
@@ -247,7 +249,9 @@ pub fn build_region(
                     match point {
                         Some(pt) => pts.push(pt),
                         // `null` is how the pipeline marks cloudy / fill composites: expected, not a data fault
-                        None if p.as_array().is_some_and(|a| a.get(1).is_some_and(Value::is_null)) => {}
+                        None if p
+                            .as_array()
+                            .is_some_and(|a| a.get(1).is_some_and(Value::is_null)) => {}
                         None => report.dropped_ndvi_points += 1,
                     }
                 }
@@ -387,9 +391,10 @@ impl PriceTable {
             if v["real"][name].as_object().is_some_and(|o| !o.is_empty()) {
                 report.loaded.push(name.to_string());
             } else {
-                report
-                    .skipped
-                    .push((name.to_string(), "no such series in pinksheet_annual.json".into()));
+                report.skipped.push((
+                    name.to_string(),
+                    "no such series in pinksheet_annual.json".into(),
+                ));
             }
         }
         if report.loaded.is_empty() {
@@ -444,7 +449,11 @@ impl PriceTable {
         );
         log_real.insert(
             "rapeseed".into(),
-            basket(&[("Soybean oil", 0.55), ("Palm oil", 0.25), ("Soybeans", 0.20)]),
+            basket(&[
+                ("Soybean oil", 0.55),
+                ("Palm oil", 0.25),
+                ("Soybeans", 0.20),
+            ]),
         );
         PriceTable { log_real }
     }

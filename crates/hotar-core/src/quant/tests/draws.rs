@@ -41,7 +41,11 @@ fn absent_draws_or_the_switch_off_reproduce_the_point_estimate_run_exactly() {
         param_uncertainty: false,
         ..c.clone()
     };
-    assert_eq!(run(&drawn, &off), base, "switch off must equal the point-estimate model");
+    assert_eq!(
+        run(&drawn, &off),
+        base,
+        "switch off must equal the point-estimate model"
+    );
     // the default config on a model without draws is the point-estimate run too
     assert_eq!(run(&default_quant_model(), &c).len(), 1);
     // and with draws the numbers do move
@@ -88,7 +92,12 @@ fn replicate_mgf_interpolation_matches_the_direct_monte_carlo() {
         let direct = shock_mgf(&price_params_at(&f, &o, &m, Some(b)), nu);
         for i in 0..N_CROPS {
             let rel = (draws[b].shock_mgf[i] / direct[i] - 1.0).abs();
-            assert!(rel < 2e-3, "draw {b} crop {i}: {} vs {}", draws[b].shock_mgf[i], direct[i]);
+            assert!(
+                rel < 2e-3,
+                "draw {b} crop {i}: {} vs {}",
+                draws[b].shock_mgf[i],
+                direct[i]
+            );
         }
     }
     // every replicate indexes its own (vol, reversion): the stationary sd varies across replicates
@@ -100,15 +109,29 @@ fn model_json_round_trips_draws_and_the_stress_scales_them() {
     let m = model_with_draws(10);
     assert_eq!(m.n_draws(), 10);
     let v = serde_json::to_value(&m).unwrap();
-    assert_eq!(v["crops"]["maize"]["draws"]["vol"].as_array().unwrap().len(), 10);
-    assert!(v["crops"]["fallow"].get("draws").is_none(), "no draws => no key");
+    assert_eq!(
+        v["crops"]["maize"]["draws"]["vol"]
+            .as_array()
+            .unwrap()
+            .len(),
+        10
+    );
+    assert!(
+        v["crops"]["fallow"].get("draws").is_none(),
+        "no draws => no key"
+    );
     let back = QuantModel::from_json(&v.to_string()).unwrap();
     let (bd, md) = (
         back.crops["maize"].draws.as_ref().unwrap(),
         m.crops["maize"].draws.as_ref().unwrap(),
     );
     assert_eq!(bd.len(), md.len());
-    for (a, b) in bd.reversion.iter().zip(&md.reversion).chain(bd.vol.iter().zip(&md.vol)) {
+    for (a, b) in bd
+        .reversion
+        .iter()
+        .zip(&md.reversion)
+        .chain(bd.vol.iter().zip(&md.vol))
+    {
         assert!((a - b).abs() < 1e-12);
     }
     // a model file without draws parses as before
@@ -141,5 +164,8 @@ fn model_json_round_trips_draws_and_the_stress_scales_them() {
         .iter()
         .find(|x| x.factor == "priceVol")
         .unwrap();
-    assert!(row.delta_cvar95 < 0.0, "x1.5 price volatility must worsen the tail: {row:?}");
+    assert!(
+        row.delta_cvar95 < 0.0,
+        "x1.5 price volatility must worsen the tail: {row:?}"
+    );
 }

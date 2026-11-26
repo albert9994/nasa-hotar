@@ -319,13 +319,27 @@ mod tests {
             "../../../apps/web/public/data/mock/farms/iowa.json"
         ))
         .unwrap();
-        let rot = [RotationStep::new("maize", false), RotationStep::new("soybean", false)];
+        let rot = [
+            RotationStep::new("maize", false),
+            RotationStep::new("soybean", false),
+        ];
         let run = |llm| {
-            compute_score(&farm, &rot, &SimOptions::default(), &Weights::default(), &Constraints::default(), llm)
-                .unwrap()
+            compute_score(
+                &farm,
+                &rot,
+                &SimOptions::default(),
+                &Weights::default(),
+                &Constraints::default(),
+                llm,
+            )
+            .unwrap()
         };
         let plain = run(None);
-        let note = LlmAdjustment { delta: 9, reason: "x".into(), confidence: "high".into() };
+        let note = LlmAdjustment {
+            delta: 9,
+            reason: "x".into(),
+            confidence: "high".into(),
+        };
         let with = run(Some(note.clone()));
         assert_eq!(with.score, plain.score);
         assert_eq!(with.waterfall, plain.waterfall);

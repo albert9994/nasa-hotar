@@ -311,7 +311,8 @@ pub fn deterministic_problems(
         .enumerate()
         .filter(|(_, seg)| !is_disclaimer(&seg.text))
         .filter_map(|(i, seg)| {
-            sentence_problem(&g, &seg.text, cite_paths).map(|why| (i, seg.text.trim().to_string(), why))
+            sentence_problem(&g, &seg.text, cite_paths)
+                .map(|why| (i, seg.text.trim().to_string(), why))
         })
         .collect()
 }
@@ -348,7 +349,9 @@ impl SentenceGate {
         let segs = split_sentences(&self.buf);
         let mut out = Vec::new();
         for seg in segs.iter().take(upto_exclusive).skip(self.emitted) {
-            if is_disclaimer(&seg.text) || sentence_problem(&self.g, &seg.text, self.cite_paths).is_none() {
+            if is_disclaimer(&seg.text)
+                || sentence_problem(&self.g, &seg.text, self.cite_paths).is_none()
+            {
                 out.push(format!("{}{}", seg.text, seg.tail));
             } else {
                 self.withheld.push(seg.text.trim().to_string());
@@ -394,7 +397,9 @@ pub fn assess(
         }
     };
     let Some(judge) = judge else {
-        return template(vec!["(judge unavailable: serving the deterministic answer)".into()]);
+        return template(vec![
+            "(judge unavailable: serving the deterministic answer)".into(),
+        ]);
     };
     let g = Grounding::new(sheet);
     let segs = split_sentences(raw);
@@ -614,7 +619,10 @@ mod tests {
                 out.extend(g.push(&c.iter().collect::<String>()));
             }
             out.extend(g.finish());
-            assert_eq!(out, "Mean net is 1234.5 $/ha. Worst year was 2012. Done.", "chunk {size}");
+            assert_eq!(
+                out, "Mean net is 1234.5 $/ha. Worst year was 2012. Done.",
+                "chunk {size}"
+            );
             assert_eq!(g.withheld.len(), 2);
             assert_eq!(g.text(), text);
         }
@@ -657,6 +665,9 @@ mod tests {
         let why: Vec<(usize, &str)> = p.iter().map(|(i, _, w)| (*i, *w)).collect();
         assert_eq!(why, [(0, "unit"), (1, "number")]);
         // without cite paths the wrong unit slips through (the baseline)
-        assert_eq!(deterministic_problems(&s, "Mean net is 1234.5 t/ha.", false).len(), 0);
+        assert_eq!(
+            deterministic_problems(&s, "Mean net is 1234.5 t/ha.", false).len(),
+            0
+        );
     }
 }

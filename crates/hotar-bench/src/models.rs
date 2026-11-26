@@ -2,12 +2,12 @@
 //! `hotar-hybrid` (cross-region Empirical-Bayes Ridge stacking + biophysical diagnostics + LOO conformal intervals).
 
 use crate::data::Region;
-use hotar_core::forecast::{forecast_hybrid, FeatureSource, ForecastTask, Query, Series};
 pub use hotar_core::forecast::{
     extract_features, fit_trend, in_season_cutoff, inflation, splice_farm, trend_forecast,
     warming_slope, widen, BioFeatures, Forecast, HybridParams, Trend, NDVI_COMPOSITE_SPAN,
     TREND_WINDOW,
 };
+use hotar_core::forecast::{forecast_hybrid, FeatureSource, ForecastTask, Query, Series};
 use hotar_core::PreparedFarm;
 use serde::Serialize;
 use std::collections::{BTreeMap, HashMap};
@@ -115,10 +115,7 @@ impl Model {
     pub fn anomaly(name: &str, sims: Vec<SimFn>) -> Model {
         Model::Anomaly {
             name: name.to_string(),
-            members: sims
-                .into_iter()
-                .map(|f| (f, SimCache::shared()))
-                .collect(),
+            members: sims.into_iter().map(|f| (f, SimCache::shared())).collect(),
         }
     }
 
@@ -291,7 +288,14 @@ fn run_hybrid(
         .iter()
         .filter_map(|r| series_of(r, query.crop))
         .collect();
-    forecast_hybrid(&CachedFeatures(cache), params, &target, &peers, trend, query)
+    forecast_hybrid(
+        &CachedFeatures(cache),
+        params,
+        &target,
+        &peers,
+        trend,
+        query,
+    )
 }
 
 /// Trend + simulated anomaly. For every training year the simulators' yields are normalised by their own mean over
@@ -309,9 +313,8 @@ fn forecast_anomaly(
 ) -> Option<Forecast> {
     let k = sims.len() as f64;
     let run = |m: usize, y: i32, dt: f64| cached_sim(&sims[m].0, &sims[m].1, region, crop, y, dt);
-    let run_all = |y: i32, dt: f64| -> Option<Vec<f64>> {
-        (0..sims.len()).map(|m| run(m, y, dt)).collect()
-    };
+    let run_all =
+        |y: i32, dt: f64| -> Option<Vec<f64>> { (0..sims.len()).map(|m| run(m, y, dt)).collect() };
     let years: Vec<i32> = trend.ratios.keys().copied().collect();
     let rows: Vec<(i32, Vec<f64>)> = years
         .iter()
@@ -383,4 +386,3 @@ fn forecast_anomaly(
 
 /// Upper clamp of the anomaly loading `lam`.
 const ANOMALY_LAM_MAX: f64 = 3.0;
-

@@ -276,7 +276,10 @@ fn stationary_bootstrap_has_geometric_blocks_and_wraps_circularly() {
     // a block ending at the last year continues with the first year
     let b = stationary_bootstrap(&mut ChaCha8Rng::seed_from_u64(9), 3, 400, 50.0);
     assert!(b.iter().all(|&i| i < 3));
-    assert!(b.windows(2).any(|w| w[0] == 2 && w[1] == 0), "never wrapped");
+    assert!(
+        b.windows(2).any(|w| w[0] == 2 && w[1] == 0),
+        "never wrapped"
+    );
 }
 
 /// QUANT-004: with circular continuation every record year has marginal frequency 1/n (the non-circular chain drew
@@ -293,9 +296,9 @@ fn stationary_bootstrap_year_frequencies_are_uniform() {
             }
         }
         let expect = (n_paths * 25) as f64 / n_hist as f64;
-        let (lo, hi) = count
-            .iter()
-            .fold((f64::MAX, 0.0_f64), |(l, h), &c| (l.min(c as f64), h.max(c as f64)));
+        let (lo, hi) = count.iter().fold((f64::MAX, 0.0_f64), |(l, h), &c| {
+            (l.min(c as f64), h.max(c as f64))
+        });
         assert!(hi / lo < 1.06, "n={n_hist}: max/min {}", hi / lo);
         assert!(
             (count[0] as f64 / expect - 1.0).abs() < 0.04,
@@ -321,9 +324,9 @@ fn rqmc_stationary_bootstrap_year_frequencies_are_uniform() {
             count[y] += 1;
         }
     }
-    let (lo, hi) = count
-        .iter()
-        .fold((f64::MAX, 0.0_f64), |(l, h), &c| (l.min(c as f64), h.max(c as f64)));
+    let (lo, hi) = count.iter().fold((f64::MAX, 0.0_f64), |(l, h), &c| {
+        (l.min(c as f64), h.max(c as f64))
+    });
     assert!(hi / lo < 1.08, "max/min {}", hi / lo);
 }
 
@@ -339,7 +342,10 @@ fn horizon_is_capped_and_rejected_before_any_allocation() {
     };
     assert!(matches!(
         quant_simulate(&f, std::slice::from_ref(&r), &o, &huge, None),
-        Err(EngineError::HorizonTooLong { years: 2_000_000_001, max: 60 })
+        Err(EngineError::HorizonTooLong {
+            years: 2_000_000_001,
+            max: 60
+        })
     ));
     let extreme = QuantConfig {
         from_year: i32::MIN,
@@ -417,9 +423,19 @@ fn work_budget_caps_paths_years_rotations_and_sensitivity() {
         Err(EngineError::WorkBudgetExceeded { .. })
     ));
     // the portfolio kernel counts one step per candidate crop
-    let pool: Vec<String> = ["maize", "wheat", "soybean", "sunflower", "pea", "barley", "sorghum", "millet", "rapeseed"]
-        .map(String::from)
-        .to_vec();
+    let pool: Vec<String> = [
+        "maize",
+        "wheat",
+        "soybean",
+        "sunflower",
+        "pea",
+        "barley",
+        "sorghum",
+        "millet",
+        "rapeseed",
+    ]
+    .map(String::from)
+    .to_vec();
     let wide = QuantConfig {
         paths: MAX_PATHS,
         from_year: 2026,
@@ -444,7 +460,11 @@ fn sobol_dimension_budget_holds_for_both_layouts() {
         let mut uniq = dims.clone();
         uniq.sort_unstable();
         uniq.dedup();
-        assert_eq!(uniq.len(), dims.len(), "fallback={fallback}: a dimension is used twice");
+        assert_eq!(
+            uniq.len(),
+            dims.len(),
+            "fallback={fallback}: a dimension is used twice"
+        );
         // every dimension the map hands out is a real generator dimension
         let q = rqmc::RqmcPoint::new(1, 0, 3);
         for off in 0..SobolMap::SIZE {

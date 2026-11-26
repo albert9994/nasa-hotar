@@ -29,7 +29,6 @@ pub(super) fn cfg(paths: usize) -> QuantConfig {
     }
 }
 
-
 pub(super) fn real(id: &str) -> PreparedFarm {
     let p = format!(
         "{}/../../apps/web/public/data/farms/{id}.json",

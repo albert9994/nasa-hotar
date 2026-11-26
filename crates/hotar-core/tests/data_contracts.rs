@@ -156,7 +156,10 @@ fn a_causal_anomaly_does_not_depend_on_later_weather() {
     let wetter_json = pack_json_with(1990, 36, "", |y| (y > year).then_some(1.0));
     let wetter_legacy = prepare_farm_json(&wetter_json).unwrap();
     let legacy_after = wetter_legacy.year_mean_gwet_anomaly(wetter_legacy.weather(year).unwrap());
-    assert_ne!(legacy_before, legacy_after, "the production normal contains later years");
+    assert_ne!(
+        legacy_before, legacy_after,
+        "the production normal contains later years"
+    );
     let causal_wetter = wetter_legacy.with_causal_gwet_normals();
     let causal_after = causal_wetter.year_mean_gwet_anomaly(causal_wetter.weather(year).unwrap());
     assert_eq!(causal_before, causal_after);

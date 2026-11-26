@@ -586,11 +586,20 @@ pub fn unit_near(text: &str, start: usize, end: usize) -> Option<Unit> {
     let rest = text[end..].trim_start_matches(' ').to_lowercase();
     let word_end = |n: usize| !rest[n..].starts_with(|c: char| c.is_alphabetic());
     let starts = |p: &str| rest.starts_with(p);
-    if starts("$") || starts("€") || starts("usd") || starts("eur") || (starts("lei") && word_end(3))
+    if starts("$")
+        || starts("€")
+        || starts("usd")
+        || starts("eur")
+        || (starts("lei") && word_end(3))
         || (starts("ron") && word_end(3))
     {
         Some(Unit::Money)
-    } else if starts("°") || starts("º") || starts("celsius") || starts("degrees") || starts("grade") {
+    } else if starts("°")
+        || starts("º")
+        || starts("celsius")
+        || starts("degrees")
+        || starts("grade")
+    {
         Some(Unit::Temp)
     } else if starts("%") || starts("percent") || starts("procent") {
         Some(Unit::Pct)
@@ -632,17 +641,29 @@ fn collect_leaves(v: &serde_json::Value, path: &str, key: &str, out: &mut Vec<Le
         Value::Number(n) => {
             let Some(x) = n.as_f64() else { return };
             let (unit, frac) = key_unit(key);
-            out.push(Leaf { path: path.to_string(), value: x, unit });
+            out.push(Leaf {
+                path: path.to_string(),
+                value: x,
+                unit,
+            });
             if frac {
                 for p in [x * 100.0, (x * 100.0).floor(), (x * 100.0).ceil()] {
-                    out.push(Leaf { path: path.to_string(), value: p, unit: Some(Unit::Pct) });
+                    out.push(Leaf {
+                        path: path.to_string(),
+                        value: p,
+                        unit: Some(Unit::Pct),
+                    });
                 }
             }
         }
         Value::String(s) => {
             for t in number_tokens(s) {
                 if let Some(&x) = t.values.first() {
-                    out.push(Leaf { path: path.to_string(), value: x, unit: unit_near(s, t.start, t.end) });
+                    out.push(Leaf {
+                        path: path.to_string(),
+                        value: x,
+                        unit: unit_near(s, t.start, t.end),
+                    });
                 }
             }
         }
@@ -653,7 +674,11 @@ fn collect_leaves(v: &serde_json::Value, path: &str, key: &str, out: &mut Vec<Le
         }
         Value::Object(m) => {
             for (k, x) in m {
-                let p = if path.is_empty() { k.clone() } else { format!("{path}.{k}") };
+                let p = if path.is_empty() {
+                    k.clone()
+                } else {
+                    format!("{path}.{k}")
+                };
                 collect_leaves(x, &p, k, out);
             }
         }
@@ -687,8 +712,17 @@ impl Grounding {
         if sheet.quant.is_some() {
             // CVaR95 is "the average of the worst 5 % of futures" ("1 in 20"): method constants the prompts use in plain
             // words, not data, so a farmer-friendly sentence may state them
-            for (v, unit) in [(5.0, Some(Unit::Pct)), (95.0, Some(Unit::Pct)), (20.0, None), (1.0, None)] {
-                leaves.push(Leaf { path: "quant.tail".into(), value: v, unit });
+            for (v, unit) in [
+                (5.0, Some(Unit::Pct)),
+                (95.0, Some(Unit::Pct)),
+                (20.0, None),
+                (1.0, None),
+            ] {
+                leaves.push(Leaf {
+                    path: "quant.tail".into(),
+                    value: v,
+                    unit,
+                });
                 allowed.push(v);
             }
         }
@@ -733,7 +767,11 @@ impl Grounding {
                 return Some(NumberProblem::Absent);
             }
             if let Some(u) = unit_near(text, t.start, t.end) {
-                if !t.values.iter().any(|&v| !self.cite_paths(v, Some(u)).is_empty()) {
+                if !t
+                    .values
+                    .iter()
+                    .any(|&v| !self.cite_paths(v, Some(u)).is_empty())
+                {
                     return Some(NumberProblem::WrongUnit);
                 }
             }
@@ -989,7 +1027,10 @@ mod number_tests {
 
     #[test]
     fn json_numbers_keep_plain_dot_semantics() {
-        assert_eq!(parse_numbers_from_json("[1,2,3,1234.5,-0.2]"), [1.0, 2.0, 3.0, 1234.5, -0.2]);
+        assert_eq!(
+            parse_numbers_from_json("[1,2,3,1234.5,-0.2]"),
+            [1.0, 2.0, 3.0, 1234.5, -0.2]
+        );
     }
 
     fn sheet() -> FactSheet {
@@ -1026,12 +1067,25 @@ mod number_tests {
         assert_eq!(g.number_problem("Margin 1.5 °C and 20% less rain."), None);
         assert_eq!(g.number_problem("Erosion 2.4 t/ha/yr."), None);
         assert_eq!(g.number_problem("Soil score 55.3."), None);
-        assert_eq!(g.number_problem("Mean net is 1234.5 t/ha."), Some(NumberProblem::WrongUnit));
-        assert_eq!(g.number_problem("Margin 1.5 $/ha."), Some(NumberProblem::WrongUnit));
-        assert_eq!(g.number_problem("Margin 987 °C."), Some(NumberProblem::Absent));
-        assert!(g.cite_paths(1234.5, Some(Unit::Money)).contains(&"today.meanNet"));
+        assert_eq!(
+            g.number_problem("Mean net is 1234.5 t/ha."),
+            Some(NumberProblem::WrongUnit)
+        );
+        assert_eq!(
+            g.number_problem("Margin 1.5 $/ha."),
+            Some(NumberProblem::WrongUnit)
+        );
+        assert_eq!(
+            g.number_problem("Margin 987 °C."),
+            Some(NumberProblem::Absent)
+        );
+        assert!(g
+            .cite_paths(1234.5, Some(Unit::Money))
+            .contains(&"today.meanNet"));
         assert!(g.cite_paths(20.0, Some(Unit::Pct)).contains(&"margin.dP"));
-        assert!(g.cite_paths(600.0, Some(Unit::Mm)).contains(&"farm.climate"));
+        assert!(g
+            .cite_paths(600.0, Some(Unit::Mm))
+            .contains(&"farm.climate"));
     }
 
     #[test]

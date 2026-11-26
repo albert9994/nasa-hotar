@@ -29,8 +29,18 @@ fn small_rqmc_runs_report_the_error_of_independent_rerandomisations() {
     }
     let avg = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
     let (rm, rc) = (avg(&ses) / sd(&means), avg(&cvse) / sd(&cvars));
-    assert!((0.6..1.5).contains(&rm), "mean: reported {} vs empirical {}", avg(&ses), sd(&means));
-    assert!((0.6..1.6).contains(&rc), "cvar95: reported {} vs empirical {}", avg(&cvse), sd(&cvars));
+    assert!(
+        (0.6..1.5).contains(&rm),
+        "mean: reported {} vs empirical {}",
+        avg(&ses),
+        sd(&means)
+    );
+    assert!(
+        (0.6..1.6).contains(&rc),
+        "cvar95: reported {} vs empirical {}",
+        avg(&cvse),
+        sd(&cvars)
+    );
 }
 
 #[test]
@@ -38,7 +48,11 @@ fn rerandomisation_changes_only_the_error_and_is_skipped_when_it_is_not_needed()
     let f = iowa();
     let r = rot(&["maize", "soybean"]);
     let o = SimOptions::default();
-    let run = |c: &QuantConfig| quant_simulate(&f, std::slice::from_ref(&r), &o, c, None).unwrap().remove(0);
+    let run = |c: &QuantConfig| {
+        quant_simulate(&f, std::slice::from_ref(&r), &o, c, None)
+            .unwrap()
+            .remove(0)
+    };
     // too few replicates: only `mc_se` differs between the two modes
     let small = cfg(128);
     let (on, off) = (
@@ -49,7 +63,13 @@ fn rerandomisation_changes_only_the_error_and_is_skipped_when_it_is_not_needed()
         }),
     );
     assert_ne!(on.mc_se, off.mc_se);
-    assert_eq!(QuantResult { mc_se: off.mc_se.clone(), ..on.clone() }, off);
+    assert_eq!(
+        QuantResult {
+            mc_se: off.mc_se.clone(),
+            ..on.clone()
+        },
+        off
+    );
     // 4 complete replicates (fallback climate: 4 x 64 paths): the replicate error is used, the flag is irrelevant
     let enough = cfg(256);
     assert_eq!(

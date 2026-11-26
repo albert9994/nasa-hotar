@@ -174,7 +174,11 @@ pub(super) fn hist_climate(farm: &PreparedFarm) -> HistClimate {
                 w += wk;
             }
         }
-        if w > 0.0 { s / w } else { 0.0 }
+        if w > 0.0 {
+            s / w
+        } else {
+            0.0
+        }
     };
     let mut severity_order: Vec<usize> = (0..nh).collect();
     severity_order.sort_by(|&a, &b| block_sev(a).total_cmp(&block_sev(b)));

@@ -60,15 +60,15 @@ pub(crate) mod stats;
 mod config;
 mod copula;
 mod evaluate;
+#[cfg(test)]
+mod golden;
 mod model;
 mod result;
 mod seasons;
-mod weather;
-mod worlds;
-#[cfg(test)]
-mod golden;
 #[cfg(test)]
 mod tests;
+mod weather;
+mod worlds;
 
 use self::{copula::*, evaluate::*, seasons::*, weather::*, worlds::*};
 
@@ -147,7 +147,11 @@ pub fn quant_simulate(
         .collect::<Result<_>>()?;
     let default = default_quant_model();
     let model = model.unwrap_or(&default);
-    check_work(cfg, years.len(), resolved.iter().map(|r| r.steps.len()).sum())?;
+    check_work(
+        cfg,
+        years.len(),
+        resolved.iter().map(|r| r.steps.len()).sum(),
+    )?;
 
     let mut results = run_once(farm, &resolved, opts, cfg, model, &years);
     if cfg.sensitivity {
@@ -244,7 +248,17 @@ pub(crate) fn crop_margin_scenarios(
                 cost_delta_usd_ha: 0.0,
                 water_delta_fill: 0.0,
             };
-            let sp = season_paths(farm, &[scrop], &[carry], opts, cfg, &sc, &years, &worlds, &ki);
+            let sp = season_paths(
+                farm,
+                &[scrop],
+                &[carry],
+                opts,
+                cfg,
+                &sc,
+                &years,
+                &worlds,
+                &ki,
+            );
             let cidx = [crop_index(scrop.id)];
             let yv = [yield_var_of(farm, cfg, scrop.id)];
             let lc = ledger_cfg(cfg, &cidx, &yv, false, &pw);
