@@ -128,7 +128,10 @@ pub struct QuantModel {
 impl QuantModel {
     /// Parses a C11 `quant_params.json`; crops missing from it keep the literature defaults.
     pub fn from_json(json: &str) -> Result<QuantModel> {
-        let mut m: QuantModel = serde_json::from_str(json)
+        let v: serde_json::Value = serde_json::from_str(json)
+            .map_err(|e| EngineError::Data(format!("quant params: {e}")))?;
+        crate::check_schema_version(v.get("schemaVersion"), "quant params")?;
+        let mut m: QuantModel = serde_json::from_value(v)
             .map_err(|e| EngineError::Data(format!("quant params: {e}")))?;
         let d = literature_quant_model();
         for (k, v) in d.crops {

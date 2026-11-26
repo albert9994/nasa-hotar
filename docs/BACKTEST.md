@@ -1,158 +1,149 @@
 # Hotar backtest
 
-Out-of-sample test of every Hotar yield model against observed county yields, run by `hotar-bench` (`crates/hotar-bench`).
-Re-run it with:
+Out-of-sample test of the **backtest-only** Hotar forecast models against observed county yields, run by `hotar-bench`
+(`crates/hotar-bench`). Numbers: [`backtest.json`](backtest.json) (machine-readable, with a provenance block) and the full
+tables with intervals in [`BACKTEST.tables.md`](BACKTEST.tables.md).
 
 ```bash
-cargo run --release -p hotar-bench -- --json docs/backtest.json --md docs/BACKTEST.tables.md
+scripts/bench-repro.sh            # re-run hotar-bench --json and diff numerically against docs/backtest.json
+scripts/bench-repro.sh --update   # regenerate docs/backtest.json and docs/BACKTEST.tables.md
 ```
 
-Data version (`apps/web/public/data/manifest.json`): `0ffd0f5420b23fd0`.
+Provenance of the committed numbers (`backtest.json` -> `provenance`): data version `2188e1fab0a6bc99`, manifest sha256
+`689efcb52d3d4165...`, produced at git `3e75a72e842b` (plus the uncommitted change set of this revision: the
+exact commit is stamped by every re-run).
+
+## What this does and does not measure
+
+* **Scope: bench-only models.** The models scored here (`trend`, `hotar-fao56`, `hotar-canopy`, `hotar-ensemble`,
+  `hotar-hybrid`) are the benchmark's *forecast models*: the walk-forward "trend + simulated anomaly" and the cross-region ridge
+  hybrid. The hybrid lives in `hotar_core::forecast` (research status, pinned by a bit-identical golden test) and the
+  benchmark calls exactly that code, but **no product front door (WASM, server, desktop) calls it yet**. The product's
+  pre-season futures (`quant_simulate`) are *not* scored here, so this document is not a validation of the shipped futures.
+* **Lead with what a farmer can use before the season: the pre-season row.** End-of-season and in-season rows are
+  **diagnostics**: end-of-season uses the weather of the year being "forecast"; in-season uses observed weather and NDVI up
+  to a mid-season cutoff (DOY 165 for winter/spring crops, 205 for summer crops).
+* Six counties, 2006-2025 test years, 502 county-years (revenue 473). Years are strongly cross-correlated across counties
+  (the 2007 and 2012 droughts hit all four Romanian counties), so every interval below is a **year-cluster bootstrap**
+  (resampling whole test years, B = 2000, seeded), not a per-case interval.
+
+## Headline
+
+**Pre-season (no weather of the year): no model beats the trend.** Skill vs the trend is indistinguishable from zero, and
+under the fair CRPS the mechanistic ensembles are slightly *worse* than the trend (their intervals are too wide for the
+information they carry):
+
+| model | n | skill vs trend [95 % CI] | CRPS vs trend, pp [95 % CI] | cover 80 % [95 % CI] |
+|---|---:|---:|---:|---:|
+| hotar-canopy | 502 | -0.001 [-0.016, 0.011] | 1.023 [0.456, 1.528] | 0.767 [0.682, 0.83] |
+| hotar-ensemble | 502 | 0.008 [-0.012, 0.023] | 1.01 [0.415, 1.54] | 0.775 [0.689, 0.838] |
+| hotar-fao56 | 502 | 0.018 [-0.006, 0.037] | 0.964 [0.405, 1.462] | 0.779 [0.69, 0.845] |
+| hotar-hybrid | 502 | 0.002 [-0.01, 0.012] | 1.056 [0.6, 1.476] | 0.749 [0.663, 0.813] |
+| trend | 502 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.713 [0.629, 0.783] |
+
+**In-season (observed weather + NDVI to the cutoff, a real forecast made mid-season): `hotar-hybrid` clearly beats the
+trend**, with skill 0.467 [0.345, 0.584] (all crops) and the CRPS gain interval excluding zero:
+
+| model | n | skill vs trend [95 % CI] | CRPS vs trend, pp [95 % CI] | cover 80 % [95 % CI] |
+|---|---:|---:|---:|---:|
+| hotar-canopy | 502 | 0.364 [0.265, 0.472] | -2.088 [-3.747, -0.841] | 0.781 [0.713, 0.84] |
+| hotar-ensemble | 502 | 0.385 [0.276, 0.503] | -2.348 [-4.24, -0.933] | 0.783 [0.713, 0.846] |
+| hotar-fao56 | 502 | 0.368 [0.257, 0.489] | -2.235 [-4.17, -0.751] | 0.767 [0.695, 0.833] |
+| hotar-hybrid | 502 | 0.467 [0.345, 0.584] | -3.19 [-5.392, -1.427] | 0.787 [0.719, 0.845] |
+| trend | 502 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.713 [0.629, 0.783] |
+
+**End-of-season (diagnostic, weather of the year known):**
+
+| model | n | skill vs trend [95 % CI] | CRPS vs trend, pp [95 % CI] | cover 80 % [95 % CI] |
+|---|---:|---:|---:|---:|
+| hotar-canopy | 502 | 0.371 [0.264, 0.468] | -3.036 [-4.848, -1.66] | 0.747 [0.661, 0.816] |
+| hotar-ensemble | 502 | 0.384 [0.272, 0.494] | -3.252 [-5.3, -1.713] | 0.745 [0.669, 0.811] |
+| hotar-fao56 | 502 | 0.359 [0.24, 0.475] | -3.139 [-5.169, -1.522] | 0.721 [0.649, 0.788] |
+| hotar-hybrid | 502 | 0.465 [0.338, 0.579] | -4.062 [-6.387, -2.197] | 0.769 [0.699, 0.829] |
+| trend | 502 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.713 [0.629, 0.783] |
+
+**Frozen holdout (test years 2023-2025, never used to choose a constant), all crops, in-season and end-of-season** (3
+year-clusters: the intervals are indicative only):
+
+| model | n | skill vs trend [95 % CI] | CRPS vs trend, pp [95 % CI] | cover 80 % [95 % CI] |
+|---|---:|---:|---:|---:|
+| hotar-canopy | 81 | 0.43 [0.245, 0.609] | -3.368 [-7.201, -0.939] | 0.728 [0.655, 0.786] |
+| hotar-ensemble | 81 | 0.439 [0.232, 0.659] | -3.398 [-8.154, -0.409] | 0.716 [0.679, 0.792] |
+| hotar-fao56 | 81 | 0.388 [0.158, 0.656] | -2.633 [-8.174, 0.583] | 0.691 [0.643, 0.724] |
+| hotar-hybrid | 81 | 0.52 [0.126, 0.821] | -4.256 [-10.816, -0.15] | 0.716 [0.708, 0.724] |
+| trend | 81 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.617 [0.517, 0.679] |
+
+| model | n | skill vs trend [95 % CI] | CRPS vs trend, pp [95 % CI] | cover 80 % [95 % CI] |
+|---|---:|---:|---:|---:|
+| hotar-canopy | 81 | 0.431 [0.259, 0.613] | -4.397 [-8.475, -2.0] | 0.704 [0.621, 0.786] |
+| hotar-ensemble | 81 | 0.441 [0.26, 0.659] | -4.457 [-9.375, -1.619] | 0.679 [0.655, 0.708] |
+| hotar-fao56 | 81 | 0.393 [0.128, 0.652] | -3.735 [-9.263, -0.868] | 0.63 [0.607, 0.667] |
+| hotar-hybrid | 81 | 0.509 [0.126, 0.803] | -5.105 [-11.513, -0.904] | 0.704 [0.679, 0.724] |
+| trend | 81 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.617 [0.517, 0.679] |
+
+Pre-season revenue (yield x real price, AR(1) price forecast) shows the same picture as pre-season yield: skill 0.007-0.012,
+all intervals contain zero (full table in `BACKTEST.tables.md`).
 
 ## Protocol
 
 * **Regions:** six canonical counties with a farm pack and observed yields: Bărăgan (Ialomița), Dolj, Teleorman, Vaslui
   (INS TEMPO, 1990-2025) and Story County IA, Finney County KS (USDA NASS curated table, `verified: false`, 2001-2024).
-  Pass `--all` to also score any additional Romanian county packs generated by `pipeline/romania/expand_counties.py`.
-* **Walk-forward (zero look-ahead):** for every test year Y from 2006 to 2025, models see only observed yields of years
-  strictly before Y (at least 12), simulator mean normalization strictly on years before Y, and pre-season weather
-  strictly before Y. The farm packs' own yield calibration (`calib`, `yieldVar`) is cleared before evaluation.
-  Two automated leakage tests (`a_forecast_never_sees_the_future`, `in_season_never_sees_weather_or_ndvi_after_cutoff`)
-  tamper with future yields, future weather and post-cutoff NDVI across all regions to verify strict causality.
-* **Tasks:**
-  * **end of season:** yield of Y given Y's full-season weather;
-  * **in-season:** mid-season forecast at DOY 165 (winter/spring crops) or DOY 205 (summer crops) using observed weather
-    up to the cutoff date, ensemble-streamflow-prediction (ESP) historical weather splicing for the remainder of the
-    season, and causal MODIS NDVI anomaly assimilation;
-  * **pre-season:** probability distribution of Y's yield with no weather of Y (what the app's futures do);
-  * **revenue:** pre-season distribution of yield x real price (World Bank Pink Sheet, AR(1) price forecast from years before Y).
-* **Models:**
-  * `average` and `trend` (OLS on the last 15 training years) as baselines;
-  * `hotar-fao56` and `hotar-canopy` (mechanistic daily canopy photosynthesis + 2-layer water balance across all 9
-    arable crops), each as **trend + simulated anomaly** scaled strictly on training years `< Y`;
-  * `hotar-ensemble`: equal-weight ensemble of `hotar-fao56` and `hotar-canopy`;
-  * `hotar-hybrid`: scale-invariant cross-region Empirical-Bayes Ridge stacking 5 causal biophysical features
-    (`[sqrt(fao_y), sqrt(canopy_y), tra_ratio, flower_vpd_kpa, sqrt(excess_water_mm)]`) with exact Allen PRESS
-    leave-one-out (LOO) conformal residual intervals.
-* **Scores:**
-  * NRMSE;
-  * skill vs trend (`1 - MSE / MSE_trend`, > 0 beats the trend);
-  * CRPS (as % of the mean yield);
-  * coverage of the central 80 % and 90 % intervals;
-  * Brier score of a bad year (yield below 85 % of the trend).
-
-## Results
-
-### All crops
-
-Protocol: walk-forward 2006-2025, >= 12 training years, bad year < 85 % of trend.
-
-#### End of season (weather of the year known)
-
-| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| average | 502 | 38.4 | -0.089 | 20.3 | 0.604 | 0.713 | 0.225 |
-| hotar-canopy | 502 | 29.2 | 0.371 | 15.9 | 0.747 | 0.825 | 0.166 |
-| hotar-ensemble | 502 | 28.9 | 0.384 | 15.7 | 0.747 | 0.833 | 0.158 |
-| hotar-fao56 | 502 | 29.4 | 0.358 | 15.8 | 0.721 | 0.807 | 0.155 |
-| hotar-hybrid | 502 | 27.3 | 0.449 | 15.1 | 0.785 | 0.869 | 0.159 |
-| trend | 502 | 36.8 | 0 | 19.1 | 0.713 | 0.803 | 0.205 |
-
-#### In-season (weather & NDVI up to mid-season cutoff)
-
-| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| average | 502 | 38.4 | -0.089 | 20.3 | 0.604 | 0.713 | 0.225 |
-| hotar-canopy | 502 | 29.3 | 0.364 | 15.8 | 0.781 | 0.886 | 0.167 |
-| hotar-ensemble | 502 | 28.8 | 0.384 | 15.5 | 0.785 | 0.892 | 0.158 |
-| hotar-fao56 | 502 | 29.2 | 0.367 | 15.7 | 0.765 | 0.878 | 0.155 |
-| hotar-hybrid | 502 | 27.1 | 0.455 | 14.8 | 0.783 | 0.884 | 0.154 |
-| trend | 502 | 36.8 | 0 | 19.1 | 0.713 | 0.803 | 0.205 |
-
-#### Pre-season (probabilistic, no weather of the year)
-
-| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| average | 502 | 38.4 | -0.089 | 20.3 | 0.604 | 0.713 | 0.225 |
-| hotar-canopy | 502 | 36.8 | -0.001 | 18.9 | 0.767 | 0.892 | 0.209 |
-| hotar-ensemble | 502 | 36.6 | 0.008 | 18.9 | 0.773 | 0.89 | 0.208 |
-| hotar-fao56 | 502 | 36.4 | 0.018 | 18.9 | 0.779 | 0.892 | 0.208 |
-| hotar-hybrid | 502 | 36.7 | 0 | 19 | 0.753 | 0.871 | 0.21 |
-| trend | 502 | 36.8 | 0 | 19.1 | 0.713 | 0.803 | 0.205 |
-
-#### Pre-season gross revenue (yield x real price)
-
-| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| average | 473 | 40.7 | 0.047 | 21.9 | 0.687 | 0.793 | - |
-| hotar-canopy | 473 | 41.5 | 0.009 | 21.8 | 0.765 | 0.854 | - |
-| hotar-ensemble | 473 | 41.4 | 0.012 | 21.8 | 0.77 | 0.85 | - |
-| hotar-fao56 | 473 | 41.4 | 0.012 | 21.8 | 0.778 | 0.854 | - |
-| hotar-hybrid | 473 | 41.5 | 0.006 | 21.9 | 0.751 | 0.839 | - |
-| trend | 473 | 41.7 | 0 | 22 | 0.753 | 0.848 | - |
-
-
-### Wheat and maize (all models on the same cases)
-
-Protocol: walk-forward 2006-2025, >= 12 training years, bad year < 85 % of trend.
-
-#### End of season (weather of the year known)
-
-| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| average | 183 | 36.9 | -0.049 | 20.4 | 0.585 | 0.71 | 0.22 |
-| hotar-canopy | 183 | 26.3 | 0.468 | 14.8 | 0.76 | 0.842 | 0.137 |
-| hotar-ensemble | 183 | 25.6 | 0.496 | 14.4 | 0.792 | 0.858 | 0.129 |
-| hotar-fao56 | 183 | 26.2 | 0.473 | 14.5 | 0.743 | 0.809 | 0.124 |
-| hotar-hybrid | 183 | 24.1 | 0.553 | 13.6 | 0.809 | 0.885 | 0.132 |
-| trend | 183 | 36 | 0 | 19.5 | 0.716 | 0.82 | 0.206 |
-
-#### In-season (weather & NDVI up to mid-season cutoff)
-
-| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| average | 183 | 36.9 | -0.049 | 20.4 | 0.585 | 0.71 | 0.22 |
-| hotar-canopy | 183 | 26.7 | 0.451 | 14.8 | 0.803 | 0.896 | 0.143 |
-| hotar-ensemble | 183 | 26 | 0.48 | 14.4 | 0.836 | 0.913 | 0.133 |
-| hotar-fao56 | 183 | 26.5 | 0.459 | 14.5 | 0.781 | 0.885 | 0.128 |
-| hotar-hybrid | 183 | 24.2 | 0.55 | 13.4 | 0.798 | 0.885 | 0.128 |
-| trend | 183 | 36 | 0 | 19.5 | 0.716 | 0.82 | 0.206 |
-
-#### Pre-season (probabilistic, no weather of the year)
-
-| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| average | 183 | 36.9 | -0.049 | 20.4 | 0.585 | 0.71 | 0.22 |
-| hotar-canopy | 183 | 36.1 | -0.002 | 19.3 | 0.754 | 0.913 | 0.203 |
-| hotar-ensemble | 183 | 35.8 | 0.011 | 19.3 | 0.77 | 0.918 | 0.202 |
-| hotar-fao56 | 183 | 35.6 | 0.026 | 19.2 | 0.776 | 0.918 | 0.203 |
-| hotar-hybrid | 183 | 36 | 0 | 19.4 | 0.749 | 0.885 | 0.207 |
-| trend | 183 | 36 | 0 | 19.5 | 0.716 | 0.82 | 0.206 |
-
-#### Pre-season gross revenue (yield x real price)
-
-| model | n | NRMSE % | skill vs trend | CRPS % | cover 80 % | cover 90 % | Brier (bad year) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| average | 183 | 39 | 0.054 | 22 | 0.683 | 0.76 | - |
-| hotar-canopy | 183 | 40.1 | 0 | 22 | 0.765 | 0.847 | - |
-| hotar-ensemble | 183 | 39.9 | 0.012 | 21.9 | 0.776 | 0.852 | - |
-| hotar-fao56 | 183 | 39.6 | 0.025 | 21.9 | 0.787 | 0.858 | - |
-| hotar-hybrid | 183 | 40.1 | 0.001 | 22.1 | 0.743 | 0.842 | - |
-| trend | 183 | 40.1 | 0 | 22.2 | 0.76 | 0.831 | - |
-
+  The 41-county Romanian set (`--all`, `pipeline/romania/expand_counties.py`) is **not committed** and its packs inherit NDVI,
+  soil and scenario layers from a donor county (`meta.inherited`): the bench refuses the in-season task on such packs (no
+  41-county in-season numbers can be produced) and loads regions from an explicit list, failing on corrupt files and
+  reporting skips.
+* **Walk-forward:** for every test year Y from 2006 to 2025, models see only observed yields of years strictly before Y
+  (at least 12), simulator mean normalisation strictly on years before Y, and pre-season weather strictly before Y. The farm
+  packs' own yield calibration (`calib`, `yieldVar`) is cleared before evaluation.
+* **Causality is checked structurally, not only by tampering.** `tests/bench.rs` re-prepares packs *truncated* to what a
+  forecaster standing before Y may know (weather, NDVI, yields of years < Y; Y itself only up to the cutoff in-season;
+  nothing after Y for end-of-season) and requires **bit-identical** forecasts versus the full pack, for the
+  single-simulator and hybrid models, three tasks, two years, three regions, wheat and maize. A second test proves the
+  harness has power: with the old whole-record normal it reports mismatches. The older tamper tests are kept.
+* **Look-ahead found and closed.** The groundwater-wetness "normal" subtracted from every simulated season's spring
+  wetness (`PreparedFarm::mean_gwet`) was the mean over the *whole* record, including the test years. Hindcast farms now use
+  per-year causal normals (`with_causal_gwet_normals`: the value a pack truncated before that year would carry, bit-identical).
+  Measured effect: <= 0.002 skill, <= 0.002 coverage on every model and task, so the earlier numbers were not materially
+  inflated by it. Production simulations keep the whole-record normal (nothing is "in the future" for a live forecast).
+* **NDVI composites.** MOD13Q1 composites are labelled with their first day and span 16 days; a composite is now used only
+  when complete by the cutoff (`label + 15 <= cutoff`). Effect on `hotar-hybrid` in-season: skill 0.457 -> 0.455.
+* **Fair CRPS.** The score is the ensemble-size-neutral (Ferro 2014) estimator `E|X-y| - 1/2 E|X-X'|` over distinct
+  pairs; the plug-in estimator was inflated by `E|X-X'|/(2n)`, which is ~1.3 CRPS points for the 15-member trend and ~0.1 for
+  the 225-member simulator ensembles. Unit test: the mean fair CRPS of iid N(0,1) ensembles equals the analytic 1/sqrt(pi) at
+  n = 15 and n = 225. CRPS is reported as % of the mean yield and as a paired difference to the trend (pp).
+* **Nested tuning, frozen holdout.** `alpha_pool`, `alpha_reg` and the end-of-season interval constant of `hotar-hybrid` are
+  chosen on a 90-point grid by the mean fair end-of-season CRPS over the test years 2006-2022 only; 2023-2025 is
+  never seen by the selection. Selected: alpha_pool 40.0, alpha_reg 24.0, k_eos_c 0.0
+  (previous hand-set constants 10 / 14 / 1.1; tuning-window CRPS 0.4275 -> 0.4223 t/ha).
+  The "development" tables (`BACKTEST.tables.md`) are therefore in-sample for these three constants; the holdout tables are not.
+* **Tasks:** end of season, in-season (ESP splice + causal NDVI anomaly), pre-season, revenue (pre-season yield x price;
+  AR(1) price forecast from years before Y; the revenue forecast reuses the pre-season yield forecast).
+* **Models:** `average` and `trend` (OLS on the last 15 training years) as baselines; `hotar-fao56`, `hotar-canopy`
+  (trend + simulated anomaly scaled on training years < Y); `hotar-ensemble` (equal-weight relative anomaly of the two);
+  `hotar-hybrid` (scale-invariant cross-region Empirical-Bayes ridge on 5 causal biophysical features with exact
+  leave-one-out conformal residuals).
+* **Scores:** NRMSE; skill vs trend (`1 - MSE / MSE_trend`); fair CRPS; coverage of the central 80 % and 90 % intervals;
+  Brier score of a bad year (yield < 85 % of the trend). Aggregate rows carry year-cluster 95 % bootstrap intervals for skill,
+  CRPS difference and 80 % coverage.
+* **Loader integrity:** every replaced weather value, dropped observation and dropped NDVI point is counted
+  (`backtest.json` -> `loadReport`: 0 / 0 / 0 for the committed data); a missing canonical region, an unreadable or corrupt
+  file or an unsupported `schemaVersion` fails the run instead of shrinking it.
 
 ## Reading
 
-* **Mechanistic + statistical hybrid stacking (`hotar-hybrid`) reaches 55.3 % MSE skill on wheat & maize and 44.9 % across all 502 county-years.**
-  Expanding `hotar-canopy` to all 9 arable crops (adding flowering heat sterility, pre-anthesis stem carbohydrate
-  remobilisation, SCS runoff and finite gravitational drainage with root-zone aeration stress) lifts `hotar-canopy`
-  ahead of `hotar-fao56` across all 502 cases (`0.371` vs `0.358`). Combining both simulators with flowering VPD and
-  excess-water diagnostics via scale-invariant cross-region Empirical-Bayes Ridge (`hotar-hybrid`) drops wheat/maize
-  NRMSE to `24.1 %` (CRPS `13.6 %`) and brings 80 % interval coverage to `80.9 %` (target `80 %`) via Allen PRESS
-  leave-one-out conformal calibration.
-* **In-season forecasting (`Task::InSeason`) achieves 45.5 % all-crop skill and 55.0 % wheat/maize skill by mid-summer.**
-  Splicing observed weather up to DOY 165 (winter/spring crops) or DOY 205 (summer crops) with historical weather
-  continuations (ESP) and MODIS NDVI anomaly assimilation unlocks nearly full end-of-season accuracy 6-10 weeks before
-  harvest, with calibrated 80 % coverage (`78.3-83.6 %`).
-* **Phase 0 & Phase 1 calibration gates met:** pre-season yield and revenue 80 % bands contain `75-85 %` of outcomes,
-  and end-of-season `hotar-hybrid` 80 % bands achieve `78.5 %` (all crops) and `80.9 %` (wheat & maize).
+* **Pre-season skill is zero, honestly.** With no weather of the year the models carry no information beyond climatology and
+  the trend: skill 0.002 for the hybrid, interval [-0.01, 0.012]. Under the fair CRPS the trend baseline is *better* than every
+  mechanistic ensemble by about 1 pp (intervals exclude zero), the opposite of the ranking the size-biased CRPS implied
+  (it showed the models 0.1-0.2 pp *ahead*). Their 80 % intervals cover 75-78 % against the trend's 71 %, i.e. they are
+  better calibrated but too wide.
+* **In-season is where the hybrid earns its keep:** skill 0.467 (all crops), 0.559 (wheat and maize), CRPS 3.2 pp better
+  than the trend with a 95 % interval excluding zero, and 0.52 on the frozen holdout (small sample).
+* **Ranking changes versus the previous report:** pre-season CRPS ranking flips from "all four models ahead of the trend by
+  0.1-0.2 pp" to "trend ahead of all by ~1 pp"; end-of-season/in-season rankings are unchanged (hybrid > ensemble > canopy
+  ~ fao56 > trend > average); the hybrid's all-crop skill moves 0.449 -> 0.465 (end of season) and 0.455 -> 0.467
+  (in-season) from the nested constants.
+* **Calibration:** 80 % bands of the hybrid cover 76.9 % (end of season), 78.7 % (in-season), 74.9 % (pre-season); with about
+  20 effective years the sampling interval of a coverage estimate is about +/- 6 points, so "75-85 %" is a plausibility
+  band, not evidence of precise calibration.
+* **Caveats.** Six counties, two countries; US yields come from a curated table (`verified: false`); the pre-2006 years are
+  used for training only; the holdout has 81 cases in 3 years.

@@ -1,118 +1,358 @@
 //! Benchmark data from the repository's public layers: farm packs (weather 1984-2025, soil), observed sub-national
 //! yields (`validation/<farm>.json`) and World Bank Pink Sheet real prices (`pipeline/quant/data`).
+//!
+//! Loading never degrades silently: a missing file is a recorded *skip* ([`LoadReport::skipped`]), a corrupt or
+//! unusable one is a [`LoadError`], and every replaced weather value, dropped observation or dropped NDVI point is
+//! counted in the [`LoadReport`] (printed by the `hotar-bench` binary and embedded in its JSON output).
 
 use hotar_core::climate::inv_norm;
 use hotar_core::crops::canonical_id;
-use hotar_core::{prepare_farm_json, PreparedFarm};
+use hotar_core::{prepare_farm, FarmPack, PreparedFarm};
+use serde_json::Value;
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
+
+/// Why a benchmark input could not be loaded.
+#[derive(Debug)]
+pub enum LoadError {
+    /// A file could not be read (other than "not found" of an optional region, which is a recorded skip).
+    Io {
+        path: String,
+        source: std::io::Error,
+    },
+    /// A file is not valid JSON or lacks a required structure.
+    Parse { path: String, message: String },
+    /// The pack parsed but the engine refused to prepare it (no weather, unsupported `schemaVersion`, ...).
+    Prepare { id: String, message: String },
+}
+
+impl std::fmt::Display for LoadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            LoadError::Io { path, source } => write!(f, "cannot read {path}: {source}"),
+            LoadError::Parse { path, message } => write!(f, "cannot parse {path}: {message}"),
+            LoadError::Prepare { id, message } => write!(f, "cannot prepare region {id}: {message}"),
+        }
+    }
+}
+
+impl std::error::Error for LoadError {}
+
+/// What a load did: which inputs came in, which were skipped (and why), and how much data was repaired or dropped.
+#[derive(Debug, Clone, Default, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LoadReport {
+    pub loaded: Vec<String>,
+    /// `(id, reason)` of every input that was not loaded.
+    pub skipped: Vec<(String, String)>,
+    /// Daily weather values that were missing / `-999` / non-finite and were replaced or padded by the engine.
+    pub imputed_weather_values: usize,
+    /// Observed yields dropped (non-finite, non-positive or in a year without weather).
+    pub dropped_observations: usize,
+    /// NDVI composites dropped (non-finite or malformed).
+    pub dropped_ndvi_points: usize,
+}
+
+impl LoadReport {
+    pub fn merge(&mut self, o: LoadReport) {
+        self.loaded.extend(o.loaded);
+        self.skipped.extend(o.skipped);
+        self.imputed_weather_values += o.imputed_weather_values;
+        self.dropped_observations += o.dropped_observations;
+        self.dropped_ndvi_points += o.dropped_ndvi_points;
+    }
+
+    /// Human-readable lines (stderr of the CLI).
+    pub fn lines(&self) -> Vec<String> {
+        let mut v = vec![format!(
+            "loaded {} input(s), skipped {}; imputed weather values {}, dropped observations {}, dropped NDVI points {}",
+            self.loaded.len(),
+            self.skipped.len(),
+            self.imputed_weather_values,
+            self.dropped_observations,
+            self.dropped_ndvi_points
+        )];
+        for (id, why) in &self.skipped {
+            v.push(format!("  skipped {id}: {why}"));
+        }
+        v
+    }
+}
 
 /// One benchmark region (a county with a farm pack).
 #[derive(Debug, Clone)]
 pub struct Region {
     pub id: String,
     /// The pack with its whole weather record and **no** yield calibration (`calib`, `yieldVar` cleared): those
-    /// were fitted on observed yields that include the test years.
+    /// were fitted on observed yields that include the test years. Its spring-wetness anomaly is measured against
+    /// causal per-year normals (`PreparedFarm::with_causal_gwet_normals`), not the whole-record mean.
     pub farm: PreparedFarm,
     /// crop -> year -> observed yield, t/ha.
     pub observed: BTreeMap<String, BTreeMap<i32, f64>>,
     /// year -> sorted `(doy, ndvi)` pairs from MODIS MOD13Q1 (empty when unavailable).
     pub ndvi: BTreeMap<i32, Vec<(usize, f64)>>,
+    /// Layers of the pack copied from a donor county instead of measured for this one (`meta.inherited`), e.g.
+    /// `["soil", "ndvi", "scenarios"]` for the Romanian county packs built from a zone template.
+    pub inherited: Vec<String>,
 }
 
-/// Loads the 6 canonical benchmark regions (`baragan`, `dolj`, `teleorman`, `vaslui`, `iowa`, `kansas`).
-pub fn load_regions(data_root: &Path) -> Vec<Region> {
-    load_regions_by_ids(
-        data_root,
-        &["baragan", "dolj", "teleorman", "vaslui", "iowa", "kansas"],
-    )
+impl Region {
+    /// Whether the pack's NDVI or soil layer belongs to another county: the in-season task cannot be scored here.
+    pub fn inherits_ndvi_or_soil(&self) -> Vec<&str> {
+        self.inherited
+            .iter()
+            .map(String::as_str)
+            .filter(|l| matches!(*l, "ndvi" | "soil"))
+            .collect()
+    }
+}
+
+/// The six canonical benchmark regions.
+pub const CANONICAL: [&str; 6] = ["baragan", "dolj", "teleorman", "vaslui", "iowa", "kansas"];
+
+/// Loads the 6 canonical benchmark regions; a missing one is an error (the region set of the headline numbers is
+/// declared, not whatever is on disk).
+pub fn load_regions(data_root: &Path) -> Result<(Vec<Region>, LoadReport), LoadError> {
+    let (regions, report) = load_regions_by_ids(data_root, &CANONICAL)?;
+    require_all(&report)?;
+    Ok((regions, report))
 }
 
 /// Loads every region in `farms/*.json` that has a matching `validation/<id>.json` (includes all expanded
-/// Romanian counties `ro_<county>` fetched by `pipeline/romania/expand_counties.py`).
-pub fn load_all_regions(data_root: &Path) -> Vec<Region> {
-    let mut ids: Vec<String> = ["baragan", "dolj", "teleorman", "vaslui", "iowa", "kansas"]
-        .iter()
-        .map(|s| (*s).to_string())
+/// Romanian counties `ro_<county>` fetched by `pipeline/romania/expand_counties.py`). The canonical six are
+/// required; any other pack without a validation file is a reported skip.
+pub fn load_all_regions(data_root: &Path) -> Result<(Vec<Region>, LoadReport), LoadError> {
+    let mut ids: Vec<String> = CANONICAL.iter().map(|s| (*s).to_string()).collect();
+    let dir = data_root.join("farms");
+    let entries = std::fs::read_dir(&dir).map_err(|source| LoadError::Io {
+        path: dir.display().to_string(),
+        source,
+    })?;
+    let mut extra: Vec<String> = entries
+        .filter_map(|e| e.ok())
+        .filter_map(|e| {
+            let name = e.file_name().into_string().ok()?;
+            let id = name.strip_suffix(".json")?.to_string();
+            (!ids.contains(&id) && id != "index").then_some(id)
+        })
         .collect();
-    if let Ok(entries) = std::fs::read_dir(data_root.join("farms")) {
-        let mut extra: Vec<String> = entries
-            .filter_map(|e| e.ok())
-            .filter_map(|e| {
-                let name = e.file_name().into_string().ok()?;
-                let id = name.strip_suffix(".json")?.to_string();
-                (!ids.contains(&id) && id != "index").then_some(id)
-            })
-            .collect();
-        extra.sort();
-        ids.extend(extra);
-    }
+    extra.sort();
+    ids.extend(extra);
     let refs: Vec<&str> = ids.iter().map(String::as_str).collect();
-    load_regions_by_ids(data_root, &refs)
-}
-
-pub fn load_regions_by_ids(data_root: &Path, ids: &[&str]) -> Vec<Region> {
-    let mut out = Vec::new();
-    for &id in ids {
-        let (Ok(pack), Ok(val)) = (
-            std::fs::read_to_string(data_root.join(format!("farms/{id}.json"))),
-            std::fs::read_to_string(data_root.join(format!("validation/{id}.json"))),
-        ) else {
-            continue;
-        };
-        let pack_json: serde_json::Value = serde_json::from_str(&pack).unwrap_or_default();
-        let mut ndvi: BTreeMap<i32, Vec<(usize, f64)>> = BTreeMap::new();
-        if let Some(obj) = pack_json.get("ndvi").and_then(|n| n.as_object()) {
-            for (ys, arr) in obj {
-                let Ok(y) = ys.trim().parse::<i32>() else {
-                    continue;
-                };
-                if let Some(items) = arr.as_array() {
-                    let mut pts: Vec<(usize, f64)> = items
-                        .iter()
-                        .filter_map(|p| {
-                            let a = p.as_array()?;
-                            let doy = a.first()?.as_u64()? as usize;
-                            let val = a.get(1)?.as_f64()?;
-                            val.is_finite().then_some((doy, val))
-                        })
-                        .collect();
-                    pts.sort_by_key(|p| p.0);
-                    if !pts.is_empty() {
-                        ndvi.insert(y, pts);
-                    }
-                }
-            }
-        }
-        let Ok(farm) = prepare_farm_json(&pack) else {
-            continue;
-        };
-        let mut farm = farm.with_full_record();
-        farm.meta.calib.clear();
-        farm.meta.yield_var.clear();
-        let v: serde_json::Value = serde_json::from_str(&val).unwrap_or_default();
-        let mut observed: BTreeMap<String, BTreeMap<i32, f64>> = BTreeMap::new();
-        if let Some(crops) = v.get("crops").and_then(|c| c.as_object()) {
-            for (c, o) in crops {
-                let Ok(cid) = canonical_id(c) else { continue };
-                let years = o.get("years").and_then(|y| y.as_object());
-                for (ys, val) in years.into_iter().flatten() {
-                    if let (Ok(y), Some(x)) = (ys.trim().parse::<i32>(), val.as_f64()) {
-                        if x.is_finite() && x > 0.0 && farm.weather_by_year.contains_key(&y) {
-                            observed.entry(cid.to_string()).or_default().insert(y, x);
-                        }
-                    }
-                }
-            }
-        }
-        out.push(Region {
-            id: id.to_string(),
-            farm,
-            observed,
-            ndvi,
+    let (regions, report) = load_regions_by_ids(data_root, &refs)?;
+    if let Some((id, _)) = report
+        .skipped
+        .iter()
+        .find(|(id, _)| CANONICAL.contains(&id.as_str()))
+    {
+        return Err(LoadError::Io {
+            path: format!("farms/{id}.json"),
+            source: std::io::Error::new(
+                std::io::ErrorKind::NotFound,
+                "canonical region is missing a pack or validation file",
+            ),
         });
     }
-    out
+    Ok((regions, report))
+}
+
+fn require_all(report: &LoadReport) -> Result<(), LoadError> {
+    match report.skipped.first() {
+        None => Ok(()),
+        Some((id, why)) => Err(LoadError::Io {
+            path: format!("region {id}"),
+            source: std::io::Error::new(std::io::ErrorKind::NotFound, why.clone()),
+        }),
+    }
+}
+
+/// Reads a JSON file: `Ok(None)` when it does not exist, an error when it exists but cannot be read or parsed.
+fn read_json(path: &Path) -> Result<Option<Value>, LoadError> {
+    let text = match std::fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(source) => {
+            return Err(LoadError::Io {
+                path: path.display().to_string(),
+                source,
+            })
+        }
+    };
+    serde_json::from_str(&text)
+        .map(Some)
+        .map_err(|e| LoadError::Parse {
+            path: path.display().to_string(),
+            message: e.to_string(),
+        })
+}
+
+/// Loads the given regions. A region whose pack or validation file does not exist is recorded in
+/// `LoadReport::skipped`; an unreadable, unparsable or unusable file is an error naming it.
+pub fn load_regions_by_ids(
+    data_root: &Path,
+    ids: &[&str],
+) -> Result<(Vec<Region>, LoadReport), LoadError> {
+    let mut out = Vec::new();
+    let mut report = LoadReport::default();
+    for &id in ids {
+        let pack_path = data_root.join(format!("farms/{id}.json"));
+        let val_path = data_root.join(format!("validation/{id}.json"));
+        let (Some(pack), Some(val)) = (read_json(&pack_path)?, read_json(&val_path)?) else {
+            let missing = if pack_path.exists() {
+                format!("validation/{id}.json")
+            } else {
+                format!("farms/{id}.json")
+            };
+            report
+                .skipped
+                .push((id.to_string(), format!("{missing} does not exist")));
+            continue;
+        };
+        out.push(build_region(id, pack, &val, &mut report)?);
+        report.loaded.push(id.to_string());
+    }
+    Ok((out, report))
+}
+
+/// Builds a region from the parsed pack and validation documents (the same path for the committed files and for the
+/// truncated copies of the causality harness).
+pub fn build_region(
+    id: &str,
+    mut pack: Value,
+    validation: &Value,
+    report: &mut LoadReport,
+) -> Result<Region, LoadError> {
+    let inherited: Vec<String> = pack["meta"]["inherited"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut ndvi: BTreeMap<i32, Vec<(usize, f64)>> = BTreeMap::new();
+    if let Some(obj) = pack.get("ndvi").and_then(|n| n.as_object()) {
+        for (ys, arr) in obj {
+            let Ok(y) = ys.trim().parse::<i32>() else {
+                continue;
+            };
+            if let Some(items) = arr.as_array() {
+                let mut pts: Vec<(usize, f64)> = Vec::new();
+                for p in items {
+                    let point = p.as_array().and_then(|a| {
+                        let doy = a.first()?.as_u64()? as usize;
+                        let val = a.get(1)?.as_f64()?;
+                        val.is_finite().then_some((doy, val))
+                    });
+                    match point {
+                        Some(pt) => pts.push(pt),
+                        // `null` is how the pipeline marks cloudy / fill composites: expected, not a data fault
+                        None if p.as_array().is_some_and(|a| a.get(1).is_some_and(Value::is_null)) => {}
+                        None => report.dropped_ndvi_points += 1,
+                    }
+                }
+                pts.sort_by_key(|p| p.0);
+                if !pts.is_empty() {
+                    ndvi.insert(y, pts);
+                }
+            }
+        }
+    }
+    let pack: FarmPack = serde_json::from_value(pack.take()).map_err(|e| LoadError::Parse {
+        path: format!("farms/{id}.json"),
+        message: e.to_string(),
+    })?;
+    let farm = prepare_farm(pack).map_err(|e| LoadError::Prepare {
+        id: id.to_string(),
+        message: e.to_string(),
+    })?;
+    report.imputed_weather_values += farm.imputed_values;
+    let mut farm = farm.with_full_record().with_causal_gwet_normals();
+    farm.meta.calib.clear();
+    farm.meta.yield_var.clear();
+    let mut observed: BTreeMap<String, BTreeMap<i32, f64>> = BTreeMap::new();
+    if let Some(crops) = validation.get("crops").and_then(|c| c.as_object()) {
+        for (c, o) in crops {
+            let Ok(cid) = canonical_id(c) else { continue };
+            let years = o.get("years").and_then(|y| y.as_object());
+            for (ys, val) in years.into_iter().flatten() {
+                match (ys.trim().parse::<i32>(), val.as_f64()) {
+                    (Ok(y), Some(x))
+                        if x.is_finite() && x > 0.0 && farm.weather_by_year.contains_key(&y) =>
+                    {
+                        observed.entry(cid.to_string()).or_default().insert(y, x);
+                    }
+                    _ => report.dropped_observations += 1,
+                }
+            }
+        }
+    }
+    Ok(Region {
+        id: id.to_string(),
+        farm,
+        observed,
+        ndvi,
+        inherited,
+    })
+}
+
+/// Test support: the pack and validation documents of a region cut to what a forecaster standing before test
+/// `year` may know, so that re-preparing the truncated copy exposes every load-time derived quantity that looks into
+/// the future (the old whole-record `mean_gwet` normal was one).
+///
+/// * `cutoff = None`: weather, NDVI and observed yields of years `< year` are kept (pre-season); with
+///   `include_year` the full weather of `year` itself stays too (end of season: everything after `year` is gone).
+/// * `cutoff = Some(d)`: as pre-season, plus `year`'s weather up to day `d` (later days are replaced by the `-999`
+///   fill value, which the engine imputes) and its NDVI composites with day-of-year `<= d` (in-season).
+pub fn truncate_documents(
+    pack: &Value,
+    validation: &Value,
+    year: i32,
+    cutoff: Option<usize>,
+    include_year: bool,
+) -> (Value, Value) {
+    let mut pack = pack.clone();
+    let keep_year = include_year || cutoff.is_some();
+    if let Some(w) = pack.get_mut("weather").and_then(Value::as_object_mut) {
+        w.retain(|k, _| {
+            k.trim()
+                .parse::<i32>()
+                .is_ok_and(|y| y < year || (keep_year && y == year))
+        });
+        if let (Some(d), Some(obj)) = (
+            cutoff,
+            w.get_mut(&year.to_string()).and_then(Value::as_object_mut),
+        ) {
+            for arr in obj.values_mut().filter_map(Value::as_array_mut) {
+                for v in arr.iter_mut().skip(d) {
+                    *v = Value::from(-999.0);
+                }
+            }
+        }
+    }
+    if let Some(n) = pack.get_mut("ndvi").and_then(Value::as_object_mut) {
+        n.retain(|k, _| k.trim().parse::<i32>().is_ok_and(|y| y <= year));
+        if let Some(arr) = n.get_mut(&year.to_string()).and_then(Value::as_array_mut) {
+            match cutoff {
+                Some(d) => arr.retain(|p| {
+                    p.get(0)
+                        .and_then(Value::as_u64)
+                        .is_some_and(|doy| doy as usize <= d)
+                }),
+                None if !keep_year => arr.clear(),
+                None => {}
+            }
+        }
+    }
+    let mut val = validation.clone();
+    if let Some(crops) = val.get_mut("crops").and_then(Value::as_object_mut) {
+        for c in crops.values_mut() {
+            if let Some(ys) = c.get_mut("years").and_then(Value::as_object_mut) {
+                ys.retain(|k, _| k.trim().parse::<i32>().is_ok_and(|y| y < year));
+            }
+        }
+    }
+    (pack, val)
 }
 
 /// Real annual prices (log), per crop, from the Pink Sheet; proxies as in `pipeline/quant/calibrate.py`.
@@ -122,11 +362,46 @@ pub struct PriceTable {
 }
 
 impl PriceTable {
-    pub fn load(path: &Path) -> PriceTable {
-        let Ok(text) = std::fs::read_to_string(path) else {
-            return PriceTable::default();
-        };
-        let v: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+    /// Loads the Pink Sheet annual real prices. An unreadable or unparsable file is an error; a price series the file
+    /// lacks is listed in `LoadReport::skipped` (and every crop priced from it has no revenue rows), never silently
+    /// replaced by an empty table.
+    pub fn load(path: &Path) -> Result<(PriceTable, LoadReport), LoadError> {
+        let text = std::fs::read_to_string(path).map_err(|source| LoadError::Io {
+            path: path.display().to_string(),
+            source,
+        })?;
+        let v: serde_json::Value = serde_json::from_str(&text).map_err(|e| LoadError::Parse {
+            path: path.display().to_string(),
+            message: e.to_string(),
+        })?;
+        let mut report = LoadReport::default();
+        for name in [
+            "Maize",
+            "Wheat, US HRW",
+            "Soybeans",
+            "Soybean oil",
+            "Palm oil",
+            "Barley",
+            "Sorghum",
+        ] {
+            if v["real"][name].as_object().is_some_and(|o| !o.is_empty()) {
+                report.loaded.push(name.to_string());
+            } else {
+                report
+                    .skipped
+                    .push((name.to_string(), "no such series in pinksheet_annual.json".into()));
+            }
+        }
+        if report.loaded.is_empty() {
+            return Err(LoadError::Parse {
+                path: path.display().to_string(),
+                message: "no usable price series under `real`".into(),
+            });
+        }
+        Ok((Self::from_value(&v), report))
+    }
+
+    fn from_value(v: &serde_json::Value) -> PriceTable {
         let series = |name: &str| -> BTreeMap<i32, f64> {
             v["real"][name]
                 .as_object()

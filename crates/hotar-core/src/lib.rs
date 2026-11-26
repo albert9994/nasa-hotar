@@ -8,6 +8,7 @@ pub mod co2;
 pub mod crops;
 pub mod et0;
 pub mod explain;
+pub mod forecast;
 pub mod optimize;
 pub mod portfolio;
 pub mod quant;
@@ -350,6 +351,10 @@ pub struct RawWeatherYear {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FarmPack {
+    /// Schema version of the pack (`schemaVersion`); missing = legacy pack, accepted. Only major version 1 is read
+    /// (see [`check_schema_version`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub schema_version: Option<serde_json::Value>,
     #[serde(default)]
     pub meta: FarmMeta,
     #[serde(default)]
@@ -501,10 +506,19 @@ pub struct PreparedFarm {
     /// by the hindcast. Equal to `years` for packs that start in 2001.
     pub record_years: Vec<i32>,
     pub weather_by_year: HashMap<i32, WeatherYear>,
+    /// Mean groundwater-wetness of `years`: the reference "normal" of the spring wetness anomaly. It covers the
+    /// whole record, so a hindcast that scores a past year with it looks into the future; hindcasts switch to the
+    /// per-year causal normals (`gwet_normals`, see [`PreparedFarm::with_causal_gwet_normals`]).
     pub mean_gwet: f64,
+    /// Causal reference normals by simulated year: the `mean_gwet` a pack truncated to the record years before that
+    /// year would carry. `None` = the production behaviour (`mean_gwet` for every year).
+    pub gwet_normals: Option<std::sync::Arc<BTreeMap<i32, f64>>>,
     pub has_ndvi: bool,
     pub has_scenarios: bool,
     pub scenarios_raw: Option<serde_json::Value>,
+    /// Daily weather values that were missing, `-999` or non-finite in the pack and were replaced (previous valid
+    /// day, or a default for a missing channel start) or padded: a data-quality counter, surfaced by the loaders.
+    pub imputed_values: usize,
 }
 
 /// Replaces `-999` / non-finite values with the previous day and pads to `len`.
@@ -546,8 +560,46 @@ fn sanitize_optional(raw: &[f64], len: usize, lo: f64, hi: f64) -> Vec<f64> {
         .collect()
 }
 
-/// Parses and prepares a pack once. Fails (rather than inventing weather) when the pack has no real daily data.
+/// Number of positions of the first `len` days that `sanitize_series` / `sanitize_optional` would have to replace.
+fn invalid_count(raw: &[f64], len: usize) -> usize {
+    (0..len)
+        .filter(|&i| raw.get(i).is_none_or(|v| !v.is_finite() || *v <= -900.0))
+        .count()
+}
+
+/// The data-contract major version understood by this engine (farm packs, `quant_params.json`).
+pub const SCHEMA_MAJOR: i64 = 1;
+
+/// Validates a `schemaVersion` value: missing (or `null`) is a legacy file and is accepted; otherwise the major
+/// version (an integer, or the leading integer of `"1.2"`) must equal [`SCHEMA_MAJOR`]. A newer major is rejected
+/// instead of being silently misread by an older engine. `what` names the file kind in the error.
+pub fn check_schema_version(v: Option<&serde_json::Value>, what: &str) -> Result<()> {
+    let major = match v {
+        None | Some(serde_json::Value::Null) => return Ok(()),
+        Some(serde_json::Value::Number(n)) => n
+            .as_i64()
+            .or_else(|| n.as_f64().filter(|f| f.is_finite()).map(|f| f.floor() as i64)),
+        Some(serde_json::Value::String(s)) => s
+            .trim()
+            .split('.')
+            .next()
+            .and_then(|m| m.parse::<i64>().ok()),
+        Some(_) => None,
+    };
+    match major {
+        Some(SCHEMA_MAJOR) => Ok(()),
+        _ => Err(EngineError::Data(format!(
+            "{what}: unsupported schemaVersion {} (this engine reads major version {SCHEMA_MAJOR})",
+            v.map_or_else(String::new, ToString::to_string)
+        ))),
+    }
+}
+
+/// Parses and prepares a pack once. Fails (rather than inventing weather) when the pack has no real daily data or
+/// carries an unsupported `schemaVersion`.
 pub fn prepare_farm(pack: FarmPack) -> Result<PreparedFarm> {
+    check_schema_version(pack.schema_version.as_ref(), "farm pack")?;
+    let mut imputed_values = 0_usize;
     let soil = SoilProfile::from_raw(pack.soil.as_ref(), pack.meta.slope);
     let mut years = Vec::new();
     let mut weather_by_year = HashMap::new();
@@ -560,6 +612,10 @@ pub fn prepare_farm(pack: FarmPack) -> Result<PreparedFarm> {
         if n < 60 {
             continue;
         }
+        imputed_values += [&rwy.tmax, &rwy.tmin, &rwy.prcp, &rwy.gwet, &rwy.rad]
+            .iter()
+            .map(|r| invalid_count(r, n))
+            .sum::<usize>();
         let tmax = sanitize_series(&rwy.tmax, n, 20.0);
         let tmin = sanitize_series(&rwy.tmin, n, 8.0);
         let prcp: Vec<f64> = sanitize_series(&rwy.prcp, n, 0.0)
@@ -577,6 +633,11 @@ pub fn prepare_farm(pack: FarmPack) -> Result<PreparedFarm> {
         let rh = sanitize_optional(&rwy.rh, n, 5.0, 100.0);
         let wind = sanitize_optional(&rwy.wind, n, 0.0, 40.0);
         let tdew = sanitize_optional(&rwy.tdew, n, -60.0, 40.0);
+        imputed_values += [(&rwy.rh, &rh), (&rwy.wind, &wind), (&rwy.tdew, &tdew)]
+            .iter()
+            .filter(|(_, out)| !out.is_empty())
+            .map(|(raw, _)| invalid_count(raw, n))
+            .sum::<usize>();
         years.push(yr);
         weather_by_year.insert(
             yr,
@@ -656,20 +717,66 @@ pub fn prepare_farm(pack: FarmPack) -> Result<PreparedFarm> {
         record_years,
         weather_by_year,
         mean_gwet: if gc > 0.0 { gs / gc } else { 0.62 },
+        gwet_normals: None,
         has_ndvi: pack.ndvi.is_some(),
         has_scenarios: pack.scenarios.is_some(),
         scenarios_raw: pack.scenarios,
+        imputed_values,
     })
 }
 
 /// First year of the "today's climate" window of the deterministic engine.
 pub const RECENT_FROM: i32 = 2001;
 
+/// Record years needed before a causal groundwater-wetness normal is defined (fewer: the anomaly is neutral).
+pub const MIN_GWET_NORMAL_YEARS: usize = 5;
+
 impl PreparedFarm {
     /// The same farm with the whole weather record as its years (hindcasts over every observed year).
     pub fn with_full_record(&self) -> PreparedFarm {
         let mut f = self.clone();
         f.years = f.record_years.clone();
+        f
+    }
+
+    /// The `mean_gwet` that `prepare_farm` would compute for this farm cut to the record years strictly before
+    /// `year` (same window rule: years from [`RECENT_FROM`] when at least 15 exist, else all of them, summed in the
+    /// same order, so the value is bit-identical to a re-prepared truncated pack). `None` with fewer than
+    /// [`MIN_GWET_NORMAL_YEARS`] earlier years.
+    pub fn gwet_normal_before(&self, year: i32) -> Option<f64> {
+        let prior: Vec<i32> = self
+            .record_years
+            .iter()
+            .copied()
+            .filter(|&y| y < year && self.weather_by_year.contains_key(&y))
+            .collect();
+        if prior.len() < MIN_GWET_NORMAL_YEARS {
+            return None;
+        }
+        let recent: Vec<i32> = prior.iter().copied().filter(|&y| y >= RECENT_FROM).collect();
+        let used = if recent.len() >= 15 { recent } else { prior };
+        let (mut gs, mut gc) = (0.0_f64, 0.0_f64);
+        for y in &used {
+            if let Some(w) = self.weather_by_year.get(y) {
+                gs += w.gwet.iter().sum::<f64>();
+                gc += w.gwet.len() as f64;
+            }
+        }
+        (gc > 0.0).then(|| gs / gc)
+    }
+
+    /// A copy whose spring-wetness anomaly of every year is measured against the normal known *before* that year
+    /// (`gwet_normal_before`), instead of the whole-record `mean_gwet`. Walk-forward backtests must use this: with
+    /// `mean_gwet` every simulated season carries a normal that already contains the test years. Years with too
+    /// short a history get a neutral anomaly.
+    pub fn with_causal_gwet_normals(&self) -> PreparedFarm {
+        let mut f = self.clone();
+        let normals: BTreeMap<i32, f64> = self
+            .weather_by_year
+            .keys()
+            .filter_map(|&y| Some((y, self.gwet_normal_before(y)?)))
+            .collect();
+        f.gwet_normals = Some(std::sync::Arc::new(normals));
         f
     }
 }
@@ -705,7 +812,8 @@ impl PreparedFarm {
             .ok_or(EngineError::UnknownYear(year))
     }
 
-    /// Spring (days 60–130) groundwater-wetness anomaly of a year vs the farm mean.
+    /// Spring (days 60–130) groundwater-wetness anomaly of a year vs the farm normal (`mean_gwet`, or the causal
+    /// per-year normals of a hindcast farm).
     pub fn year_mean_gwet_anomaly(&self, wy: &WeatherYear) -> f64 {
         let lo = 60.min(wy.gwet.len());
         let hi = 130.min(wy.gwet.len());
@@ -714,7 +822,14 @@ impl PreparedFarm {
             return 0.0;
         }
         let mean = slice.iter().sum::<f64>() / slice.len() as f64;
-        (mean - self.mean_gwet).clamp(-0.35, 0.35)
+        let normal = match &self.gwet_normals {
+            Some(n) => match n.get(&wy.year) {
+                Some(v) => *v,
+                None => return 0.0,
+            },
+            None => self.mean_gwet,
+        };
+        (mean - normal).clamp(-0.35, 0.35)
     }
 
     pub fn crop_price(&self, crop: &SeasonCrop, opts: &SimOptions) -> f64 {
