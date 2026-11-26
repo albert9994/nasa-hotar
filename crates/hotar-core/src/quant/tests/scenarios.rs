@@ -515,6 +515,13 @@ fn rqmc_cuts_mc_se_significantly_over_prng_at_same_paths() {
     let f = real("baragan");
     let r = rot(&["maize", "wheat"]);
     let o = SimOptions::default();
+    // The sampler is measured on the stationary start (year-0 prices random): with the calibrated market state the
+    // year-0 price is known, which removes the input RQMC stratifies best and lowers both errors (PRNG emp sd 8.8 ->
+    // 5.3, RQMC 5.8 -> 4.4) while shrinking their ratio.
+    let mut model = default_quant_model();
+    for c in model.crops.values_mut() {
+        c.last_dev = None;
+    }
     // Run across 12 independent seeds to measure true empirical RMSE of mean_annual & cvar95
     let run_mode = |mode: RngMode| -> (Vec<f64>, Vec<f64>, Vec<f64>) {
         let (mut means, mut cvars, mut ses) = (vec![], vec![], vec![]);
@@ -525,7 +532,7 @@ fn rqmc_cuts_mc_se_significantly_over_prng_at_same_paths() {
                 rng_mode: mode,
                 ..cfg(1280)
             };
-            let res = quant_simulate(&f, std::slice::from_ref(&r), &o, &c, None).unwrap();
+            let res = quant_simulate(&f, std::slice::from_ref(&r), &o, &c, Some(&model)).unwrap();
             means.push(res[0].mean_annual);
             cvars.push(res[0].cvar95);
             ses.push(res[0].mc_se.mean_annual);
@@ -740,4 +747,51 @@ fn timing_one_thousand_paths_four_rotations() {
     let dt = t.elapsed();
     assert_eq!(r.len(), 4);
     assert!(dt.as_secs_f64() < 2.0, "took {dt:?}");
+}
+
+#[test]
+fn year1_starts_from_the_last_market_state_and_forgets_it_with_distance() {
+    let f = real("baragan");
+    let run = |dev: f64, last_year: i32| {
+        let mut m = default_quant_model();
+        for id in ["maize", "wheat"] {
+            let c = m.crops.get_mut(id).unwrap();
+            c.last_dev = Some(dev);
+            c.last_year = Some(last_year);
+        }
+        quant_simulate(
+            &f,
+            &[rot(&["maize", "wheat"])],
+            &SimOptions::default(),
+            &cfg(320),
+            Some(&m),
+        )
+        .unwrap()
+        .remove(0)
+    };
+    // cfg starts in 2026: a 2025 observation is the year-0 state
+    let (hi, lo) = (run(0.4, 2025), run(-0.4, 2025));
+    assert!(
+        hi.income.p50[0] > lo.income.p50[0] + 100.0,
+        "year 1 should follow the last market state: {} vs {}",
+        hi.income.p50[0],
+        lo.income.p50[0]
+    );
+    // an observation decades old has decayed to the stationary law
+    let (hi_old, lo_old) = (run(0.4, 1980), run(-0.4, 1980));
+    assert!(
+        (hi_old.income.p50[0] - lo_old.income.p50[0]).abs()
+            < 0.1 * (hi.income.p50[0] - lo.income.p50[0]),
+        "an old state must be forgotten: {} vs {}",
+        hi_old.income.p50[0],
+        lo_old.income.p50[0]
+    );
+    // the gap between the two runs shrinks year by year (mean reversion)
+    let gap = |t: usize| hi.income.p50[t] - lo.income.p50[t];
+    assert!(
+        gap(15) < 0.5 * gap(0),
+        "gap year 1 {} vs year 16 {}",
+        gap(0),
+        gap(15)
+    );
 }

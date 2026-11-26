@@ -266,6 +266,14 @@ shallow water table, wheat establishment and winter kill) is not modelled.
   `proj_prices`), live Year-0 spot price anchoring (`spotPrices`), and spring soil-moisture conditioning
   (`initialSoilFill`). `QuantResult` adds 1-in-100-year catastrophe metrics (`var99`, `cvar99`) and `CreditMetrics`
   (`pd5y`, `pd10y`, `pdHorizon`, and `dscrP10`/`dscrP50` Debt-Service Coverage Ratio quantiles).
+* **Year 1 starts from the market, not from the average.** Without `spotPrices`, every price path used to start in
+  the OU's stationary law, i.e. centred on the ten-year mean whatever the market was doing. `quant_params.json` now
+  carries, per crop, `lastDev` = ln(last annual price / ten-year mean) and `lastYear`; the year-0 state is the exact OU
+  conditional law from that observation (`x0 = phi^gap (lastDev + s^2/2) + s sqrt(1 - phi^(2 gap)) z`, gap = years
+  from `lastYear` to the year before `fromYear`), so a recent observation fixes year 1 and an old one has decayed to
+  the stationary law. A live `spotPrices` entry still wins. Walk-forward on Pink Sheet annual real prices 1994-2025
+  (`pipeline/experiments/price_reversion.py`): 1-year log price error 0.131 from the last price vs 0.187 from the
+  stationary law (no change: 0.133); after 3 years the two converge.
 * **Winter rapeseed (`rapeseed` / *rapiță*, *Brassica napus*).** Added end-to-end across `crops.json`, `crops.rs`,
   `canopy/params.rs`, World Bank Pink Sheet oilseed basket calibration (`quant_params.json`), and Rhai agronomy rule 14
   (`rules/14_rapeseed_break.rhai`: 4-year Sclerotinia/Phoma/clubroot break plus back-to-back rapeseed-sunflower shared

@@ -18,6 +18,14 @@ pub struct CropQuantParam {
     /// observations). `None` = the point estimates are used as before.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draws: Option<ParamDraws>,
+    /// Where the market stood at the end of the calibration data: `ln(last price / mean of the last ten years)` of
+    /// the crop's own series in year [`Self::last_year`]. Year 1 of every path starts from it (decayed toward the
+    /// mean by `phi` per year between `last_year` and the year before `fromYear`) unless a live spot price is given.
+    /// `None` = start from the stationary law (today's price unknown).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_dev: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_year: Option<i32>,
 }
 
 /// Bootstrap replicates of a crop's OU parameters: replicate `i` is `(vol[i], reversion[i])`. Replicate `b` of every
@@ -192,6 +200,8 @@ pub(super) fn literature_quant_model() -> QuantModel {
         reversion,
         yield_corr,
         draws: None,
+        last_dev: None,
+        last_year: None,
     };
     let crops = [
         ("maize", c(190.0, 0.24, 0.55, -0.32)),

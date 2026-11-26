@@ -470,33 +470,26 @@ impl PriceTable {
         self.log_real.get(crop)?.get(&year).map(|v| v.exp())
     }
 
-    /// Pre-season price forecast for `year` from the years before it only: AR(1) on the linearly detrended log price
-    /// (1990..year-1), one step ahead, as 15 stratified normal quantiles.
+    /// Pre-season price forecast for `year` from the years before it only: last year's real price (no change), with
+    /// the root-mean-square of all past one-year log changes as spread, as 15 stratified log-normal quantiles.
+    ///
+    /// One year ahead this ties the product's OU started from the last price (`hotar_core::quant`, `lastDev`) within
+    /// 0.002 log error, and beats the earlier AR(1) around a straight-line trend, whose 80 % bands held only 63 % of
+    /// outcomes (`pipeline/experiments/price_reversion.py`, `docs/EXPERIMENTS.md`).
     pub fn forecast(&self, crop: &str, year: i32) -> Option<Vec<f64>> {
         let s = self.log_real.get(crop)?;
-        let pts: Vec<(f64, f64)> = s
-            .range(1990..year)
-            .map(|(y, v)| (f64::from(*y), *v))
+        let last = *s.get(&(year - 1))?;
+        let past: Vec<(i32, f64)> = s.range(..year).map(|(y, v)| (*y, *v)).collect();
+        let changes: Vec<f64> = past
+            .windows(2)
+            .filter(|w| w[1].0 == w[0].0 + 1)
+            .map(|w| w[1].1 - w[0].1)
             .collect();
-        if pts.len() < 12 || !s.contains_key(&(year - 1)) {
+        if changes.len() < 12 {
             return None;
         }
-        let n = pts.len() as f64;
-        let (mx, my) = (
-            pts.iter().map(|p| p.0).sum::<f64>() / n,
-            pts.iter().map(|p| p.1).sum::<f64>() / n,
-        );
-        let sxx: f64 = pts.iter().map(|p| (p.0 - mx).powi(2)).sum();
-        let b = pts.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum::<f64>() / sxx;
-        let x: Vec<f64> = pts.iter().map(|p| p.1 - my - b * (p.0 - mx)).collect();
-        let (xa, xb) = (&x[..x.len() - 1], &x[1..]);
-        let saa: f64 = xa.iter().map(|v| v * v).sum();
-        let phi =
-            (xa.iter().zip(xb).map(|(a, c)| a * c).sum::<f64>() / saa.max(1e-12)).clamp(0.0, 0.98);
-        let res: Vec<f64> = xa.iter().zip(xb).map(|(a, c)| c - phi * a).collect();
-        let sd =
-            (res.iter().map(|r| r * r).sum::<f64>() / (res.len() as f64 - 1.0).max(1.0)).sqrt();
-        let mean = my + b * (f64::from(year) - mx) + phi * x[x.len() - 1];
+        let sd = (changes.iter().map(|c| c * c).sum::<f64>() / changes.len() as f64).sqrt();
+        let mean = last;
         const M: usize = 15;
         Some(
             (0..M)

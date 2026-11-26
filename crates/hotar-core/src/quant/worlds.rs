@@ -478,18 +478,34 @@ fn draw_initial_log_prices(
     } else {
         t_copula_shocks(rng, &ctx.chol, ctx.nu)
     };
-    let mut x = [0.0_f64; N_CROPS]; // log(price / drifting mean): starts in the stationary law or live spot
+    // log(price / drifting mean) of the year before `fromYear`: the live spot price, else the last observed market
+    // state carried forward by the OU law, else the stationary law
+    let mut x = [0.0_f64; N_CROPS];
     for i in 0..N_CROPS {
         let id = CROP_IDS[i];
+        let half_var = 0.5 * pp.stat_sd[i] * pp.stat_sd[i];
         if let Some(&spot) = ctx.cfg.spot_prices.get(id) {
             if spot > 0.0 && pp.mean[i] > 0.0 {
                 // Live Year-0 conditioning: anchor initial log-deviation to today's observed market price
-                x[i] = ((spot / pp.mean[i]).ln() + 0.5 * pp.stat_sd[i] * pp.stat_sd[i])
-                    .clamp(-1.2, 1.2);
+                x[i] = ((spot / pp.mean[i]).ln() + half_var).clamp(-1.2, 1.2);
                 continue;
             }
         }
-        x[i] = pp.stat_sd[i] * sh0[i];
+        let last = ctx
+            .model
+            .crops
+            .get(id)
+            .and_then(|q| Some((q.last_dev?, q.last_year?)));
+        x[i] = match last {
+            Some((dev, year)) if dev.is_finite() => {
+                // exact OU conditional law over the years between the last observation and the year before fromYear
+                let gap = (ctx.cfg.from_year - 1 - year).clamp(0, 60);
+                let decay = pp.phi[i].powi(gap);
+                let x_obs = (dev + half_var).clamp(-1.2, 1.2);
+                decay * x_obs + pp.stat_sd[i] * (1.0 - decay * decay).max(0.0).sqrt() * sh0[i]
+            }
+            _ => pp.stat_sd[i] * sh0[i],
+        };
     }
     x
 }

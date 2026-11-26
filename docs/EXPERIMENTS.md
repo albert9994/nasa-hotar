@@ -95,9 +95,8 @@ price ([`experiments/ttm_prices.json`](experiments/ttm_prices.json), 99 origins)
 
 TTM loses to the random walk at every horizon (its frequency vocabulary ends at weekly, so monthly prices are
 out-of-vocabulary for it). The more useful finding is about our own model: **mean reversion fitted on 30 years makes
-12-month price forecasts worse than no change** (0.131 vs 0.118 on the annual mean). Follow-up: check whether the
-engine's annual OU (`pipeline/quant/calibrate.py`) should revert more slowly over the first year, scored on the revenue
-task.
+12-month price forecasts worse than no change** (0.131 vs 0.118 on the annual mean). The annual follow-up is item 7:
+the engine's annual OU is fine; where it started was not.
 
 ## 5. Prithvi-EO crop features (designed, not built)
 
@@ -132,3 +131,32 @@ before it) holds everywhere.
 
 Not done: an official CY-Bench leaderboard submission (it needs CY-Bench's own predictors and splits, a separate run).
 The 14.4 GB zip can be deleted from `pipeline/cache/cybench/` once the selection is final.
+
+## 7. Annual price model: start from the market (kept)
+
+`pipeline/experiments/price_reversion.py` ([`experiments/price_reversion.json`](experiments/price_reversion.json)):
+walk-forward on World Bank annual real prices (maize, HRW wheat, soybeans, barley, sorghum), origins 1994-2024, every
+rule fitted only on the years up to the origin. Mean absolute error of the log price (fair Gaussian CRPS in brackets,
+80 % coverage after the slash):
+
+| rule | 1 year | 2 | 3 | 5 | 10 |
+|---|---|---|---|---|---|
+| no change | 0.133 (0.094) / 0.75 | 0.204 | 0.227 | 0.241 | 0.283 |
+| product before: OU in the stationary law (today's price ignored) | 0.187 (0.134) / 0.90 | 0.204 | 0.210 | 0.228 | 0.284 |
+| **product now: the same OU started from the last price** | **0.131 (0.092) / 0.74** | **0.189** | **0.203** | 0.228 | 0.264 |
+| benchmark before: AR(1) around a linear trend (1990-) | 0.150 (0.108) / 0.63 | 0.211 | 0.244 | 0.297 | 0.329 |
+
+* **The annual mean reversion is not the problem** (unlike the monthly fit of item 4): started from today's price, the
+  calibrated OU ties no change at 1 year and beats it at 2-10 years.
+* **The defect was the start.** Without a live spot price the engine drew year 0 from the stationary law, so year 1
+  was centred on the ten-year mean whatever the market did: 40 % more error than no change at 1 year. The calibration
+  now writes `lastDev` / `lastYear` per crop and the engine starts there (exact OU conditional law, so a stale
+  observation, e.g. barley and sorghum whose series end in 2020, is decayed by `phi` per missing year).
+* **The benchmark's price forecast was the worst rule**, with 80 % bands holding 63 % of outcomes at 1 year. Its revenue
+  task now uses no change with the spread of all past one-year changes (within 0.002 of the product's rule at 1 year).
+  Revenue, 123 regions: trend CRPS 18.3 % -> 18.0 %, `hotar-fao56` 80 % coverage 0.771 -> 0.786; yield rows unchanged.
+* Not adopted: anchoring on the whole-history mean instead of the last ten years wins at 10 years (0.179), but on only
+  100 heavily overlapping cases (about 20 origins per crop), and it is no better at 1-5 years; a Kendall-corrected AR(1) (simpler than the
+  calibration's simulation-inverted phi) was worse at every horizon.
+* Side effect: a known year-0 price removes randomness, so Monte-Carlo error falls (Baragan, 1280 paths: PRNG 8.8 ->
+  5.3 $/ha, RQMC 5.8 -> 4.4). The RQMC-gain test now measures the sampler on the stationary start, as before.

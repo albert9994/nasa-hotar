@@ -27,7 +27,10 @@ sorghum, which the World Bank stopped publishing after 2020, end in 2020):
 * proxies where the Pink Sheet has no series (documented in `proxies`): sunflower = 1/2 soybeans + 1/2
   soybean oil, pea = 1/2 wheat HRW + 1/2 soybeans, millet = sorghum (log averages), each with its own basis noise
   (correlation 0.85 with its basket, volatility / 0.85);
-* input-cost mean reversion `reversion` = -ln(phi) of the cost index AR(1) (the engine simulates log costs as OU).
+* input-cost mean reversion `reversion` = -ln(phi) of the cost index AR(1) (the engine simulates log costs as OU);
+* market state: `lastDev` = ln(last nominal price / mean of the nominal prices from 2016 to that year), `lastYear` = its
+  year. The engine starts year 1 of every path there instead of in the stationary law: ignoring today's price made
+  the 1-year price forecast 40 % worse than no change (`pipeline/experiments/price_reversion.py`).
 
 Run:  python -m pipeline.quant.calibrate
 """
@@ -434,6 +437,11 @@ def calibrate() -> dict:
             "reversion": round(kappa, 3),
             "yieldCorr": round(ycorr, 3),
         }
+        # where the market stood at the end of the data, relative to the same ten-year mean (unit-free, so it also
+        # applies to anchored and farm-specific price levels): the engine starts year 1 from it
+        if recent and years[-1] in nom:
+            crops[crop]["lastDev"] = round(nom[years[-1]] - math.log(mean(recent)), 4)
+            crops[crop]["lastYear"] = years[-1]
         fit[crop] = {"years": f"{years[0]}-{years[-1]}", "firstYear": years[0], "lastYear": years[-1],
                      "n": len(years), "phi": round(f.phi, 3), "phiRaw": round(f.phi_raw, 3),
                      "trendPerYear": round(f.trend, 4),

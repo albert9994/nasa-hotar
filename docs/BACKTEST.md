@@ -87,7 +87,7 @@ year-clusters: the intervals are indicative only):
 | hotar-hybrid | 81 | 0.509 [0.126, 0.803] | -5.105 [-11.513, -0.904] | 0.704 [0.679, 0.724] |
 | trend | 81 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.617 [0.517, 0.679] |
 
-Pre-season revenue (yield x real price, AR(1) price forecast) shows the same picture as pre-season yield: skill 0.007-0.012,
+Pre-season revenue (yield x real price, no-change price forecast) shows the same picture as pre-season yield: skill 0.007-0.012,
 all intervals contain zero (full table in `BACKTEST.tables.md`).
 
 ## Protocol
@@ -123,7 +123,8 @@ all intervals contain zero (full table in `BACKTEST.tables.md`).
   (previous hand-set constants 10 / 14 / 1.1; tuning-window CRPS 0.4275 -> 0.4223 t/ha).
   The "development" tables (`BACKTEST.tables.md`) are therefore in-sample for these three constants; the holdout tables are not.
 * **Tasks:** end of season, in-season (ESP splice + causal NDVI anomaly), pre-season, revenue (pre-season yield x price;
-  AR(1) price forecast from years before Y; the revenue forecast reuses the pre-season yield forecast).
+  price = last year's real price with the spread of all past one-year changes (no change; it replaced an AR(1) around
+  a linear trend whose 80 % bands were far too narrow, `EXPERIMENTS.md` item 7); the revenue forecast reuses the pre-season yield forecast).
 * **Models:** `average` and `trend` (OLS on the last 15 training years) as baselines; `hotar-fao56`, `hotar-canopy`
   (trend + simulated anomaly scaled on training years < Y); `hotar-ensemble` (equal-weight relative anomaly of the two);
   `hotar-hybrid` (scale-invariant cross-region Empirical-Bayes ridge on 5 causal biophysical features with exact

@@ -228,6 +228,8 @@
       "vol": 0.173,
       "reversion": 0.191,
       "yieldCorr": -0.109,
+      "lastDev": -0.0032,
+      "lastYear": 2025,
       "draws": {
         "vol": [
           0.175,
@@ -640,6 +642,8 @@
       "vol": 0.161,
       "reversion": 0.151,
       "yieldCorr": -0.26,
+      "lastDev": -0.0592,
+      "lastYear": 2025,
       "draws": {
         "vol": [
           0.176,
@@ -1052,6 +1056,8 @@
       "vol": 0.128,
       "reversion": 0.062,
       "yieldCorr": -0.243,
+      "lastDev": -0.1265,
+      "lastYear": 2025,
       "draws": {
         "vol": [
           0.154,
@@ -1464,6 +1470,8 @@
       "vol": 0.176,
       "reversion": 0.051,
       "yieldCorr": -0.251,
+      "lastDev": -0.1252,
+      "lastYear": 2020,
       "draws": {
         "vol": [
           0.174,
@@ -1876,6 +1884,8 @@
       "vol": 0.151,
       "reversion": 0.165,
       "yieldCorr": 0.023,
+      "lastDev": 0.0448,
+      "lastYear": 2020,
       "draws": {
         "vol": [
           0.151,
@@ -2288,6 +2298,8 @@
       "vol": 0.172,
       "reversion": 0.143,
       "yieldCorr": -0.095,
+      "lastDev": -0.0153,
+      "lastYear": 2025,
       "draws": {
         "vol": [
           0.189,
@@ -2700,6 +2712,8 @@
       "vol": 0.151,
       "reversion": 0.051,
       "yieldCorr": -0.023,
+      "lastDev": -0.0911,
+      "lastYear": 2025,
       "draws": {
         "vol": [
           0.182,
@@ -3112,6 +3126,8 @@
       "vol": 0.178,
       "reversion": 0.165,
       "yieldCorr": -0.25,
+      "lastDev": 0.0448,
+      "lastYear": 2020,
       "draws": {
         "vol": [
           0.178,
@@ -3524,6 +3540,8 @@
       "vol": 0.204,
       "reversion": 0.229,
       "yieldCorr": -0.25,
+      "lastDev": 0.0625,
+      "lastYear": 2025,
       "draws": {
         "vol": [
           0.208,
