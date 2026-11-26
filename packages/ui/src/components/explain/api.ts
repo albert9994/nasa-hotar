@@ -1,6 +1,6 @@
 // Network side of O7. The server URL comes from lib/platform/api-url.ts; the LLM key lives on the server.
 import type { FactSheet, ScoreResult } from "@/lib/engine/types";
-import { apiUrl, getApiUrl } from "@/lib/platform/api-url";
+import { apiAuthHeaders, apiUrl, getApiUrl } from "@/lib/platform/api-url";
 import type { Lang } from "./templates";
 
 export { getApiUrl };
@@ -47,7 +47,7 @@ export async function streamExplain(req: ExplainRequest, onText: (chunk: string)
   let timer: ReturnType<typeof setTimeout> | undefined = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
     const res = await fetch(url, {
-      method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "text/event-stream", ...apiAuthHeaders() },
       body: JSON.stringify(req), signal: ctl.signal,
     });
     if (res.status === 429) throw new RateLimitError();
@@ -97,7 +97,7 @@ export async function fetchScore(body: unknown): Promise<ScoreResult | null> {
   const t = setTimeout(() => ctl.abort(), SCORE_TIMEOUT_MS);
   try {
     const res = await fetch(url, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl.signal,
+      method: "POST", headers: { "Content-Type": "application/json", ...apiAuthHeaders() }, body: JSON.stringify(body), signal: ctl.signal,
     });
     if (!res.ok) return null;
     const j = await res.json();

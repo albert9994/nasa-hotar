@@ -1688,6 +1688,7 @@ version = "0.2.0"
 dependencies = [
  "axum",
  "futures-util",
+ "getrandom 0.3.4",
  "hotar-core",
  "lru",
  "reqwest 0.12.28",
@@ -4753,7 +4754,9 @@ dependencies = [
  "futures-util",
  "http",
  "http-body",
+ "http-body-util",
  "pin-project-lite",
+ "tokio",
  "tower",
  "tower-layer",
  "tower-service",

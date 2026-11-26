@@ -10,7 +10,7 @@ import { PanelBoundary } from "@/components/ui/panel-boundary";
 import { hydrateLocale } from "@/lib/i18n";
 import { useWorkerEngine } from "@/lib/engine";
 import { useNativeEngine } from "@/lib/engine/tauri";
-import { setApiUrl } from "@/lib/platform/api-url";
+import { setApiToken, setApiUrl } from "@/lib/platform/api-url";
 import { invoke } from "@tauri-apps/api/core";
 import { installHost } from "./tauri-host";
 import App from "./App";
@@ -22,7 +22,11 @@ async function boot() {
   installHost();
   hydrateLocale();
   // Local AI advisor: the app embeds the Hotar API when ~/.hotar/ai.env configures an LLM (see src-tauri/src/ai.rs).
-  try { setApiUrl(await invoke<string | null>("ai_server_url")); } catch { /* not in Tauri, or built without it */ }
+  // The server only answers this launch's token (src-tauri/src/ai.rs); fetched over Tauri IPC, held in memory only.
+  try {
+    setApiUrl(await invoke<string | null>("ai_server_url"));
+    setApiToken(await invoke<string | null>("ai_server_token"));
+  } catch { /* not in Tauri, or built without it */ }
   // Native Rust engine when this build has it (cargo feature `native-engine`); otherwise the TypeScript engine in a Web Worker.
   if (!(await useNativeEngine())) await useWorkerEngine();
   createRoot(document.getElementById("root")!).render(<StrictMode><PanelBoundary name="root"><App /></PanelBoundary></StrictMode>);

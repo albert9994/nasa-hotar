@@ -228,15 +228,15 @@ Rules (Luca writes the prompt in `prompts/explain_*.md`):
 ## C12 · Hotar Score (`POST /api/score` → JSON)
 ```json
 { "rotation": "winter wheat → sorghum → pea",
-  "score": 78, "confidence": "medium",
+  "score": 79, "confidence": "medium",
   "subscores": { "climate": 85, "financialRisk": 72, "profit": 64, "soil": 70, "water": 80, "feasibility": 95 },
   "weights": { "climate": 0.3, "financialRisk": 0.25, "profit": 0.25, "soil": 0.1, "water": 0.05, "feasibility": 0.05 },
   "base": 76,
   "rules": [ { "id": "legume_before_cereal", "delta": 3, "reason": "pea leaves nitrogen for the next wheat" } ],
   "excludedBy": null,
   "llm": { "delta": -1, "reason": "farmer reports compacted soil; first-year sorghum may lag", "confidence": "medium" },
-  "waterfall": [ ["base", 76], ["rules", 3], ["llm", -1], ["final", 78] ] }
+  "waterfall": [ ["base", 76], ["rules", 3], ["llm", 0], ["final", 79] ] }
 ```
-- Combines: simulator (climate, profit, water), quant (financial risk), rules (feasibility, soil bonuses), data signals (confidence), LLM (bounded ±10).
+- Combines: simulator (climate, profit, water), quant (financial risk), rules (feasibility, soil bonuses), data signals (confidence), and an advisory LLM note that never changes the score.
 - Rules are Rhai scripts: `fn apply(rot, farm, profile) -> #{ exclude: bool, delta: int, reason: string }`.
-- The LLM adjustment is schema-validated; out of range or invalid → `delta: 0`.
+- The LLM note (`delta` within ±10, `reason`) is advisory only and set by the server (clients cannot send `llm`); it is shown next to the score, the waterfall `llm` step is always 0, so `final = base + rules`.

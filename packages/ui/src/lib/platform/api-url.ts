@@ -17,6 +17,18 @@ export function setApiUrl(url: string | null | undefined): void {
   if (!clean(process.env.NEXT_PUBLIC_API_URL)) current = clean(url);
 }
 
+let token = "";
+
+/** Desktop: the per-launch bearer token of the embedded server (sent as `X-Hotar-Token`). Held in memory only. */
+export function setApiToken(t: string | null | undefined): void {
+  token = (t ?? "").trim();
+}
+
+/** Headers every request to the server must carry (empty for the public web/standalone server). */
+export function apiAuthHeaders(): Record<string, string> {
+  return token ? { "X-Hotar-Token": token } : {};
+}
+
 /** True when a server URL is configured. */
 export const hasApi = (): boolean => current !== "";
 

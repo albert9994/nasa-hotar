@@ -320,7 +320,9 @@ and a two-layer water balance with SCS curve-number runoff, finite gravitational
 waterlogging stress (`rfos`). All 9 arable crops (`wheat`, `maize`, `barley`, `sunflower`, `soybean`, `sorghum`, `pea`,
 `millet`, `rapeseed`) are parameterised. In the walk-forward backtest (`docs/BACKTEST.md`), `hotar-canopy` outperforms
 `hotar-fao56` across all 502 county-years (`0.371` vs `0.358`), and the stacked biophysical-statistical model
-`hotar-hybrid` reaches `0.449` on all crops and `0.553` on wheat and maize.
+`hotar-hybrid` reaches an end-of-season skill of `0.465` [0.338, 0.579] and an in-season skill of `0.467`
+[0.345, 0.584] on all crops (year-cluster bootstrap 95 % CIs). These are diagnostic: pre-season skill is ~0 for every
+model and the trend baseline has the lower fair CRPS before the season starts (see `docs/BACKTEST.md`).
 
 ## 6. Benchmark (`hotar-bench`)
 

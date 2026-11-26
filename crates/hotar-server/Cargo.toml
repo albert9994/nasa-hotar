@@ -6,13 +6,18 @@ license.workspace = true
 authors.workspace = true
 description = "Hotar Axum API (contracts C9, C10, C12)"
 
+[[bin]]
+name = "ai-eval"
+path = "src/bin/ai_eval.rs"
+
 [dependencies]
 hotar-core = { workspace = true, features = ["parallel"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
-tower-http = { version = "0.6", features = ["cors"] }
+tower-http = { version = "0.6", features = ["cors", "limit", "timeout"] }
+getrandom = "0.3"
 futures-util = "0.3"
 thiserror = { workspace = true }
 reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }

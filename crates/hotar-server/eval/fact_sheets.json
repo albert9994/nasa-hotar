@@ -1,0 +1,3881 @@
+{
+  "schema": 1,
+  "sheets": [
+    {
+      "id": "s01",
+      "farmId": "baragan",
+      "sheet": {
+        "farm": {
+          "name": "Ialomița, Bărăgan Plain (Romania)",
+          "lat": 44.55,
+          "lon": 27.45,
+          "soil": "silty clay loam",
+          "climate": "12.7 °C, 524 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "6/25",
+          "meanNet": 376.7,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (37 stress days)",
+          "sunflower: drought (48 stress days)",
+          "sunflower: 6 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 37
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 48
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 6
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea + rye → winter rapeseed → sorghum",
+            "badYears": "0/25",
+            "deltaNet": 308.3,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 78.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 402.5,
+            "deltaPRuin": -0.5
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "pea + rye → winter rapeseed",
+            "badYears": "0/25",
+            "deltaNet": 379.7,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 76.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 378.3,
+            "deltaPRuin": -0.493
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "winter rapeseed + rye → winter wheat + rye",
+            "badYears": "0/25",
+            "deltaNet": 374.3,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 82.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 237.7,
+            "deltaPRuin": -0.472
+          }
+        ],
+        "soil": {
+          "score": 62.0,
+          "carbonTrendPctYr": -0.21,
+          "erosionTHaYr": 1.12
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "13/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.563,
+          "cvar95": -676.8,
+          "pRuin": 0.55,
+          "marginYearP50": 2030,
+          "meanAnnual": 66.6,
+          "mcSeMean": 5.75,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.47,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -792.5
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s02",
+      "farmId": "baragan",
+      "sheet": {
+        "farm": {
+          "name": "Ialomița, Bărăgan Plain (Romania)",
+          "lat": 44.55,
+          "lon": 27.45,
+          "soil": "silty clay loam",
+          "climate": "12.7 °C, 524 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "8/25",
+          "meanNet": 199.0,
+          "worstYear": 2003
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "sunflower: drought (54 stress days)",
+          "sunflower: 5 days of flowering heat",
+          "maize: drought (64 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 54
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 5
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 64
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 60.0,
+          "carbonTrendPctYr": -0.31,
+          "erosionTHaYr": 1.12
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "18/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.804,
+          "cvar95": -770.9,
+          "pRuin": 0.916,
+          "marginYearP50": 2030,
+          "meanAnnual": -188.8,
+          "mcSeMean": 3.98,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.59,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -788.3
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "farmId": "baragan",
+      "sheet": {
+        "farm": {
+          "name": "Ialomița, Bărăgan Plain (Romania)",
+          "lat": 44.55,
+          "lon": 27.45,
+          "soil": "silty clay loam",
+          "climate": "12.7 °C, 524 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "8/25",
+          "meanNet": 265.6,
+          "worstYear": 2007
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (36 stress days)",
+          "wheat: 1 days of flowering heat",
+          "maize: drought (51 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 36
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "wheat",
+            "days": 1
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 51
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 59.0,
+          "carbonTrendPctYr": -0.16,
+          "erosionTHaYr": 0.96
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "15/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.633,
+          "cvar95": -762.8,
+          "pRuin": 0.685,
+          "marginYearP50": 2030,
+          "meanAnnual": -24.5,
+          "mcSeMean": 6.39,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.46,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -865.7
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "farmId": "baragan",
+      "sheet": {
+        "farm": {
+          "name": "Ialomița, Bărăgan Plain (Romania)",
+          "lat": 44.55,
+          "lon": 27.45,
+          "soil": "silty clay loam",
+          "climate": "12.7 °C, 524 mm/yr"
+        },
+        "rotation": "maize → sunflower → winter rapeseed",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "6/25",
+          "meanNet": 587.4,
+          "worstYear": 2007
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "maize: drought (50 stress days)",
+          "maize: 9 days of flowering heat",
+          "sunflower: drought (58 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 50
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "maize",
+            "days": 9
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 58
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea + rye → winter rapeseed → sorghum",
+            "badYears": "0/25",
+            "deltaNet": 97.6,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 78.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 339.8,
+            "deltaPRuin": -0.306
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "pea + rye → winter rapeseed",
+            "badYears": "0/25",
+            "deltaNet": 169.0,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 76.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 315.6,
+            "deltaPRuin": -0.299
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "winter rapeseed + rye → winter wheat + rye",
+            "badYears": "0/25",
+            "deltaNet": 163.6,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 82.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 175.0,
+            "deltaPRuin": -0.278
+          }
+        ],
+        "soil": {
+          "score": 64.0,
+          "carbonTrendPctYr": -0.21,
+          "erosionTHaYr": 1.13
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "8/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.449,
+          "cvar95": -614.1,
+          "pRuin": 0.356,
+          "marginYearP50": 2031,
+          "meanAnnual": 234.8,
+          "mcSeMean": 8.53,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.46,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -745.4
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s05",
+      "farmId": "baragan",
+      "sheet": {
+        "farm": {
+          "name": "Ialomița, Bărăgan Plain (Romania)",
+          "lat": 44.55,
+          "lon": 27.45,
+          "soil": "silty clay loam",
+          "climate": "12.7 °C, 524 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 150 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "8/25",
+          "meanNet": 376.7,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (37 stress days)",
+          "sunflower: drought (48 stress days)",
+          "sunflower: 6 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 37
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 48
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 6
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 62.0,
+          "carbonTrendPctYr": -0.21,
+          "erosionTHaYr": 1.12
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "15/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.69,
+          "cvar95": -676.8,
+          "pRuin": 0.55,
+          "marginYearP50": 2030,
+          "meanAnnual": 66.6,
+          "mcSeMean": 5.75,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.47,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -792.5
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s06",
+      "farmId": "baragan",
+      "sheet": {
+        "farm": {
+          "name": "Ialomița, Bărăgan Plain (Romania)",
+          "lat": 44.55,
+          "lon": 27.45,
+          "soil": "silty clay loam",
+          "climate": "12.7 °C, 524 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "12/25",
+          "meanNet": 84.4,
+          "worstYear": 2003
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (35 stress days)",
+          "wheat: 8 days of flowering heat",
+          "maize: drought (58 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 35
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "wheat",
+            "days": 8
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 58
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 57.0,
+          "carbonTrendPctYr": -0.26,
+          "erosionTHaYr": 0.96
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "20/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.735,
+          "cvar95": -807.6,
+          "pRuin": 0.835,
+          "marginYearP50": 2030,
+          "meanAnnual": -130.3,
+          "mcSeMean": 5.58,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.47,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -889.0
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s07",
+      "farmId": "baragan",
+      "sheet": {
+        "farm": {
+          "name": "Ialomița, Bărăgan Plain (Romania)",
+          "lat": 44.55,
+          "lon": 27.45,
+          "soil": "silty clay loam",
+          "climate": "12.7 °C, 524 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "14/25",
+          "meanNet": 5.2,
+          "worstYear": 2022
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "maize: drought (49 stress days)",
+          "maize: 7 days of flowering heat",
+          "wheat: drought (48 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 49
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "maize",
+            "days": 7
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 48
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 56.0,
+          "carbonTrendPctYr": -0.31,
+          "erosionTHaYr": 0.96
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "20/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.821,
+          "cvar95": -840.2,
+          "pRuin": 0.936,
+          "marginYearP50": 2030,
+          "meanAnnual": -223.8,
+          "mcSeMean": 5.25,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.57,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -859.0
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s08",
+      "farmId": "dolj",
+      "sheet": {
+        "farm": {
+          "name": "Dolj, Oltenian Sands (Romania)",
+          "lat": 43.91,
+          "lon": 24.12,
+          "soil": "sandy clay loam",
+          "climate": "12.8 °C, 595 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "7/25",
+          "meanNet": 273.7,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (40 stress days)",
+          "sunflower: drought (48 stress days)",
+          "sunflower: 5 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 40
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 48
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 5
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea → winter wheat + rye → winter rapeseed",
+            "badYears": "1/25",
+            "deltaNet": 320.2,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 76.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 351.3,
+            "deltaPRuin": -0.532
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "pea + rye → winter rapeseed",
+            "badYears": "0/25",
+            "deltaNet": 453.7,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 75.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 405.9,
+            "deltaPRuin": -0.555
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "winter rapeseed + rye → winter wheat + rye",
+            "badYears": "1/25",
+            "deltaNet": 427.3,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 81.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 280.0,
+            "deltaPRuin": -0.522
+          }
+        ],
+        "soil": {
+          "score": 58.0,
+          "carbonTrendPctYr": -0.39,
+          "erosionTHaYr": 1.21
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "16/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.635,
+          "cvar95": -745.9,
+          "pRuin": 0.63,
+          "marginYearP50": 2030,
+          "meanAnnual": 2.4,
+          "mcSeMean": 4.72,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.52,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -853.8
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s09",
+      "farmId": "dolj",
+      "sheet": {
+        "farm": {
+          "name": "Dolj, Oltenian Sands (Romania)",
+          "lat": 43.91,
+          "lon": 24.12,
+          "soil": "sandy clay loam",
+          "climate": "12.8 °C, 595 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "9/25",
+          "meanNet": 144.1,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (42 stress days)",
+          "sunflower: drought (51 stress days)",
+          "sunflower: 5 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 42
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 51
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 5
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 57.0,
+          "carbonTrendPctYr": -0.47,
+          "erosionTHaYr": 1.21
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "18/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.918,
+          "cvar95": -826.1,
+          "pRuin": 0.971,
+          "marginYearP50": 2030,
+          "meanAnnual": -288.9,
+          "mcSeMean": 3.42,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.68,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -853.7
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s10",
+      "farmId": "dolj",
+      "sheet": {
+        "farm": {
+          "name": "Dolj, Oltenian Sands (Romania)",
+          "lat": 43.91,
+          "lon": 24.12,
+          "soil": "sandy clay loam",
+          "climate": "12.8 °C, 595 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "10/25",
+          "meanNet": 137.8,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "maize: drought (53 stress days)",
+          "maize: 9 days of flowering heat",
+          "wheat: drought (40 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 53
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "maize",
+            "days": 9
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 40
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 55.0,
+          "carbonTrendPctYr": -0.34,
+          "erosionTHaYr": 1.04
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "19/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.709,
+          "cvar95": -795.1,
+          "pRuin": 0.748,
+          "marginYearP50": 2030,
+          "meanAnnual": -99.7,
+          "mcSeMean": 4.81,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.45,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -899.0
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s11",
+      "farmId": "dolj",
+      "sheet": {
+        "farm": {
+          "name": "Dolj, Oltenian Sands (Romania)",
+          "lat": 43.91,
+          "lon": 24.12,
+          "soil": "sandy clay loam",
+          "climate": "12.8 °C, 595 mm/yr"
+        },
+        "rotation": "maize → sunflower → winter rapeseed",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "5/25",
+          "meanNet": 555.5,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 1.1,
+          "dP": -0.096,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "2031",
+            "ssp585": "2030"
+          }
+        },
+        "worstYearWhy": [
+          "sunflower: drought (51 stress days)",
+          "sunflower: 5 days of flowering heat",
+          "rapeseed: drought (38 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 51
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 5
+          },
+          {
+            "code": "drought",
+            "crop": "rapeseed",
+            "stressDays": 38
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea → winter wheat + rye → winter rapeseed",
+            "badYears": "1/25",
+            "deltaNet": 38.4,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 76.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 281.7,
+            "deltaPRuin": -0.379
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "pea + rye → winter rapeseed",
+            "badYears": "0/25",
+            "deltaNet": 171.9,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 75.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 336.3,
+            "deltaPRuin": -0.402
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "winter rapeseed + rye → winter wheat + rye",
+            "badYears": "1/25",
+            "deltaNet": 145.5,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 81.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 210.4,
+            "deltaPRuin": -0.369
+          }
+        ],
+        "soil": {
+          "score": 62.0,
+          "carbonTrendPctYr": -0.34,
+          "erosionTHaYr": 1.22
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "7/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.465,
+          "cvar95": -676.3,
+          "pRuin": 0.477,
+          "marginYearP50": 2030,
+          "meanAnnual": 232.1,
+          "mcSeMean": 7.82,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.57,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -793.5
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s12",
+      "farmId": "dolj",
+      "sheet": {
+        "farm": {
+          "name": "Dolj, Oltenian Sands (Romania)",
+          "lat": 43.91,
+          "lon": 24.12,
+          "soil": "sandy clay loam",
+          "climate": "12.8 °C, 595 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 150 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "11/25",
+          "meanNet": 273.7,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (40 stress days)",
+          "sunflower: drought (48 stress days)",
+          "sunflower: 5 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 40
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 48
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 5
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 58.0,
+          "carbonTrendPctYr": -0.39,
+          "erosionTHaYr": 1.21
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "19/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.726,
+          "cvar95": -745.9,
+          "pRuin": 0.63,
+          "marginYearP50": 2030,
+          "meanAnnual": 2.4,
+          "mcSeMean": 4.72,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.52,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -853.8
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s13",
+      "farmId": "dolj",
+      "sheet": {
+        "farm": {
+          "name": "Dolj, Oltenian Sands (Romania)",
+          "lat": 43.91,
+          "lon": 24.12,
+          "soil": "sandy clay loam",
+          "climate": "12.8 °C, 595 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "13/25",
+          "meanNet": 8.9,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "maize: drought (50 stress days)",
+          "maize: 11 days of flowering heat",
+          "wheat: drought (39 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 50
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "maize",
+            "days": 11
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 39
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 53.0,
+          "carbonTrendPctYr": -0.43,
+          "erosionTHaYr": 1.04
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "21/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.788,
+          "cvar95": -813.3,
+          "pRuin": 0.882,
+          "marginYearP50": 2030,
+          "meanAnnual": -183.7,
+          "mcSeMean": 4.19,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.53,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -902.9
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s14",
+      "farmId": "dolj",
+      "sheet": {
+        "farm": {
+          "name": "Dolj, Oltenian Sands (Romania)",
+          "lat": 43.91,
+          "lon": 24.12,
+          "soil": "sandy clay loam",
+          "climate": "12.8 °C, 595 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "16/25",
+          "meanNet": -65.9,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "maize: drought (60 stress days)",
+          "maize: 7 days of flowering heat",
+          "wheat: drought (45 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 60
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "maize",
+            "days": 7
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 45
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 52.0,
+          "carbonTrendPctYr": -0.48,
+          "erosionTHaYr": 1.04
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "21/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.904,
+          "cvar95": -864.5,
+          "pRuin": 0.969,
+          "marginYearP50": 2030,
+          "meanAnnual": -302.6,
+          "mcSeMean": 4.54,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.66,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -899.0
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s15",
+      "farmId": "iowa",
+      "sheet": {
+        "farm": {
+          "name": "Story County, Iowa (USA)",
+          "lat": 42.03,
+          "lon": -93.62,
+          "soil": "silty clay loam",
+          "climate": "9.6 °C, 843 mm/yr"
+        },
+        "rotation": "maize → soybean",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "1/25",
+          "meanNet": 1247.1,
+          "worstYear": 2012
+        },
+        "margin": {
+          "dT": 3.14,
+          "dP": -0.396,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "after 2090",
+            "ssp585": "after 2090"
+          }
+        },
+        "worstYearWhy": [
+          "soybean: drought (35 stress days)",
+          "soybean: 9 days of flowering heat",
+          "maize: drought (36 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "soybean",
+            "stressDays": 35
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "soybean",
+            "days": 9
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 36
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "millet → pea → winter wheat + rye",
+            "badYears": "0/25",
+            "deltaNet": -557.6,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 52.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 73.0,
+            "deltaPRuin": -0.004
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "soybean → winter wheat → sunflower",
+            "badYears": "0/25",
+            "deltaNet": -9.0,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 47.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 272.6,
+            "deltaPRuin": -0.003
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "maize + rye → winter wheat + rye",
+            "badYears": "0/25",
+            "deltaNet": -316.9,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 68.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": -107.3,
+            "deltaPRuin": 0.022
+          }
+        ],
+        "soil": {
+          "score": 35.0,
+          "carbonTrendPctYr": -0.27,
+          "erosionTHaYr": 13.0
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "3/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.028,
+          "cvar95": -64.3,
+          "pRuin": 0.004,
+          "marginYearP50": null,
+          "meanAnnual": 1149.0,
+          "mcSeMean": 10.65,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.46,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -218.8
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s16",
+      "farmId": "iowa",
+      "sheet": {
+        "farm": {
+          "name": "Story County, Iowa (USA)",
+          "lat": 42.03,
+          "lon": -93.62,
+          "soil": "silty clay loam",
+          "climate": "9.6 °C, 843 mm/yr"
+        },
+        "rotation": "maize → soybean",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "3/25",
+          "meanNet": 1079.5,
+          "worstYear": 2012
+        },
+        "margin": {
+          "dT": 1.85,
+          "dP": -0.295,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "2041",
+            "ssp585": "2038"
+          }
+        },
+        "worstYearWhy": [
+          "soybean: drought (40 stress days)",
+          "soybean: 8 days of flowering heat",
+          "maize: drought (35 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "soybean",
+            "stressDays": 40
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "soybean",
+            "days": 8
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 35
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 34.0,
+          "carbonTrendPctYr": -0.35,
+          "erosionTHaYr": 13.0
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "5/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.049,
+          "cvar95": -194.6,
+          "pRuin": 0.009,
+          "marginYearP50": null,
+          "meanAnnual": 957.3,
+          "mcSeMean": 10.06,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.55,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -380.2
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s17",
+      "farmId": "iowa",
+      "sheet": {
+        "farm": {
+          "name": "Story County, Iowa (USA)",
+          "lat": 42.03,
+          "lon": -93.62,
+          "soil": "silty clay loam",
+          "climate": "9.6 °C, 843 mm/yr"
+        },
+        "rotation": "maize → soybean",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "1/25",
+          "meanNet": 1247.1,
+          "worstYear": 2012
+        },
+        "margin": {
+          "dT": 3.14,
+          "dP": -0.396,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "after 2090",
+            "ssp585": "after 2090"
+          }
+        },
+        "worstYearWhy": [
+          "soybean: drought (35 stress days)",
+          "soybean: 9 days of flowering heat",
+          "maize: drought (36 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "soybean",
+            "stressDays": 35
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "soybean",
+            "days": 9
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 36
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 35.0,
+          "carbonTrendPctYr": -0.27,
+          "erosionTHaYr": 13.0
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "3/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.028,
+          "cvar95": -64.3,
+          "pRuin": 0.004,
+          "marginYearP50": null,
+          "meanAnnual": 1149.0,
+          "mcSeMean": 10.65,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.46,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -218.8
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s18",
+      "farmId": "iowa",
+      "sheet": {
+        "farm": {
+          "name": "Story County, Iowa (USA)",
+          "lat": 42.03,
+          "lon": -93.62,
+          "soil": "silty clay loam",
+          "climate": "9.6 °C, 843 mm/yr"
+        },
+        "rotation": "soybean → winter wheat → sorghum",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "0/25",
+          "meanNet": 1013.0,
+          "worstYear": 2012
+        },
+        "margin": {
+          "dT": 6.0,
+          "dP": -0.604,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "after 2090",
+            "ssp585": "after 2090"
+          }
+        },
+        "worstYearWhy": [
+          "sorghum: 6 days of flowering heat",
+          "soybean: drought (35 stress days)",
+          "soybean: 9 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "heat_flowering",
+            "crop": "sorghum",
+            "days": 6
+          },
+          {
+            "code": "drought",
+            "crop": "soybean",
+            "stressDays": 35
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "soybean",
+            "days": 9
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "millet → pea → winter wheat + rye",
+            "badYears": "0/25",
+            "deltaNet": -323.5,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 52.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": -130.9,
+            "deltaPRuin": 0.0
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "soybean → winter wheat → sunflower",
+            "badYears": "0/25",
+            "deltaNet": 225.1,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 47.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 68.7,
+            "deltaPRuin": 0.001
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "maize + rye → winter wheat + rye",
+            "badYears": "0/25",
+            "deltaNet": -82.8,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 68.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": -311.2,
+            "deltaPRuin": 0.026
+          }
+        ],
+        "soil": {
+          "score": 48.0,
+          "carbonTrendPctYr": -0.31,
+          "erosionTHaYr": 9.64
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "0/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.003,
+          "cvar95": 139.6,
+          "pRuin": 0.0,
+          "marginYearP50": null,
+          "meanAnnual": 1036.9,
+          "mcSeMean": 10.23,
+          "topRiskDriver": "prices",
+          "topRiskShare": 0.66,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": 38.4
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s19",
+      "farmId": "iowa",
+      "sheet": {
+        "farm": {
+          "name": "Story County, Iowa (USA)",
+          "lat": 42.03,
+          "lon": -93.62,
+          "soil": "silty clay loam",
+          "climate": "9.6 °C, 843 mm/yr"
+        },
+        "rotation": "maize → soybean",
+        "rule": {
+          "badYear": "net < 150 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "1/25",
+          "meanNet": 1247.1,
+          "worstYear": 2012
+        },
+        "margin": {
+          "dT": 2.37,
+          "dP": -0.336,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "2046",
+            "ssp585": "2043"
+          }
+        },
+        "worstYearWhy": [
+          "soybean: drought (35 stress days)",
+          "soybean: 9 days of flowering heat",
+          "maize: drought (36 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "soybean",
+            "stressDays": 35
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "soybean",
+            "days": 9
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 36
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 35.0,
+          "carbonTrendPctYr": -0.27,
+          "erosionTHaYr": 13.0
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "6/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.058,
+          "cvar95": -64.3,
+          "pRuin": 0.004,
+          "marginYearP50": null,
+          "meanAnnual": 1149.0,
+          "mcSeMean": 10.65,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.46,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -218.8
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s20",
+      "farmId": "iowa",
+      "sheet": {
+        "farm": {
+          "name": "Story County, Iowa (USA)",
+          "lat": 42.03,
+          "lon": -93.62,
+          "soil": "silty clay loam",
+          "climate": "9.6 °C, 843 mm/yr"
+        },
+        "rotation": "maize → soybean",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "4/25",
+          "meanNet": 969.5,
+          "worstYear": 2012
+        },
+        "margin": {
+          "dT": 1.17,
+          "dP": -0.257,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "2033",
+            "ssp585": "2031"
+          }
+        },
+        "worstYearWhy": [
+          "soybean: drought (34 stress days)",
+          "soybean: 7 days of flowering heat",
+          "maize: drought (31 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "soybean",
+            "stressDays": 34
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "soybean",
+            "days": 7
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 31
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 33.0,
+          "carbonTrendPctYr": -0.4,
+          "erosionTHaYr": 13.0
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "6/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.069,
+          "cvar95": -257.8,
+          "pRuin": 0.02,
+          "marginYearP50": null,
+          "meanAnnual": 727.9,
+          "mcSeMean": 8.36,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.44,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -455.1
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s21",
+      "farmId": "iowa",
+      "sheet": {
+        "farm": {
+          "name": "Story County, Iowa (USA)",
+          "lat": 42.03,
+          "lon": -93.62,
+          "soil": "silty clay loam",
+          "climate": "9.6 °C, 843 mm/yr"
+        },
+        "rotation": "maize → soybean",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "4/25",
+          "meanNet": 1012.6,
+          "worstYear": 2012
+        },
+        "margin": {
+          "dT": 1.41,
+          "dP": -0.205,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "2037",
+            "ssp585": "2035"
+          }
+        },
+        "worstYearWhy": [
+          "soybean: drought (47 stress days)",
+          "soybean: 8 days of flowering heat",
+          "maize: drought (35 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "soybean",
+            "stressDays": 47
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "soybean",
+            "days": 8
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 35
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 34.0,
+          "carbonTrendPctYr": -0.37,
+          "erosionTHaYr": 13.0
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "6/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.067,
+          "cvar95": -240.5,
+          "pRuin": 0.01,
+          "marginYearP50": null,
+          "meanAnnual": 907.7,
+          "mcSeMean": 10.17,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.6,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -427.0
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s22",
+      "farmId": "kansas",
+      "sheet": {
+        "farm": {
+          "name": "Finney County, Kansas (USA)",
+          "lat": 37.95,
+          "lon": -100.85,
+          "soil": "loam",
+          "climate": "14.0 °C, 542 mm/yr"
+        },
+        "rotation": "winter wheat → sorghum → fallow",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "5/25",
+          "meanNet": 192.4,
+          "worstYear": 2011
+        },
+        "margin": {
+          "dT": 2.04,
+          "dP": -0.265,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "2045",
+            "ssp585": "2037"
+          }
+        },
+        "worstYearWhy": [
+          "sorghum: drought (44 stress days)",
+          "sorghum: 10 days of flowering heat",
+          "wheat: drought (38 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sorghum",
+            "stressDays": 44
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sorghum",
+            "days": 10
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 38
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea + rye → winter wheat → sorghum",
+            "badYears": "5/25",
+            "deltaNet": 28.3,
+            "margin": {
+              "dT": 0.02
+            },
+            "soilScore": 67.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": -101.0,
+            "deltaPRuin": 0.047
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "millet → pea → sorghum",
+            "badYears": "6/25",
+            "deltaNet": 1.8,
+            "margin": {
+              "dT": 0.0
+            },
+            "soilScore": 47.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": -107.4,
+            "deltaPRuin": 0.047
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "pea + rye → sorghum + rye",
+            "badYears": "6/25",
+            "deltaNet": -22.7,
+            "margin": {
+              "dT": 0.0
+            },
+            "soilScore": 81.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": -199.9,
+            "deltaPRuin": 0.166
+          }
+        ],
+        "soil": {
+          "score": 37.0,
+          "carbonTrendPctYr": -0.47,
+          "erosionTHaYr": 7.56
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "9/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.18,
+          "cvar95": -153.5,
+          "pRuin": 0.067,
+          "marginYearP50": 2045,
+          "meanAnnual": 183.9,
+          "mcSeMean": 3.68,
+          "topRiskDriver": "prices",
+          "topRiskShare": 0.46,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -168.1
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s23",
+      "farmId": "kansas",
+      "sheet": {
+        "farm": {
+          "name": "Finney County, Kansas (USA)",
+          "lat": 37.95,
+          "lon": -100.85,
+          "soil": "loam",
+          "climate": "14.0 °C, 542 mm/yr"
+        },
+        "rotation": "winter wheat → sorghum → fallow",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "5/25",
+          "meanNet": 132.1,
+          "worstYear": 2013
+        },
+        "margin": {
+          "dT": 0.56,
+          "dP": -0.077,
+          "status": "tight",
+          "safeUntil": {
+            "ssp245": "2028",
+            "ssp585": "2026"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (43 stress days)",
+          "wheat: 5 days of flowering heat",
+          "sorghum: drought (65 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 43
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "wheat",
+            "days": 5
+          },
+          {
+            "code": "drought",
+            "crop": "sorghum",
+            "stressDays": 65
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 36.0,
+          "carbonTrendPctYr": -0.55,
+          "erosionTHaYr": 7.56
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "14/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.255,
+          "cvar95": -181.4,
+          "pRuin": 0.117,
+          "marginYearP50": 2037,
+          "meanAnnual": 128.2,
+          "mcSeMean": 3.3,
+          "topRiskDriver": "prices",
+          "topRiskShare": 0.43,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -194.0
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s24",
+      "farmId": "kansas",
+      "sheet": {
+        "farm": {
+          "name": "Finney County, Kansas (USA)",
+          "lat": 37.95,
+          "lon": -100.85,
+          "soil": "loam",
+          "climate": "14.0 °C, 542 mm/yr"
+        },
+        "rotation": "winter wheat → sorghum",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "5/25",
+          "meanNet": 214.0,
+          "worstYear": 2022
+        },
+        "margin": {
+          "dT": 0.28,
+          "dP": -0.016,
+          "status": "tight",
+          "safeUntil": {
+            "ssp245": "2026",
+            "ssp585": "2026"
+          }
+        },
+        "worstYearWhy": [
+          "sorghum: drought (55 stress days)",
+          "sorghum: 4 days of flowering heat",
+          "wheat: drought (92 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sorghum",
+            "stressDays": 55
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sorghum",
+            "days": 4
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 92
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 49.0,
+          "carbonTrendPctYr": -0.19,
+          "erosionTHaYr": 5.8
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "11/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.252,
+          "cvar95": -262.7,
+          "pRuin": 0.114,
+          "marginYearP50": 2036,
+          "meanAnnual": 187.3,
+          "mcSeMean": 4.38,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.39,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -289.7
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s25",
+      "farmId": "kansas",
+      "sheet": {
+        "farm": {
+          "name": "Finney County, Kansas (USA)",
+          "lat": 37.95,
+          "lon": -100.85,
+          "soil": "loam",
+          "climate": "14.0 °C, 542 mm/yr"
+        },
+        "rotation": "sorghum → sunflower → millet",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "6/25",
+          "meanNet": 197.0,
+          "worstYear": 2012
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "millet: drought (46 stress days)",
+          "millet: 5 days of flowering heat",
+          "sorghum: drought (64 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "millet",
+            "stressDays": 46
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "millet",
+            "days": 5
+          },
+          {
+            "code": "drought",
+            "crop": "sorghum",
+            "stressDays": 64
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea + rye → winter wheat → sorghum",
+            "badYears": "5/25",
+            "deltaNet": 23.7,
+            "margin": {
+              "dT": 0.02
+            },
+            "soilScore": 67.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 70.4,
+            "deltaPRuin": -0.029
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "millet → pea → sorghum",
+            "badYears": "6/25",
+            "deltaNet": -2.8,
+            "margin": {
+              "dT": 0.0
+            },
+            "soilScore": 47.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 64.0,
+            "deltaPRuin": -0.029
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "pea + rye → sorghum + rye",
+            "badYears": "6/25",
+            "deltaNet": -27.3,
+            "margin": {
+              "dT": 0.0
+            },
+            "soilScore": 81.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": -28.5,
+            "deltaPRuin": 0.09
+          }
+        ],
+        "soil": {
+          "score": 41.0,
+          "carbonTrendPctYr": -0.43,
+          "erosionTHaYr": 8.22
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "11/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.335,
+          "cvar95": -324.9,
+          "pRuin": 0.143,
+          "marginYearP50": 2031,
+          "meanAnnual": 154.8,
+          "mcSeMean": 2.97,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.6,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -343.5
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s26",
+      "farmId": "kansas",
+      "sheet": {
+        "farm": {
+          "name": "Finney County, Kansas (USA)",
+          "lat": 37.95,
+          "lon": -100.85,
+          "soil": "loam",
+          "climate": "14.0 °C, 542 mm/yr"
+        },
+        "rotation": "winter wheat → sorghum → fallow",
+        "rule": {
+          "badYear": "net < 150 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "10/25",
+          "meanNet": 192.4,
+          "worstYear": 2011
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "sorghum: drought (44 stress days)",
+          "sorghum: 10 days of flowering heat",
+          "wheat: drought (38 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sorghum",
+            "stressDays": 44
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sorghum",
+            "days": 10
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 38
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 37.0,
+          "carbonTrendPctYr": -0.47,
+          "erosionTHaYr": 7.56
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "19/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.491,
+          "cvar95": -153.5,
+          "pRuin": 0.067,
+          "marginYearP50": 2030,
+          "meanAnnual": 183.9,
+          "mcSeMean": 3.68,
+          "topRiskDriver": "prices",
+          "topRiskShare": 0.46,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -168.1
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s27",
+      "farmId": "kansas",
+      "sheet": {
+        "farm": {
+          "name": "Finney County, Kansas (USA)",
+          "lat": 37.95,
+          "lon": -100.85,
+          "soil": "loam",
+          "climate": "14.0 °C, 542 mm/yr"
+        },
+        "rotation": "winter wheat → sorghum",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "10/25",
+          "meanNet": 107.4,
+          "worstYear": 2022
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "sorghum: drought (49 stress days)",
+          "sorghum: 7 days of flowering heat",
+          "wheat: drought (85 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sorghum",
+            "stressDays": 49
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sorghum",
+            "days": 7
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 85
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 46.0,
+          "carbonTrendPctYr": -0.33,
+          "erosionTHaYr": 5.8
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "16/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.41,
+          "cvar95": -312.8,
+          "pRuin": 0.291,
+          "marginYearP50": 2031,
+          "meanAnnual": 79.6,
+          "mcSeMean": 4.0,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.36,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -336.6
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s28",
+      "farmId": "kansas",
+      "sheet": {
+        "farm": {
+          "name": "Finney County, Kansas (USA)",
+          "lat": 37.95,
+          "lon": -100.85,
+          "soil": "loam",
+          "climate": "14.0 °C, 542 mm/yr"
+        },
+        "rotation": "winter wheat → sorghum",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "10/25",
+          "meanNet": 50.0,
+          "worstYear": 2022
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "sorghum: drought (60 stress days)",
+          "sorghum: 7 days of flowering heat",
+          "wheat: drought (96 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sorghum",
+            "stressDays": 60
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sorghum",
+            "days": 7
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 96
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 45.0,
+          "carbonTrendPctYr": -0.4,
+          "erosionTHaYr": 5.8
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "18/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.492,
+          "cvar95": -338.1,
+          "pRuin": 0.428,
+          "marginYearP50": 2030,
+          "meanAnnual": 35.4,
+          "mcSeMean": 3.3,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.42,
+          "worstClimateModel": "UKESM1-0-LL",
+          "worstModelCvar95": -356.7
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s29",
+      "farmId": "teleorman",
+      "sheet": {
+        "farm": {
+          "name": "Teleorman, Burnas Plain (Romania)",
+          "lat": 44.0,
+          "lon": 25.3,
+          "soil": "silty clay",
+          "climate": "12.8 °C, 594 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "5/25",
+          "meanNet": 309.9,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.05,
+          "dP": -0.016,
+          "status": "tight",
+          "safeUntil": {
+            "ssp245": "2026",
+            "ssp585": "2026"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (39 stress days)",
+          "sunflower: drought (44 stress days)",
+          "sunflower: 6 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 39
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 44
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 6
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea → sorghum + rye → winter rapeseed",
+            "badYears": "0/25",
+            "deltaNet": 414.6,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 70.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 315.4,
+            "deltaPRuin": -0.57
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "pea + rye → winter rapeseed",
+            "badYears": "0/25",
+            "deltaNet": 562.1,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 70.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 447.0,
+            "deltaPRuin": -0.613
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "winter rapeseed + rye → winter wheat + rye",
+            "badYears": "0/25",
+            "deltaNet": 568.3,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 78.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 401.9,
+            "deltaPRuin": -0.608
+          }
+        ],
+        "soil": {
+          "score": 50.0,
+          "carbonTrendPctYr": -0.36,
+          "erosionTHaYr": 5.9
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "12/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.622,
+          "cvar95": -695.9,
+          "pRuin": 0.652,
+          "marginYearP50": 2030,
+          "meanAnnual": -13.4,
+          "mcSeMean": 5.07,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.43,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -825.2
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s30",
+      "farmId": "teleorman",
+      "sheet": {
+        "farm": {
+          "name": "Teleorman, Burnas Plain (Romania)",
+          "lat": 44.0,
+          "lon": 25.3,
+          "soil": "silty clay",
+          "climate": "12.8 °C, 594 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "9/25",
+          "meanNet": 197.7,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (36 stress days)",
+          "sunflower: drought (48 stress days)",
+          "sunflower: 5 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 36
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 48
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 5
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 49.0,
+          "carbonTrendPctYr": -0.42,
+          "erosionTHaYr": 5.9
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "13/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.838,
+          "cvar95": -760.1,
+          "pRuin": 0.931,
+          "marginYearP50": 2030,
+          "meanAnnual": -210.1,
+          "mcSeMean": 3.74,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.65,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -808.8
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s31",
+      "farmId": "teleorman",
+      "sheet": {
+        "farm": {
+          "name": "Teleorman, Burnas Plain (Romania)",
+          "lat": 44.0,
+          "lon": 25.3,
+          "soil": "silty clay",
+          "climate": "12.8 °C, 594 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "9/25",
+          "meanNet": 176.1,
+          "worstYear": 2007
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (32 stress days)",
+          "wheat: 1 days of flowering heat",
+          "maize: drought (46 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 32
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "wheat",
+            "days": 1
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 46
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 48.0,
+          "carbonTrendPctYr": -0.32,
+          "erosionTHaYr": 5.04
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "18/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.702,
+          "cvar95": -737.4,
+          "pRuin": 0.739,
+          "marginYearP50": 2030,
+          "meanAnnual": -95.8,
+          "mcSeMean": 5.4,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.51,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -856.9
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s32",
+      "farmId": "teleorman",
+      "sheet": {
+        "farm": {
+          "name": "Teleorman, Burnas Plain (Romania)",
+          "lat": 44.0,
+          "lon": 25.3,
+          "soil": "silty clay",
+          "climate": "12.8 °C, 594 mm/yr"
+        },
+        "rotation": "maize → sunflower → winter rapeseed",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "2/25",
+          "meanNet": 627.5,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 1.71,
+          "dP": -0.191,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "2036",
+            "ssp585": "2034"
+          }
+        },
+        "worstYearWhy": [
+          "sunflower: drought (53 stress days)",
+          "sunflower: 6 days of flowering heat",
+          "rapeseed: drought (35 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 53
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 6
+          },
+          {
+            "code": "drought",
+            "crop": "rapeseed",
+            "stressDays": 35
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea → sorghum + rye → winter rapeseed",
+            "badYears": "0/25",
+            "deltaNet": 97.0,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 70.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 266.7,
+            "deltaPRuin": -0.309
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "pea + rye → winter rapeseed",
+            "badYears": "0/25",
+            "deltaNet": 244.5,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 70.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 398.3,
+            "deltaPRuin": -0.352
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "winter rapeseed + rye → winter wheat + rye",
+            "badYears": "0/25",
+            "deltaNet": 250.7,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 78.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 353.2,
+            "deltaPRuin": -0.347
+          }
+        ],
+        "soil": {
+          "score": 53.0,
+          "carbonTrendPctYr": -0.32,
+          "erosionTHaYr": 5.96
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "7/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.443,
+          "cvar95": -647.2,
+          "pRuin": 0.391,
+          "marginYearP50": 2030,
+          "meanAnnual": 229.4,
+          "mcSeMean": 7.93,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.51,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -794.9
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s33",
+      "farmId": "teleorman",
+      "sheet": {
+        "farm": {
+          "name": "Teleorman, Burnas Plain (Romania)",
+          "lat": 44.0,
+          "lon": 25.3,
+          "soil": "silty clay",
+          "climate": "12.8 °C, 594 mm/yr"
+        },
+        "rotation": "maize → winter wheat → sunflower",
+        "rule": {
+          "badYear": "net < 150 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "10/25",
+          "meanNet": 309.9,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (39 stress days)",
+          "sunflower: drought (44 stress days)",
+          "sunflower: 6 days of flowering heat"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 39
+          },
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 44
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 6
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 50.0,
+          "carbonTrendPctYr": -0.36,
+          "erosionTHaYr": 5.9
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "18/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.74,
+          "cvar95": -695.9,
+          "pRuin": 0.652,
+          "marginYearP50": 2030,
+          "meanAnnual": -13.4,
+          "mcSeMean": 5.07,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.43,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -825.2
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s34",
+      "farmId": "teleorman",
+      "sheet": {
+        "farm": {
+          "name": "Teleorman, Burnas Plain (Romania)",
+          "lat": 44.0,
+          "lon": 25.3,
+          "soil": "silty clay",
+          "climate": "12.8 °C, 594 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "12/25",
+          "meanNet": 57.4,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "maize: drought (47 stress days)",
+          "maize: 9 days of flowering heat",
+          "wheat: drought (32 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 47
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "maize",
+            "days": 9
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 32
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 47.0,
+          "carbonTrendPctYr": -0.38,
+          "erosionTHaYr": 5.04
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "21/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.778,
+          "cvar95": -758.8,
+          "pRuin": 0.871,
+          "marginYearP50": 2030,
+          "meanAnnual": -171.3,
+          "mcSeMean": 5.22,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.59,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -861.2
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s35",
+      "farmId": "teleorman",
+      "sheet": {
+        "farm": {
+          "name": "Teleorman, Burnas Plain (Romania)",
+          "lat": 44.0,
+          "lon": 25.3,
+          "soil": "silty clay",
+          "climate": "12.8 °C, 594 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "12/25",
+          "meanNet": -6.7,
+          "worstYear": 2007
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "wheat: drought (40 stress days)",
+          "wheat: 1 days of flowering heat",
+          "maize: drought (45 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 40
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "wheat",
+            "days": 1
+          },
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 45
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 46.0,
+          "carbonTrendPctYr": -0.42,
+          "erosionTHaYr": 5.04
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "22/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.887,
+          "cvar95": -809.8,
+          "pRuin": 0.952,
+          "marginYearP50": 2030,
+          "meanAnnual": -269.0,
+          "mcSeMean": 4.46,
+          "topRiskDriver": "inputCosts",
+          "topRiskShare": 0.71,
+          "worstClimateModel": "MPI-ESM1-2-HR",
+          "worstModelCvar95": -826.2
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s36",
+      "farmId": "vaslui",
+      "sheet": {
+        "farm": {
+          "name": "Vaslui, Moldavian Plateau (Romania)",
+          "lat": 46.51,
+          "lon": 27.79,
+          "soil": "clay",
+          "climate": "10.1 °C, 579 mm/yr"
+        },
+        "rotation": "maize → sunflower → winter wheat",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "7/25",
+          "meanNet": 218.0,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "sunflower: drought (39 stress days)",
+          "sunflower: 2 days of flowering heat",
+          "wheat: drought (40 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 39
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 2
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 40
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea → winter rapeseed → sorghum + rye",
+            "badYears": "0/25",
+            "deltaNet": 551.1,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 67.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 474.5,
+            "deltaPRuin": -0.3
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "pea → winter rapeseed → sorghum",
+            "badYears": "0/25",
+            "deltaNet": 568.8,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 57.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 494.2,
+            "deltaPRuin": -0.302
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "winter rapeseed + rye → sorghum + rye",
+            "badYears": "0/25",
+            "deltaNet": 661.5,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 74.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 420.7,
+            "deltaPRuin": -0.295
+          }
+        ],
+        "soil": {
+          "score": 45.0,
+          "carbonTrendPctYr": -0.32,
+          "erosionTHaYr": 9.24
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "13/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.329,
+          "cvar95": -598.0,
+          "pRuin": 0.31,
+          "marginYearP50": 2031,
+          "meanAnnual": 233.5,
+          "mcSeMean": 4.8,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.68,
+          "worstClimateModel": "GFDL-ESM4",
+          "worstModelCvar95": -656.7
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s37",
+      "farmId": "vaslui",
+      "sheet": {
+        "farm": {
+          "name": "Vaslui, Moldavian Plateau (Romania)",
+          "lat": 46.51,
+          "lon": 27.79,
+          "soil": "clay",
+          "climate": "10.1 °C, 579 mm/yr"
+        },
+        "rotation": "maize → sunflower → winter wheat",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "8/25",
+          "meanNet": 157.1,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "sunflower: drought (54 stress days)",
+          "sunflower: 4 days of flowering heat",
+          "wheat: drought (39 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 54
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 4
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 39
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 44.0,
+          "carbonTrendPctYr": -0.35,
+          "erosionTHaYr": 9.24
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "15/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.3,
+          "cvar95": -606.6,
+          "pRuin": 0.267,
+          "marginYearP50": 2032,
+          "meanAnnual": 245.8,
+          "mcSeMean": 4.38,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.75,
+          "worstClimateModel": "ACCESS-CM2",
+          "worstModelCvar95": -650.2
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s38",
+      "farmId": "vaslui",
+      "sheet": {
+        "farm": {
+          "name": "Vaslui, Moldavian Plateau (Romania)",
+          "lat": 46.51,
+          "lon": 27.79,
+          "soil": "clay",
+          "climate": "10.1 °C, 579 mm/yr"
+        },
+        "rotation": "winter wheat → maize",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "10/25",
+          "meanNet": 97.1,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "maize: drought (65 stress days)",
+          "maize: 8 days of flowering heat",
+          "wheat: drought (39 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "maize",
+            "stressDays": 65
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "maize",
+            "days": 8
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 39
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 43.0,
+          "carbonTrendPctYr": -0.29,
+          "erosionTHaYr": 7.9
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "19/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.456,
+          "cvar95": -672.4,
+          "pRuin": 0.527,
+          "marginYearP50": 2030,
+          "meanAnnual": 80.3,
+          "mcSeMean": 4.89,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.59,
+          "worstClimateModel": "GFDL-ESM4",
+          "worstModelCvar95": -707.1
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s39",
+      "farmId": "vaslui",
+      "sheet": {
+        "farm": {
+          "name": "Vaslui, Moldavian Plateau (Romania)",
+          "lat": 46.51,
+          "lon": 27.79,
+          "soil": "clay",
+          "climate": "10.1 °C, 579 mm/yr"
+        },
+        "rotation": "maize → sunflower → winter rapeseed",
+        "rule": {
+          "badYear": "net < 0 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "3/25",
+          "meanNet": 613.0,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 6.0,
+          "dP": -0.178,
+          "status": "safe",
+          "safeUntil": {
+            "ssp245": "after 2090",
+            "ssp585": "after 2090"
+          }
+        },
+        "worstYearWhy": [
+          "sunflower: drought (39 stress days)",
+          "sunflower: 2 days of flowering heat",
+          "rapeseed: drought (41 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 39
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 2
+          },
+          {
+            "code": "drought",
+            "crop": "rapeseed",
+            "stressDays": 41
+          }
+        ],
+        "alternatives": [
+          {
+            "label": "Best balance",
+            "rotation": "pea → winter rapeseed → sorghum + rye",
+            "badYears": "0/25",
+            "deltaNet": 156.1,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 67.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 360.1,
+            "deltaPRuin": -0.082
+          },
+          {
+            "label": "Drought shield",
+            "rotation": "pea → winter rapeseed → sorghum",
+            "badYears": "0/25",
+            "deltaNet": 173.8,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 57.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 379.8,
+            "deltaPRuin": -0.084
+          },
+          {
+            "label": "Soil builder",
+            "rotation": "winter rapeseed + rye → sorghum + rye",
+            "badYears": "0/25",
+            "deltaNet": 266.5,
+            "margin": {
+              "dT": 6.0
+            },
+            "soilScore": 74.0,
+            "fitsBudget": true,
+            "missingEquipment": [],
+            "deltaCvar95": 306.3,
+            "deltaPRuin": -0.077
+          }
+        ],
+        "soil": {
+          "score": 48.0,
+          "carbonTrendPctYr": -0.25,
+          "erosionTHaYr": 9.34
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "6/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.198,
+          "cvar95": -483.6,
+          "pRuin": 0.092,
+          "marginYearP50": 2039,
+          "meanAnnual": 596.2,
+          "mcSeMean": 7.04,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.7,
+          "worstClimateModel": "GFDL-ESM4",
+          "worstModelCvar95": -513.8
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    },
+    {
+      "id": "s40",
+      "farmId": "vaslui",
+      "sheet": {
+        "farm": {
+          "name": "Vaslui, Moldavian Plateau (Romania)",
+          "lat": 46.51,
+          "lon": 27.79,
+          "soil": "clay",
+          "climate": "10.1 °C, 579 mm/yr"
+        },
+        "rotation": "maize → sunflower → winter wheat",
+        "rule": {
+          "badYear": "net < 150 $/ha",
+          "tolerance": "1 year in 5"
+        },
+        "today": {
+          "badYears": "10/25",
+          "meanNet": 218.0,
+          "worstYear": 2002
+        },
+        "margin": {
+          "dT": 0.0,
+          "dP": 0.0,
+          "status": "already_over",
+          "safeUntil": {
+            "ssp245": "now",
+            "ssp585": "now"
+          }
+        },
+        "worstYearWhy": [
+          "sunflower: drought (39 stress days)",
+          "sunflower: 2 days of flowering heat",
+          "wheat: drought (40 stress days)"
+        ],
+        "worstYearWhyCodes": [
+          {
+            "code": "drought",
+            "crop": "sunflower",
+            "stressDays": 39
+          },
+          {
+            "code": "heat_flowering",
+            "crop": "sunflower",
+            "days": 2
+          },
+          {
+            "code": "drought",
+            "crop": "wheat",
+            "stressDays": 40
+          }
+        ],
+        "alternatives": [],
+        "soil": {
+          "score": 45.0,
+          "carbonTrendPctYr": -0.32,
+          "erosionTHaYr": 9.24
+        },
+        "market": {
+          "pricePct": -30.0,
+          "badYearsUnderShock": "22/25"
+        },
+        "quant": {
+          "paths": 1000,
+          "horizon": "2026-2050",
+          "pBadYear2035": 0.458,
+          "cvar95": -598.0,
+          "pRuin": 0.31,
+          "marginYearP50": 2030,
+          "meanAnnual": 233.5,
+          "mcSeMean": 4.8,
+          "topRiskDriver": "weather",
+          "topRiskShare": 0.68,
+          "worstClimateModel": "GFDL-ESM4",
+          "worstModelCvar95": -656.7
+        },
+        "sources": [
+          "NASA POWER",
+          "SoilGrids",
+          "MODIS NDVI",
+          "NEX-GDDP-CMIP6"
+        ]
+      }
+    }
+  ]
+}

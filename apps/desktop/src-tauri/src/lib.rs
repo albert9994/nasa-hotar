@@ -28,9 +28,9 @@ pub fn run() {
         .manage(ai::AiServer::default())
         .setup(|app| {
             use tauri::Manager;
-            let url = ai::start();
+            let started = ai::start();
             if let Ok(mut g) = app.state::<ai::AiServer>().0.lock() {
-                *g = url;
+                *g = started;
             }
             Ok(())
         });
@@ -39,12 +39,13 @@ pub fn run() {
     let builder = builder.manage(native::Registry::default());
 
     #[cfg(not(feature = "native-engine"))]
-    let builder = builder.invoke_handler(tauri::generate_handler![engine_info, ai::ai_server_url]);
+    let builder = builder.invoke_handler(tauri::generate_handler![engine_info, ai::ai_server_url, ai::ai_server_token]);
 
     #[cfg(feature = "native-engine")]
     let builder = builder.invoke_handler(tauri::generate_handler![
         engine_info,
         ai::ai_server_url,
+        ai::ai_server_token,
         native::prepare_farm,
         native::release_farm,
         native::simulate_season,

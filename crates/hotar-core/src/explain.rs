@@ -342,8 +342,10 @@ pub fn build_fact_sheet(
     })
 }
 
-/// Extracts every number in a string (negative and decimal included).
-pub fn parse_numbers_from_str(s: &str) -> Vec<f64> {
+/// Extracts every number in a machine-written JSON string (negative and decimal included). JSON uses `.` as the
+/// decimal point and `,` as a separator, so this never applies the Romanian / English thousands rules of
+/// [`parse_numbers_from_str`]. Use it for the fact sheet and the score breakdown, not for model text.
+pub fn parse_numbers_from_json(s: &str) -> Vec<f64> {
     let b = s.as_bytes();
     let (mut nums, mut i) = (Vec::new(), 0);
     while i < b.len() {
@@ -375,10 +377,158 @@ pub fn parse_numbers_from_str(s: &str) -> Vec<f64> {
     nums
 }
 
-/// Numbers the fact sheet allows (plus abs / rounded / percent forms of fractions).
+/// One number as written in prose, with its byte span and every reading it can have (`values[0]` is the primary one).
+#[derive(Debug, Clone, PartialEq)]
+pub struct NumToken {
+    pub start: usize,
+    pub end: usize,
+    pub values: Vec<f64>,
+}
+
+fn digits_only(parts: &[&str]) -> String {
+    parts.concat()
+}
+
+fn is_thousands_head(d0: &str) -> bool {
+    (1..=3).contains(&d0.len()) && !d0.starts_with('0')
+}
+
+/// Numbers in prose (EN and RO). `,` and `.` are decimal marks or thousands marks depending on the shape:
+/// `1.234,5` (RO) and `1,234.5` (EN) -> 1234.5; `12,5` -> 12.5; `3.5` -> 3.5; `1.234.567` -> 1234567;
+/// a lone group of exactly three digits (`1,234` / `1.234`) is ambiguous and yields both readings (decimal first);
+/// `1,2,3` and `2030,2035` are lists. A leading `-` / `+` is a sign when it does not follow a letter or digit.
+pub fn number_tokens(s: &str) -> Vec<NumToken> {
+    let b = s.as_bytes();
+    let (mut out, mut i) = (Vec::new(), 0);
+    while i < b.len() {
+        let neg = (b[i] == b'-' || b[i] == b'+')
+            && i + 1 < b.len()
+            && b[i + 1].is_ascii_digit()
+            && (i == 0 || !b[i - 1].is_ascii_alphanumeric());
+        if !(b[i].is_ascii_digit() || neg) {
+            i += 1;
+            continue;
+        }
+        let start = i;
+        let sign = if neg && b[i] == b'-' { -1.0 } else { 1.0 };
+        if neg {
+            i += 1;
+        }
+        let d0_start = i;
+        while i < b.len() && b[i].is_ascii_digit() {
+            i += 1;
+        }
+        let d0 = &s[d0_start..i];
+        // groups `<sep><digits>` glued to the number
+        let mut seps: Vec<(u8, &str)> = Vec::new();
+        let mut j = i;
+        while j + 1 < b.len() && (b[j] == b'.' || b[j] == b',') && b[j + 1].is_ascii_digit() {
+            let g0 = j + 1;
+            let mut k = g0;
+            while k < b.len() && b[k].is_ascii_digit() {
+                k += 1;
+            }
+            seps.push((b[j], &s[g0..k]));
+            j = k;
+        }
+        let val = |t: &str| t.parse::<f64>().ok().map(|v| v * sign);
+        let mut push = |end: usize, values: Vec<f64>| {
+            if !values.is_empty() {
+                out.push(NumToken { start, end, values });
+            }
+        };
+        let first_char = seps.first().map(|g| g.0);
+        let same_sep = seps.iter().all(|g| Some(g.0) == first_char);
+        match seps.len() {
+            0 => {
+                push(i, val(d0).into_iter().collect());
+            }
+            1 => {
+                let (c, g) = seps[0];
+                let dec = val(&format!("{d0}.{g}"));
+                let thousands = (g.len() == 3 && is_thousands_head(d0))
+                    .then(|| val(&digits_only(&[d0, g])))
+                    .flatten();
+                if c == b',' && g.len() > 3 {
+                    // `2030,2035`: a list, not a decimal
+                    push(i, val(d0).into_iter().collect());
+                    i = j - g.len();
+                    continue;
+                }
+                push(j, dec.into_iter().chain(thousands).collect());
+                i = j;
+                continue;
+            }
+            _ => {
+                let groups_ok = seps[..seps.len() - 1].iter().all(|g| g.1.len() == 3);
+                let (last_c, last_g) = seps[seps.len() - 1];
+                if same_sep && is_thousands_head(d0) && seps.iter().all(|g| g.1.len() == 3) {
+                    // 1.234.567 / 1,234,567
+                    let all: Vec<&str> = std::iter::once(d0)
+                        .chain(seps.iter().map(|g| g.1))
+                        .collect();
+                    push(j, val(&digits_only(&all)).into_iter().collect());
+                    i = j;
+                    continue;
+                }
+                let prev_same = seps[..seps.len() - 1].iter().all(|g| g.0 == seps[0].0);
+                if !same_sep
+                    && prev_same
+                    && seps[0].0 != last_c
+                    && groups_ok
+                    && is_thousands_head(d0)
+                {
+                    // 1.234,5 (RO) / 1,234.5 (EN)
+                    let int: Vec<&str> = std::iter::once(d0)
+                        .chain(seps[..seps.len() - 1].iter().map(|g| g.1))
+                        .collect();
+                    let t = format!("{}.{last_g}", digits_only(&int));
+                    push(j, val(&t).into_iter().collect());
+                    i = j;
+                    continue;
+                }
+                if same_sep && first_char == Some(b',') {
+                    // a list (`1,2,3`): every group is its own integer
+                    push(i, val(d0).into_iter().collect());
+                    let mut pos = i;
+                    for (_, g) in &seps {
+                        let gs = pos + 1;
+                        out.push(NumToken {
+                            start: gs,
+                            end: gs + g.len(),
+                            values: g.parse::<f64>().ok().into_iter().collect(),
+                        });
+                        pos = gs + g.len();
+                    }
+                    i = j;
+                    continue;
+                }
+                // `1.2.3` / mixed oddities: the first group is a decimal, the rest is parsed on its own
+                let t = format!("{d0}.{}", seps[0].1);
+                let end = d0_start + d0.len() + 1 + seps[0].1.len();
+                push(end, val(&t).into_iter().collect());
+                i = end;
+                continue;
+            }
+        }
+    }
+    out
+}
+
+/// Extracts every number in text a person or a model wrote (negative, decimal, RO decimal comma, thousands marks).
+/// Ambiguous tokens contribute their primary reading; verification uses all readings (see [`verify_numbers_in_text`]).
+pub fn parse_numbers_from_str(s: &str) -> Vec<f64> {
+    number_tokens(s)
+        .into_iter()
+        .filter_map(|t| t.values.first().copied())
+        .collect()
+}
+
+/// Numbers the fact sheet allows (plus abs / rounded / percent forms of fractions). The old implicit `1, 2, 3`
+/// is gone: a model that writes "2 °C" must be citing a number the sheet really contains.
 pub fn allowed_numbers(sheet: &FactSheet) -> Vec<f64> {
     let json = serde_json::to_string(sheet).unwrap_or_default();
-    let mut raw = parse_numbers_from_str(&json);
+    let mut raw = parse_numbers_from_json(&json);
     for v in raw.clone() {
         raw.push(v.abs());
         raw.push(v.round());
@@ -386,20 +536,210 @@ pub fn allowed_numbers(sheet: &FactSheet) -> Vec<f64> {
             raw.push((v * 100.0).round());
             raw.push(round1(v * 100.0));
             raw.push((v.abs() * 100.0).round());
+            // a farmer may round -20.5 % down to "20 %" as well as up
+            raw.push((v.abs() * 100.0).floor());
+            raw.push((v.abs() * 100.0).ceil());
         }
     }
-    raw.extend([1.0, 2.0, 3.0]);
     raw
+}
+
+fn number_allowed(allowed: &[f64], u: f64) -> bool {
+    allowed.iter().any(|&a| (u.abs() - a.abs()).abs() <= 0.051)
 }
 
 /// C10 rule: every number in `text` must exist in the fact sheet. Returns `(ok, used numbers)`.
 pub fn verify_numbers_in_text(sheet: &FactSheet, text: &str) -> (bool, Vec<f64>) {
-    let allowed = allowed_numbers(sheet);
-    let used = parse_numbers_from_str(text);
-    let ok = used
-        .iter()
-        .all(|&u| allowed.iter().any(|&a| (u.abs() - a.abs()).abs() <= 0.051));
+    verify_numbers_with(&allowed_numbers(sheet), text)
+}
+
+fn verify_numbers_with(allowed: &[f64], text: &str) -> (bool, Vec<f64>) {
+    let (mut ok, mut used) = (true, Vec::new());
+    for t in number_tokens(text) {
+        match t.values.iter().find(|&&v| number_allowed(allowed, v)) {
+            Some(&v) => used.push(v),
+            None => {
+                ok = false;
+                used.extend(t.values.first().copied());
+            }
+        }
+    }
     (ok, used)
+}
+
+/// Physical unit written right after a number.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unit {
+    Money,
+    Temp,
+    Pct,
+    TPerHa,
+    Mm,
+    Days,
+}
+
+/// Unit named right after (or, for `$`, right before) the number at `[start, end)` of `text`. Lower-case, EN + RO.
+pub fn unit_near(text: &str, start: usize, end: usize) -> Option<Unit> {
+    if text[..start].ends_with(['$', '€']) {
+        return Some(Unit::Money);
+    }
+    let rest = text[end..].trim_start_matches(' ').to_lowercase();
+    let word_end = |n: usize| !rest[n..].starts_with(|c: char| c.is_alphabetic());
+    let starts = |p: &str| rest.starts_with(p);
+    if starts("$") || starts("€") || starts("usd") || starts("eur") || (starts("lei") && word_end(3))
+        || (starts("ron") && word_end(3))
+    {
+        Some(Unit::Money)
+    } else if starts("°") || starts("º") || starts("celsius") || starts("degrees") || starts("grade") {
+        Some(Unit::Temp)
+    } else if starts("%") || starts("percent") || starts("procent") {
+        Some(Unit::Pct)
+    } else if starts("t/ha") || starts("tonnes") || starts("tone") || starts("tons") {
+        Some(Unit::TPerHa)
+    } else if starts("mm") && word_end(2) {
+        Some(Unit::Mm)
+    } else if starts("days") || starts("zile") || starts("day ") {
+        Some(Unit::Days)
+    } else {
+        None
+    }
+}
+
+/// One number of the fact sheet with the path it lives at and the unit it is measured in (`None` = unitless).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Leaf {
+    pub path: String,
+    pub value: f64,
+    pub unit: Option<Unit>,
+}
+
+/// Unit of a numeric JSON field, by key; fractions (`dP`, probabilities) also get a x100 percent reading.
+fn key_unit(key: &str) -> (Option<Unit>, bool) {
+    match key {
+        "meanNet" | "deltaNet" | "cvar95" | "meanAnnual" | "mcSeMean" | "worstModelCvar95"
+        | "deltaCvar95" => (Some(Unit::Money), false),
+        "dT" => (Some(Unit::Temp), false),
+        "carbonTrendPctYr" | "pricePct" => (Some(Unit::Pct), false),
+        "erosionTHaYr" => (Some(Unit::TPerHa), false),
+        "dP" | "pBadYear2035" | "pRuin" | "deltaPRuin" | "topRiskShare" => (None, true),
+        _ => (None, false),
+    }
+}
+
+fn collect_leaves(v: &serde_json::Value, path: &str, key: &str, out: &mut Vec<Leaf>) {
+    use serde_json::Value;
+    match v {
+        Value::Number(n) => {
+            let Some(x) = n.as_f64() else { return };
+            let (unit, frac) = key_unit(key);
+            out.push(Leaf { path: path.to_string(), value: x, unit });
+            if frac {
+                for p in [x * 100.0, (x * 100.0).floor(), (x * 100.0).ceil()] {
+                    out.push(Leaf { path: path.to_string(), value: p, unit: Some(Unit::Pct) });
+                }
+            }
+        }
+        Value::String(s) => {
+            for t in number_tokens(s) {
+                if let Some(&x) = t.values.first() {
+                    out.push(Leaf { path: path.to_string(), value: x, unit: unit_near(s, t.start, t.end) });
+                }
+            }
+        }
+        Value::Array(a) => {
+            for (i, x) in a.iter().enumerate() {
+                collect_leaves(x, &format!("{path}[{i}]"), key, out);
+            }
+        }
+        Value::Object(m) => {
+            for (k, x) in m {
+                let p = if path.is_empty() { k.clone() } else { format!("{path}.{k}") };
+                collect_leaves(x, &p, k, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// Everything needed to ground sentences against one fact sheet, computed once.
+#[derive(Debug, Clone)]
+pub struct Grounding {
+    allowed: Vec<f64>,
+    crops: Vec<&'static str>,
+    leaves: Vec<Leaf>,
+}
+
+/// Why a number in a sentence is not backed by the fact sheet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NumberProblem {
+    /// The value appears nowhere in the sheet.
+    Absent,
+    /// The value exists in the sheet, but not with the unit the sentence gives it (`450 t/ha` for a `$/ha` field).
+    WrongUnit,
+}
+
+impl Grounding {
+    pub fn new(sheet: &FactSheet) -> Self {
+        let json = serde_json::to_value(sheet).unwrap_or_default();
+        let mut leaves = Vec::new();
+        collect_leaves(&json, "", "", &mut leaves);
+        let mut allowed = allowed_numbers(sheet);
+        if sheet.quant.is_some() {
+            // CVaR95 is "the average of the worst 5 % of futures" ("1 in 20"): method constants the prompts use in plain
+            // words, not data, so a farmer-friendly sentence may state them
+            for (v, unit) in [(5.0, Some(Unit::Pct)), (95.0, Some(Unit::Pct)), (20.0, None), (1.0, None)] {
+                leaves.push(Leaf { path: "quant.tail".into(), value: v, unit });
+                allowed.push(v);
+            }
+        }
+        Self {
+            allowed,
+            crops: crops_mentioned(&json.to_string()),
+            leaves,
+        }
+    }
+
+    /// Crops named in `text` that the sheet never mentions.
+    pub fn unverified_crops(&self, text: &str) -> Vec<&'static str> {
+        crops_mentioned(text)
+            .into_iter()
+            .filter(|c| !self.crops.contains(c))
+            .collect()
+    }
+
+    /// Plain C10 check: every number exists somewhere in the sheet (all readings of ambiguous tokens count).
+    pub fn numbers_ok(&self, text: &str) -> bool {
+        verify_numbers_with(&self.allowed, text).0
+    }
+
+    /// Fact-sheet paths that can back `value` written with `unit` (`None` = no unit written: any leaf).
+    pub fn cite_paths(&self, value: f64, unit: Option<Unit>) -> Vec<&str> {
+        self.leaves
+            .iter()
+            .filter(|l| unit.is_none() || l.unit == unit)
+            .filter(|l| {
+                number_allowed(&[l.value, l.value.round()], value)
+                    || (l.value.abs() <= 1.0 && number_allowed(&[(l.value * 100.0).round()], value))
+            })
+            .map(|l| l.path.as_str())
+            .collect()
+    }
+
+    /// Per-number grounding of one sentence: each number must (a) exist in the sheet and (b) when the sentence gives it a
+    /// unit, exist at a path measured in that unit. `None` = grounded.
+    pub fn number_problem(&self, text: &str) -> Option<NumberProblem> {
+        for t in number_tokens(text) {
+            if !t.values.iter().any(|&v| number_allowed(&self.allowed, v)) {
+                return Some(NumberProblem::Absent);
+            }
+            if let Some(u) = unit_near(text, t.start, t.end) {
+                if !t.values.iter().any(|&v| !self.cite_paths(v, Some(u)).is_empty()) {
+                    return Some(NumberProblem::WrongUnit);
+                }
+            }
+        }
+        None
+    }
 }
 
 /// Crop vocabulary (EN + RO, diacritics folded, lower case): canonical id -> spellings a model might use.
@@ -607,5 +947,108 @@ mod crop_tests {
             vec!["wheat", "sugar_beet"]
         );
         assert!(crops_mentioned("peak heat, cornerstone").is_empty());
+    }
+}
+
+#[cfg(test)]
+mod number_tests {
+    use super::*;
+
+    fn vals(s: &str) -> Vec<f64> {
+        parse_numbers_from_str(s)
+    }
+
+    #[test]
+    fn romanian_and_english_number_formats() {
+        assert_eq!(vals("1.234,5 lei"), [1234.5]);
+        assert_eq!(vals("12,5 t/ha"), [12.5]);
+        assert_eq!(vals("3,2%"), [3.2]);
+        assert_eq!(vals("1,234.5"), [1234.5]);
+        assert_eq!(vals("3.5 $/ha"), [3.5]);
+        assert_eq!(vals("-3,5 °C"), [-3.5]);
+        assert_eq!(vals("1.234.567 lei"), [1_234_567.0]);
+        assert_eq!(vals("1,234,567"), [1_234_567.0]);
+        assert_eq!(vals("in 2030, 2035 and 2040"), [2030.0, 2035.0, 2040.0]);
+        assert_eq!(vals("years 4,5,6"), [4.0, 5.0, 6.0]);
+        assert_eq!(vals("2030,2035"), [2030.0, 2035.0]);
+        assert_eq!(vals("ssp 1.2.3"), [1.2, 3.0]);
+        assert_eq!(vals("no digits"), Vec::<f64>::new());
+    }
+
+    #[test]
+    fn lone_three_digit_group_has_both_readings() {
+        let t = number_tokens("avem 1,234 ha");
+        assert_eq!(t.len(), 1);
+        assert_eq!(t[0].values, [1.234, 1234.0]);
+        let t = number_tokens("avem 1.234 ha");
+        assert_eq!(t[0].values, [1.234, 1234.0]);
+        // not a thousands head: only the decimal reading
+        assert_eq!(number_tokens("0,123")[0].values, [0.123]);
+        assert_eq!(number_tokens("1234,567")[0].values, [1234.567]);
+    }
+
+    #[test]
+    fn json_numbers_keep_plain_dot_semantics() {
+        assert_eq!(parse_numbers_from_json("[1,2,3,1234.5,-0.2]"), [1.0, 2.0, 3.0, 1234.5, -0.2]);
+    }
+
+    fn sheet() -> FactSheet {
+        serde_json::from_value(serde_json::json!({
+            "farm": {"name": "Test", "lat": 45.1, "lon": 25.3, "soil": "loam", "climate": "9.1 °C, 600 mm/yr"},
+            "rotation": "maize → soybean",
+            "rule": {"badYear": "net < 300 $/ha", "tolerance": "1 year in 5"},
+            "today": {"badYears": "4/24", "meanNet": 1234.5, "worstYear": 2012},
+            "margin": {"dT": 1.5, "dP": -0.2, "status": "tight", "safeUntil": {"ssp245": "2054", "ssp585": "now"}},
+            "worstYearWhy": ["maize: drought (12 stress days)"],
+            "alternatives": [],
+            "soil": {"score": 55.3, "carbonTrendPctYr": 0.31, "erosionTHaYr": 2.4},
+            "sources": ["NASA POWER"]
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn ro_decimal_formats_verify_against_the_sheet() {
+        let s = sheet();
+        assert!(verify_numbers_in_text(&s, "Venitul mediu este 1.234,5 $/ha.").0);
+        assert!(verify_numbers_in_text(&s, "Mean net is 1,234.5 $/ha.").0);
+        assert!(verify_numbers_in_text(&s, "Marja este 1,5 °C.").0);
+        assert!(!verify_numbers_in_text(&s, "Venitul mediu este 1.534,5 $/ha.").0);
+        // the old implicit 1, 2, 3 no longer pass unless the sheet has them (it has no 3)
+        assert!(!verify_numbers_in_text(&s, "Plant 3 crops.").0);
+    }
+
+    #[test]
+    fn units_are_tied_to_the_field() {
+        let s = sheet();
+        let g = Grounding::new(&s);
+        assert_eq!(g.number_problem("Mean net is 1234.5 $/ha."), None);
+        assert_eq!(g.number_problem("Margin 1.5 °C and 20% less rain."), None);
+        assert_eq!(g.number_problem("Erosion 2.4 t/ha/yr."), None);
+        assert_eq!(g.number_problem("Soil score 55.3."), None);
+        assert_eq!(g.number_problem("Mean net is 1234.5 t/ha."), Some(NumberProblem::WrongUnit));
+        assert_eq!(g.number_problem("Margin 1.5 $/ha."), Some(NumberProblem::WrongUnit));
+        assert_eq!(g.number_problem("Margin 987 °C."), Some(NumberProblem::Absent));
+        assert!(g.cite_paths(1234.5, Some(Unit::Money)).contains(&"today.meanNet"));
+        assert!(g.cite_paths(20.0, Some(Unit::Pct)).contains(&"margin.dP"));
+        assert!(g.cite_paths(600.0, Some(Unit::Mm)).contains(&"farm.climate"));
+    }
+
+    #[test]
+    fn unit_detection() {
+        let at = |s: &str| {
+            let t = &number_tokens(s)[0];
+            unit_near(s, t.start, t.end)
+        };
+        assert_eq!(at("12 $/ha"), Some(Unit::Money));
+        assert_eq!(at("$12"), Some(Unit::Money));
+        assert_eq!(at("12 lei/ha"), Some(Unit::Money));
+        assert_eq!(at("12 °C"), Some(Unit::Temp));
+        assert_eq!(at("12%"), Some(Unit::Pct));
+        assert_eq!(at("12 t/ha"), Some(Unit::TPerHa));
+        assert_eq!(at("12 mm"), Some(Unit::Mm));
+        assert_eq!(at("12 zile"), Some(Unit::Days));
+        assert_eq!(at("12 ani"), None);
+        assert_eq!(at("12 minutes"), None);
     }
 }

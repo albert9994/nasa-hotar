@@ -1,4 +1,5 @@
-//! Hybrid Hotar Score (C12): simulator + risk + rules + data confidence + a bounded LLM adjustment.
+//! Hybrid Hotar Score (C12): simulator + risk + rules + data confidence. The score is fully deterministic; an LLM
+//! may attach a bounded *advisory* note (`ScoreResult::llm`) that is shown next to the score and never changes it.
 
 use crate::quant::{quant_simulate, QuantConfig, QuantResult};
 use crate::rotation::{simulate_resolved, RotationResult};
@@ -22,7 +23,8 @@ pub struct Subscores {
     pub feasibility: i32,
 }
 
-/// Bounded qualitative adjustment proposed by the LLM (C12): `delta` must be within ±10 with a reason.
+/// Bounded qualitative note proposed by the LLM (C12): `delta` must be within ±10 with a reason. It is advisory: it is
+/// reported next to the score but never added to it (the lender-facing 0-100 number is reproducible from the inputs).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LlmAdjustment {
     #[serde(alias = "adjust")]
@@ -74,6 +76,7 @@ pub struct ScoreResult {
     pub base: i32,
     pub rules: Vec<RuleHit>,
     pub excluded_by: Option<String>,
+    /// Advisory note from the model (never changes `score`; the `llm` waterfall step is always 0).
     pub llm: Option<LlmAdjustment>,
     pub waterfall: Vec<(String, i32)>,
     /// Rules that failed to run for this rotation (`"<rule id>: <error>"`); absent when all rules ran.
@@ -177,9 +180,9 @@ pub fn score_from_parts(
         + f64::from(subscores.feasibility) * w("feasibility");
     let base_score = weighted.round().clamp(0.0, 100.0) as i32;
 
+    // the LLM note is advisory: validated and reported, never part of the score
     let llm = llm.map(LlmAdjustment::validated);
-    let llm_delta = llm.as_ref().map_or(0, |l| l.delta);
-    let final_score = (base_score + rules.total_delta + llm_delta).clamp(0, 100);
+    let final_score = (base_score + rules.total_delta).clamp(0, 100);
 
     ScoreResult {
         rotation: crate::rotation_label(rotation),
@@ -194,7 +197,7 @@ pub fn score_from_parts(
         waterfall: vec![
             ("base".to_string(), base_score),
             ("rules".to_string(), rules.total_delta),
-            ("llm".to_string(), llm_delta),
+            ("llm".to_string(), 0),
             ("final".to_string(), final_score),
         ],
         warnings: rules.rule_errors.clone(),
@@ -245,7 +248,8 @@ pub fn scoring_quant_config(paths: usize) -> QuantConfig {
     }
 }
 
-/// C12 score of one rotation (runs today, +2 °C / -20 % rain, the adaptation margin and the rules).
+/// C12 score of one rotation (runs today, +2 °C / -20 % rain, the adaptation margin and the rules). `llm` is attached
+/// as an advisory note and does not move the score.
 pub fn compute_score(
     farm: &PreparedFarm,
     rotation: &[RotationStep],
@@ -307,6 +311,27 @@ mod tests {
         .validated();
         assert_eq!(empty.delta, 0);
         assert!(LlmAdjustment::from_json("not json").is_none());
+    }
+
+    #[test]
+    fn llm_note_is_advisory_and_never_moves_the_score() {
+        let farm = crate::prepare_farm_json(include_str!(
+            "../../../apps/web/public/data/mock/farms/iowa.json"
+        ))
+        .unwrap();
+        let rot = [RotationStep::new("maize", false), RotationStep::new("soybean", false)];
+        let run = |llm| {
+            compute_score(&farm, &rot, &SimOptions::default(), &Weights::default(), &Constraints::default(), llm)
+                .unwrap()
+        };
+        let plain = run(None);
+        let note = LlmAdjustment { delta: 9, reason: "x".into(), confidence: "high".into() };
+        let with = run(Some(note.clone()));
+        assert_eq!(with.score, plain.score);
+        assert_eq!(with.waterfall, plain.waterfall);
+        assert_eq!(with.waterfall[2], ("llm".to_string(), 0));
+        assert_eq!(with.llm, Some(note));
+        assert_eq!(plain.llm, None);
     }
 
     #[test]

@@ -24,6 +24,22 @@ impl RateLimiter {
         Self::new(limit, Duration::from_secs(3600))
     }
 
+    /// Undoes the most recent hit of `key` (the call it reserved failed, so it must not count against the quota).
+    pub fn refund(&self, key: &str) {
+        if let Ok(mut map) = self.hits.lock() {
+            if let Some(q) = map.get_mut(key) {
+                q.pop_back();
+            }
+        }
+    }
+
+    /// Records a hit without checking the limit (a call that is part of an already admitted request, e.g. the judge).
+    pub fn charge(&self, key: &str) {
+        if let Ok(mut map) = self.hits.lock() {
+            map.entry(key.to_string()).or_default().push_back(Instant::now());
+        }
+    }
+
     /// Records a hit. `Err(retry_after_secs)` when the key is over its limit.
     pub fn check(&self, key: &str) -> Result<(), u64> {
         let now = Instant::now();
@@ -65,5 +81,16 @@ mod tests {
         assert!(r.check("a").is_ok());
         assert!(r.check("a").is_err());
         assert!(r.check("b").is_ok());
+    }
+
+    #[test]
+    fn refund_and_charge_adjust_the_quota() {
+        let r = RateLimiter::per_hour(1);
+        assert!(r.check("a").is_ok());
+        r.refund("a");
+        assert!(r.check("a").is_ok(), "a failed call is not charged");
+        r.refund("zzz"); // unknown key: no-op
+        r.charge("b");
+        assert!(r.check("b").is_err(), "an extra call counts");
     }
 }

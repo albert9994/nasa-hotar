@@ -152,7 +152,7 @@ export function ScoreCard() {
           {score.rules.map((r) => (
             <li key={r.id}><span className={cn("num", r.delta >= 0 ? "text-ok" : "text-danger")}>{r.delta > 0 ? "+" : "−"}{Math.abs(r.delta)}</span> {ruleText(t, reasons, r)}</li>
           ))}
-          {score.llm ? <li><span className="num">{score.llm.delta > 0 ? "+" : "−"}{Math.abs(score.llm.delta)}</span> {t("explain.llm_adjust")}: {score.llm.reason}</li> : null}
+          {score.llm ? <li>{t("explain.llm_adjust")}: {score.llm.reason}</li> : null}
         </ul>
         <p className="mt-2 text-[11px] text-fg-muted">
           {source === "server" ? t("explain.score_from_server") : source === "engine" ? t("explain.score_from_engine") : t("explain.score_from_client")}. {source === "client" && <>{t("explain.score_weights")} </>}{t("explain.score_note")}

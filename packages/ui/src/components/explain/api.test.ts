@@ -17,3 +17,14 @@ describe("parseDone", () => {
     expect(new RateLimitError().name).toBe("RateLimitError");
   });
 });
+
+describe("embedded server token", () => {
+  it("is sent as X-Hotar-Token once set and dropped when cleared", async () => {
+    const { apiAuthHeaders, setApiToken } = await import("@/lib/platform/api-url");
+    expect(apiAuthHeaders()).toEqual({});
+    setApiToken("  abc123 ");
+    expect(apiAuthHeaders()).toEqual({ "X-Hotar-Token": "abc123" });
+    setApiToken(null);
+    expect(apiAuthHeaders()).toEqual({});
+  });
+});
