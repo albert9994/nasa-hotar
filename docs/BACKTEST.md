@@ -9,9 +9,14 @@ scripts/bench-repro.sh            # re-run hotar-bench --json and diff numerical
 scripts/bench-repro.sh --update   # regenerate docs/backtest.json and docs/BACKTEST.tables.md
 ```
 
-Provenance of the committed numbers (`backtest.json` -> `provenance`): data version `2188e1fab0a6bc99`, manifest sha256
-`689efcb52d3d4165...`, produced at git `91780befe6dc` (every re-run stamps its exact commit;
+Provenance of the committed numbers (`backtest.json` -> `provenance`): data version `b56f5bd79868e418`, manifest sha256
+`883a62627468ffe4...`, produced at git `7f935b1d7a68` (every re-run stamps its exact commit;
 `scripts/bench-repro.sh` checks the numbers reproduce).
+
+**47 regions.** The same models on all 41 Romanian counties plus the six (4795 county-years, `hotar-bench --all`):
+[`backtest_all.json`](backtest_all.json), [`BACKTEST_ALL.tables.md`](BACKTEST_ALL.tables.md), summary and the
+experiments behind them (ENSO/NAO/IOD analog weighting = the `hotar-hybrid-climate` row, TTM prices, SEAS5) in
+[`EXPERIMENTS.md`](EXPERIMENTS.md).
 
 ## What this does and does not measure
 
