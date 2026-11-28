@@ -46,6 +46,30 @@ Weekly during the season is enough (NASA POWER's near-real-time feed lags about 
 are added to `validation/`, the same three steps move every region on by a year. Once a year, when the World Bank
 publishes the new annual prices, re-run `python -m pipeline.quant.calibrate` too.
 
+## Where the app uses it
+
+The outlook is not only a tab. The same region file (`lib/data/use-outlook.ts`) feeds:
+
+* **the field simulator itself**: a field the farmer draws gets a live NASA POWER + SoilGrids pack that was never
+  checked against real harvests. On first load (`lib/data/calibrate.ts`) the nearest outlook region's official yields
+  are replayed on the field's own weather with the engine's `validate`, and each crop's yield level (`meta.calib`) and
+  year-to-year spread (`meta.yieldVar`) are set with the same formulas as `examples/calibrate_yields.rs`
+  (recent ten official years, log-ratio shrunk by n/(n+5), 0.5..2.0). The calibrated pack is cached with
+  `meta.calibFrom`, so income, bad years, margins and rotation picks all sit on the county's real yield level;
+* **the farmer's usual yields** ("Edit field"): usual / county normal per crop multiplies `calib` for that field and
+  scales every outlook number, so "county average" becomes "this field";
+* **"Next season on this field"** (overview card and every rotation card): the next crop from the field's real past
+  crops (`lib/data/next-crop.ts`, which also checks the rotation break rules against those years), its planning range,
+  and the money left after that crop's costs at next year's expected price;
+* **"What needs attention"**: a season tracking below normal, a rotation-rule break next season, and a next crop that
+  would lose money at the expected price;
+* **the advisor and its template**: `outlook` and `nextSeason` blocks in the fact sheet (`hotar_core::explain`), so the
+  LLM can talk about them and every number in its answer is still checked against the sheet;
+* **the farm report**: a "next season" column per field.
+
+One word, one meaning: a *bad year* is a year that loses money (the farmer's tolerance); a *poor harvest* is a harvest
+under 85 % of a normal one (the outlook). Money on the outlook is shown after the crop's costs, like everywhere else.
+
 ## Limits
 
 * Mid-season estimates exist only from the crop's cutoff day (14 June for winter crops, 24 July for summer crops), the

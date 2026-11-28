@@ -6,6 +6,7 @@ import { common, crops, glossary, units } from "./common";
 import { explain } from "./explain";
 import { farm } from "./farm";
 import { inputs } from "./inputs";
+import { kit } from "./kit";
 import { mapTool, textures } from "./mapTool";
 import { mobile } from "./mobile";
 import { onboarding } from "./onboarding";
@@ -40,4 +41,5 @@ export const MESSAGES: Record<string, Dict> = {
   assistant,
   mobile,
   outlook,
+  kit,
 };

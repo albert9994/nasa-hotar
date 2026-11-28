@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, MapPin, Plus, Trash2 } from "lucide-react";
 import { useT, useCurrency, FX, useLocale, LOCALES, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { FARM_CROPS, EQUIPMENT, DEFAULT_PROFILE, demoFarm, newField, useFarm, type Field, type Place, type Profile } from "@/lib/store/farm";
+import { FARM_CROPS, EQUIPMENT, DEFAULT_PROFILE, demoFarm, deriveRotation, newField, useFarm, type Field, type Place, type Profile } from "@/lib/store/farm";
+import { CropBadge, CropTimeline, EquipmentIcon, RotationChain } from "@/components/crops/crop-kit";
 import type { CropId, Equipment } from "@/lib/engine/types";
 import { FieldPicker } from "./field-map";
 import { LandPicker } from "@/components/landpick/land-picker";
@@ -28,16 +29,6 @@ function Chip({ active, children, onClick }: { active: boolean; children: React.
       className={cn("rounded-full border px-3 py-1.5 text-sm transition-colors", active ? "border-primary bg-primary-soft text-primary" : "border-line-strong bg-surface text-fg-muted hover:bg-surface-2")}>
       {children}
     </button>
-  );
-}
-
-function CropSelect({ value, onChange, allowUnknown, label }: { value: CropId | null; onChange: (c: CropId | null) => void; allowUnknown?: boolean; label: string }) {
-  const t = useT();
-  return (
-    <select aria-label={label} className={cn(inputCls, "w-full")} value={value ?? ""} onChange={(e) => onChange((e.target.value || null) as CropId | null)}>
-      {allowUnknown && <option value="">{t("onboarding.unknown")}</option>}
-      {FARM_CROPS.map((c) => <option key={c} value={c}>{t(`crops.${c}`)}</option>)}
-    </select>
   );
 }
 
@@ -180,21 +171,13 @@ export function Onboarding() {
         {step === 3 && (
           <div className="mx-auto max-w-3xl px-6 py-8">
             <h1 className="display text-3xl">{t("onboarding.cropsTitle")}</h1>
-            <p className="mt-2 text-sm text-fg-muted">{t("onboarding.cropsBody")}</p>
+            <p className="mt-2 text-sm text-fg-muted">{t("kit.crops_body")}</p>
             <div className="mt-6 flex flex-col gap-4">
               {draft.fields.map((f) => (
-                <div key={f.id} className="rounded-[var(--radius)] border border-line bg-surface p-4">
-                  <div className="flex items-baseline justify-between"><h2 className="font-semibold">{f.name}</h2><span className="num text-xs text-fg-muted">{f.areaHa} ha</span></div>
-                  <div className="mt-3 grid grid-cols-4 gap-3">
-                    {[0, 1, 2].map((i) => (
-                      <label key={i} className="flex flex-col gap-1 text-xs font-medium text-fg-muted">{i === 2 ? t("onboarding.lastYear") : t("onboarding.yearsAgo", { n: 3 - i })}
-                        <CropSelect allowUnknown label={`${f.name} ${i}`} value={f.history[i]} onChange={(c) => setField(f.id, { history: f.history.map((h, j) => (j === i ? c : h)) })} />
-                      </label>
-                    ))}
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-primary">{t("onboarding.thisYear")}
-                      <CropSelect label={`${f.name} now`} value={f.crop} onChange={(c) => setField(f.id, { crop: c ?? "maize" })} />
-                    </label>
-                  </div>
+                <div key={f.id} className="rounded-[var(--radius)] border border-line bg-surface p-4 shadow-[var(--shadow)]">
+                  <div className="mb-3 flex items-baseline justify-between"><h2 className="font-semibold">{f.name}</h2><span className="num text-xs text-fg-muted">{f.areaHa} ha</span></div>
+                  <CropTimeline idPrefix={f.id} history={f.history} crop={f.crop} onChange={(p) => setField(f.id, p)} />
+                  <p className="mt-3 flex items-center gap-2 text-xs text-fg-muted">{t("kit.rotation_from_history")} <RotationChain rotation={deriveRotation(f.history, f.crop)} size={32} showNames /></p>
                 </div>
               ))}
             </div>
@@ -249,13 +232,13 @@ function ProfileStep({ profile, onChange, currency }: { profile: Profile; onChan
       </label>
       <fieldset className="mt-6"><legend className="mb-2 text-sm font-medium">{t("onboarding.equipment")}</legend>
         <div className="flex flex-wrap gap-2">
-          {EQUIPMENT.map((e: Equipment) => <Chip key={e} active={profile.equipment.includes(e)} onClick={() => onChange({ equipment: toggle(profile.equipment, e) })}>{t(`onboarding.eq_${e}`)}</Chip>)}
+          {EQUIPMENT.map((e: Equipment) => <Chip key={e} active={profile.equipment.includes(e)} onClick={() => onChange({ equipment: toggle(profile.equipment, e) })}><span className="flex items-center gap-2"><EquipmentIcon id={e} />{t(`onboarding.eq_${e}`)}</span></Chip>)}
         </div>
         <p className="mt-2 text-xs text-fg-muted">{t("onboarding.equipmentNone")}</p>
       </fieldset>
       <fieldset className="mt-6"><legend className="mb-2 text-sm font-medium">{t("onboarding.sellable")}</legend>
         <div className="flex flex-wrap gap-2">
-          {FARM_CROPS.filter((c) => c !== "fallow").map((c) => <Chip key={c} active={profile.sellable.includes(c)} onClick={() => onChange({ sellable: toggle(profile.sellable, c) })}>{t(`crops.${c}`)}</Chip>)}
+          {FARM_CROPS.filter((c) => c !== "fallow").map((c) => <Chip key={c} active={profile.sellable.includes(c)} onClick={() => onChange({ sellable: toggle(profile.sellable, c) })}><span className="flex items-center gap-2"><CropBadge crop={c} size={24} />{t(`crops.${c}`)}</span></Chip>)}
         </div>
         <p className="mt-2 text-xs text-fg-muted">{t("onboarding.sellableNone")}</p>
       </fieldset>

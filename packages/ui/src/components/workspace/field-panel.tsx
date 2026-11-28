@@ -1,11 +1,14 @@
 "use client";
 // Right-hand panel with the analysis of the selected field. Slides over the map; can be widened for the heavy charts.
-import { FileDown, Maximize2, MessageCircle, Minimize2, X } from "lucide-react";
+import { FileDown, Maximize2, MessageCircle, Minimize2, Pencil, X } from "lucide-react";
+import { useState } from "react";
+import { RotationChain } from "@/components/crops/crop-kit";
 import { useLocale, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import type { Field, Profile } from "@/lib/store/farm";
 import { Analysis } from "./analysis";
 import { RiskBadge } from "./fields-card";
+import { EditFieldDialog } from "./edit-field-dialog";
 import { useView } from "./view";
 
 const iconBtn = "grid size-8 place-items-center rounded-lg text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg";
@@ -17,6 +20,7 @@ export function FieldPanel({ field, profile, wide, onWide, onClose, onReport, re
   const locale = useLocale((s) => s.locale);
   const setView = useView((s) => s.setView);
   const ha = field.areaHa.toLocaleString(locale === "ro" ? "ro-RO" : "en-US", { maximumFractionDigits: 1 });
+  const [editing, setEditing] = useState(false);
 
   return (
     <aside aria-label={field.name}
@@ -27,9 +31,16 @@ export function FieldPanel({ field, profile, wide, onWide, onClose, onReport, re
             <h2 className="truncate text-lg font-semibold tracking-tight">{field.name}</h2>
             <RiskBadge id={field.id} />
           </div>
-          <p className="truncate text-xs text-fg-muted"><span className="num">{ha} ha</span> · {field.rotation.map((c) => t(`crops.${c}`)).join(" → ")}</p>
+          <p className="mt-1 flex min-w-0 items-center gap-2 text-xs text-fg-muted">
+            <span className="num shrink-0">{ha} ha</span>
+            <RotationChain rotation={field.rotation.map((crop, i) => ({ crop, cover: !!field.covers?.[i] }))} size={22} />
+          </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <button type="button" onClick={() => setEditing(true)}
+            className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg">
+            <Pencil className="size-3.5" aria-hidden />{t("kit.edit_field")}
+          </button>
           <button type="button" onClick={() => setView("assistant")}
             className="flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg">
             <MessageCircle className="size-3.5" aria-hidden />{t("workspace.askAssistant")}
@@ -51,6 +62,7 @@ export function FieldPanel({ field, profile, wide, onWide, onClose, onReport, re
       <div className="@container min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8">
         <Analysis field={field} profile={profile} />
       </div>
+      {editing && <EditFieldDialog field={field} onClose={() => setEditing(false)} />}
     </aside>
   );
 }

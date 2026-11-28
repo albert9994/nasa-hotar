@@ -12,6 +12,9 @@ import { use2050 } from "@/components/hero/hero-card";
 import { useF, useNames } from "./hooks";
 import { fitCheck, pickKey, riskOf, rotationCost, type Risk } from "./numbers";
 import { Panel, Skeleton, Spinner } from "./ui";
+import { NextSeasonRow } from "./next-season";
+import { RotationChain } from "@/components/crops/crop-kit";
+import { saveRotationToField } from "@/lib/store/field-context";
 
 const RISK_CLS: Record<Risk, string> = { safe: "text-ok", tight: "text-warn", over: "text-danger" };
 
@@ -63,7 +66,7 @@ function RotationCard({ c, baseMean, onAdopt, adopted }: { c: CardData; baseMean
     <article className={cn("flex min-w-0 flex-col rounded-[var(--radius)] border bg-surface p-4 shadow-[var(--shadow)]", c.current ? "border-primary/40" : "border-line")} aria-label={c.title}>
       <header>
         <h3 className="text-base font-semibold">{c.title}</h3>
-        <p className="mt-0.5 text-sm text-fg">{names.rotation(c.rot)}</p>
+        <RotationChain rotation={c.rot} size={28} className="mt-2" label={names.rotation(c.rot)} />
         {c.why && <p className="mt-1 text-xs text-fg-muted">{c.why}</p>}
       </header>
       <dl className="mt-3 flex-1">
@@ -76,6 +79,7 @@ function RotationCard({ c, baseMean, onAdopt, adopted }: { c: CardData; baseMean
         <Metric label={t("analysis.m_water")} value={`${f.num(c.base.waterUse)} ${t("analysis.u_mm")}`} />
         <Metric label={t("analysis.m_cost")} value={f.moneyPerHa(cost)} />
       </dl>
+      <NextSeasonRow rot={c.rot} />
       <ul className="mt-3 space-y-1 text-xs">
         <li className={cn("flex items-center gap-1.5", fit.fitsBudget ? "text-ok" : "text-danger")}><Wallet className="size-3.5" aria-hidden />{fit.fitsBudget ? t("analysis.fits_budget") : t("analysis.over_budget")}</li>
         <li className={cn("flex items-center gap-1.5", fit.missing.length ? "text-warn" : "text-ok")}><Package className="size-3.5" aria-hidden />
@@ -117,7 +121,7 @@ export function RotationsTab() {
         ) : (
           <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @6xl:grid-cols-4">
             {cards.map((c) => (
-              <RotationCard key={c.id} c={c} baseMean={base.meanNet} adopted={same(c.rot, rotation)} onAdopt={() => setRotation(c.rot)} />
+              <RotationCard key={c.id} c={c} baseMean={base.meanNet} adopted={same(c.rot, rotation)} onAdopt={() => { setRotation(c.rot); void saveRotationToField(c.rot); }} />
             ))}
           </div>
         )}

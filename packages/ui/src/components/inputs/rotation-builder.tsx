@@ -6,6 +6,7 @@ import { CROPS, type CropId, type Rotation } from "@/lib/engine";
 import { useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store/app";
 import { inputCls } from "./parts";
+import { CropBadge, RotationChain } from "@/components/crops/crop-kit";
 
 const IDS = Object.keys(CROPS) as CropId[];
 const MAX = 4;
@@ -20,11 +21,13 @@ export function RotationBuilder() {
   const label = rotation.length ? names.rotation(rotation) : t("inputs.no_crops");
   return (
     <div className="flex flex-col gap-3" data-tour="rotation-builder">
-      <p className="text-sm" aria-live="polite">{rotation.length > 1 ? t("inputs.plan_repeating") : t("inputs.plan_single")} <span className="font-medium">{label}</span></p>
+      <p className="text-sm" aria-live="polite">{rotation.length > 1 ? t("inputs.plan_repeating") : t("inputs.plan_single")} <span className="sr-only">{label}</span></p>
+      {rotation.length > 0 && <RotationChain rotation={rotation} size={30} label={label} />}
       <ul className="flex flex-col gap-2">
         {rotation.map((s, i) => (
           <li key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface-2 p-2">
-            <span className="num w-16 text-xs text-fg-muted">{t("inputs.year_n", { n: i + 1 })}</span>
+            <span className="num w-14 text-xs text-fg-muted">{t("inputs.year_n", { n: i + 1 })}</span>
+            <CropBadge crop={s.crop} size={32} />
             <select aria-label={t("inputs.crop_for_year", { n: i + 1 })} value={s.crop} onChange={(e) => set(i, { crop: e.target.value as CropId })} className={`${inputCls} flex-1 basis-28`}>
               {IDS.map((c) => <option key={c} value={c}>{names.crop(c)}</option>)}
             </select>

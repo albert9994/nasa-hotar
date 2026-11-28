@@ -21,6 +21,12 @@ export interface Field {
   history: (CropId | null)[];
   /** The rotation the analysis starts from (derived from history + crop, editable later). */
   rotation: CropId[];
+  /** Rye cover crop after each rotation step (same length as `rotation`); absent = none. */
+  covers?: boolean[];
+  /** The farmer's usual yields, t/ha, by crop (optional). */
+  myYields?: Partial<Record<CropId, number>>;
+  /** usual yield / county normal per crop: scales the calibrated simulator to this field (lib/data/calibrate.ts). */
+  yieldFactor?: Partial<Record<CropId, number>>;
   /** Bundled demo data pack id (e.g. "baragan"); otherwise a live pack is built from the centroid. */
   packId?: string;
 }

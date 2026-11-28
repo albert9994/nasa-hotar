@@ -26,7 +26,14 @@ export interface FarmMeta {
   calib?: Partial<Record<CropId, number>>; sources?: Record<string, string>;
   /** Quant-engine variance calibration of simulated yield anomalies per crop (observed / simulated variability). */
   yieldVar?: Partial<Record<CropId, number>>;
+  /** App-side provenance of `calib` on live packs (lib/data/calibrate.ts); null = no region near enough. Ignored by the engine. */
+  calibFrom?: CalibSource | null;
+  /** County normal yield per crop at the calibration region's last official year, t/ha. Ignored by the engine. */
+  countyNormal?: CountyNormal;
 }
+/** Where a live pack's yield calibration came from. */
+export interface CalibSource { region: string; name: string; nameRo?: string; km: number; crops: number; from: number; to: number }
+export type CountyNormal = Partial<Record<CropId, number>>;
 export interface WeatherYear {
   tmax: number[]; tmin: number[]; prcp: number[];
   gwet?: number[]; rad?: number[]; rh?: number[]; wind?: number[];
@@ -299,6 +306,13 @@ export interface FactSheet {
     /** engine v2: mean, its Monte-Carlo SE, main bad-year driver and its share, worst CMIP6 model and its CVaR95 */
     meanAnnual?: number; mcSeMean?: number; topRiskDriver?: RiskChannelId; topRiskShare?: number;
     worstClimateModel?: string; worstModelCvar95?: number;
+  };
+  /** This season's harvest of the crop in the ground (benchmarked harvest outlook, attached by the app). */
+  outlook?: { crop: string; region: string; year: number; seasonTHa: number; normalTHa: number; poorHarvestChance: number };
+  /** Next season on this field: crop to sow, rotation-rule warnings, planning range (t/ha) and net after costs ($/ha). */
+  nextSeason?: {
+    year: number; crop: string; rotationCrop: string; warnings: string[];
+    planTHa?: number; planLowTHa?: number; planHighTHa?: number; netUsdHa?: number; netLowUsdHa?: number; netHighUsdHa?: number;
   };
   sources: string[];
 }

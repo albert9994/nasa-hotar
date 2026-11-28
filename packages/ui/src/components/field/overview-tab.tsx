@@ -4,6 +4,7 @@ import { YearlyChart } from "@/components/hero/yearly-chart";
 import { AlertsPanel } from "@/components/alerts/alerts-panel";
 import { useFarmAlertCtx } from "@/components/alerts/use-farm-alerts";
 import { AttentionList } from "./attention-list";
+import { NextSeasonCard } from "./next-season";
 
 export function OverviewTab() {
   const ctx = useFarmAlertCtx();
@@ -18,7 +19,7 @@ export function OverviewTab() {
           </section>
         )}
       </div>
-      <div className="min-w-0"><YearlyChart /></div>
+      <div className="flex min-w-0 flex-col gap-4"><NextSeasonCard /><YearlyChart /></div>
     </div>
   );
 }

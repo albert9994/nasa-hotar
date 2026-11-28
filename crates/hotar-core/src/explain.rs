@@ -124,6 +124,45 @@ pub struct FactQuant {
     pub worst_model_cvar95: Option<f64>,
 }
 
+/// This season's harvest for the crop in the ground, from the benchmarked harvest outlook of the nearest region with
+/// official yields (computed by `hotar-outlook`, attached to the sheet by the app; scaled to the farmer's usual yield).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FactOutlook {
+    pub crop: String,
+    pub region: String,
+    pub year: i32,
+    pub season_t_ha: f64,
+    pub normal_t_ha: f64,
+    /// probability of a harvest under 85 % of normal (fraction)
+    pub poor_harvest_chance: f64,
+}
+
+/// Next season on this field: the crop to sow from the field's real past crops and its rotation, rotation-rule
+/// warnings, and the planning range (t/ha) and money after costs ($/ha) at next year's expected price.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FactNextSeason {
+    pub year: i32,
+    pub crop: String,
+    /// what the rotation alone would sow (differs from `crop` when that breaks a rotation rule on this field)
+    pub rotation_crop: String,
+    #[serde(default)]
+    pub warnings: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan_t_ha: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan_low_t_ha: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan_high_t_ha: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub net_usd_ha: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub net_low_usd_ha: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub net_high_usd_ha: Option<f64>,
+}
+
 /// C10 `FactSheet`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -143,6 +182,10 @@ pub struct FactSheet {
     pub market: Option<FactMarket>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quant: Option<FactQuant>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub outlook: Option<FactOutlook>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub next_season: Option<FactNextSeason>,
     pub sources: Vec<String>,
 }
 
@@ -336,6 +379,8 @@ pub fn build_fact_sheet(
             bad_years_under_shock: format!("{}/{}", shocked.fails, n_years),
         }),
         quant,
+        outlook: None,
+        next_season: None,
         sources: ["NASA POWER", "SoilGrids", "MODIS NDVI", "NEX-GDDP-CMIP6"]
             .map(String::from)
             .to_vec(),
@@ -626,11 +671,15 @@ pub struct Leaf {
 fn key_unit(key: &str) -> (Option<Unit>, bool) {
     match key {
         "meanNet" | "deltaNet" | "cvar95" | "meanAnnual" | "mcSeMean" | "worstModelCvar95"
-        | "deltaCvar95" => (Some(Unit::Money), false),
+        | "deltaCvar95" | "netUsdHa" | "netLowUsdHa" | "netHighUsdHa" => (Some(Unit::Money), false),
         "dT" => (Some(Unit::Temp), false),
         "carbonTrendPctYr" | "pricePct" => (Some(Unit::Pct), false),
-        "erosionTHaYr" => (Some(Unit::TPerHa), false),
-        "dP" | "pBadYear2035" | "pRuin" | "deltaPRuin" | "topRiskShare" => (None, true),
+        "erosionTHaYr" | "seasonTHa" | "normalTHa" | "planTHa" | "planLowTHa" | "planHighTHa" => {
+            (Some(Unit::TPerHa), false)
+        }
+        "dP" | "pBadYear2035" | "pRuin" | "deltaPRuin" | "topRiskShare" | "poorHarvestChance" => {
+            (None, true)
+        }
         _ => (None, false),
     }
 }
@@ -860,6 +909,47 @@ pub fn unverified_crops(sheet: &FactSheet, text: &str) -> Vec<&'static str> {
 }
 
 /// Deterministic fallback explanation (`"ro"` / `"en"`; modes `short`, `plan`, `chat`).
+/// "This season / next season" sentences of the template (empty without an outlook or next-season block).
+fn season_lines(sheet: &FactSheet, ro: bool) -> String {
+    let mut out = String::new();
+    if let Some(o) = &sheet.outlook {
+        out += &if ro {
+            format!(
+                "Sezonul {}: {} în {} cam {:.1} t/ha, față de {:.1} t/ha într-un an normal. ",
+                o.year, o.crop, o.region, o.season_t_ha, o.normal_t_ha
+            )
+        } else {
+            format!(
+                "Season {}: {} in {} at about {:.1} t/ha against {:.1} t/ha in a normal year. ",
+                o.year, o.crop, o.region, o.season_t_ha, o.normal_t_ha
+            )
+        };
+    }
+    if let Some(n) = &sheet.next_season {
+        out += &if ro {
+            format!("Sezonul viitor ({}): {} pe această parcelă", n.year, n.crop)
+        } else {
+            format!("Next season ({}): {} on this field", n.year, n.crop)
+        };
+        if let (Some(p), Some(lo), Some(hi)) = (n.plan_t_ha, n.plan_low_t_ha, n.plan_high_t_ha) {
+            out += &format!(", {p:.1} t/ha ({lo:.1}-{hi:.1})");
+        }
+        if let Some(v) = n.net_usd_ha {
+            out += &if ro {
+                format!(", cam {v:.0} $/ha după costuri")
+            } else {
+                format!(", about {v:.0} $/ha after costs")
+            };
+        }
+        out += ". ";
+        if !n.warnings.is_empty() {
+            out += &n.warnings.join(" ");
+            out += " ";
+        }
+    }
+    out
+}
+
 pub fn render_template_explanation(
     sheet: &FactSheet,
     lang: &str,
@@ -940,6 +1030,7 @@ pub fn render_template_explanation(
         Some(d) if !extra.is_empty() => format!("{extra}{d}"),
         _ => extra,
     };
+    let season = season_lines(sheet, ro);
     let prefix = match question {
         Some(q) if !q.trim().is_empty() => {
             if ro {
@@ -953,7 +1044,7 @@ pub fn render_template_explanation(
     let long = mode.eq_ignore_ascii_case("plan");
     if ro {
         format!(
-            "{prefix}Pentru {} ({:.2}, {:.2}), rotația {} are {} ani proști (venit mediu {:.1} $/ha, cel mai greu an {} din cauza: {}), marjă {:.1} °C ({:.1}% ploaie). Sol: scor {:.1} ({:+.2}%/an carbon, {:.2} t/ha/an eroziune). {} {} Acesta este un instrument de planificare (planning aid, not a guarantee).",
+            "{prefix}Pentru {} ({:.2}, {:.2}), rotația {} are {} ani proști (venit mediu {:.1} $/ha, cel mai greu an {} din cauza: {}), marjă {:.1} °C ({:.1}% ploaie). Sol: scor {:.1} ({:+.2}%/an carbon, {:.2} t/ha/an eroziune). {season}{} {} Acesta este un instrument de planificare (planning aid, not a guarantee).",
             sheet.farm.name, sheet.farm.lat, sheet.farm.lon, sheet.rotation, sheet.today.bad_years,
             sheet.today.mean_net, sheet.today.worst_year, why, sheet.margin.d_t, rain,
             sheet.soil.score, sheet.soil.carbon_trend_pct_yr, sheet.soil.erosion_t_ha_yr, alt,
@@ -961,7 +1052,7 @@ pub fn render_template_explanation(
         )
     } else {
         format!(
-            "{prefix}For {} ({:.2}, {:.2}), rotation {} has {} bad years (mean net {:.1} $/ha, worst year {} due to: {}) and an adaptation margin of {:.1} °C ({:.1}% rain). Soil: score {:.1} ({:+.2}%/yr carbon, {:.2} t/ha/yr erosion). {} {} This is a planning aid, not a guarantee.",
+            "{prefix}For {} ({:.2}, {:.2}), rotation {} has {} bad years (mean net {:.1} $/ha, worst year {} due to: {}) and an adaptation margin of {:.1} °C ({:.1}% rain). Soil: score {:.1} ({:+.2}%/yr carbon, {:.2} t/ha/yr erosion). {season}{} {} This is a planning aid, not a guarantee.",
             sheet.farm.name, sheet.farm.lat, sheet.farm.lon, sheet.rotation, sheet.today.bad_years,
             sheet.today.mean_net, sheet.today.worst_year, why, sheet.margin.d_t, rain,
             sheet.soil.score, sheet.soil.carbon_trend_pct_yr, sheet.soil.erosion_t_ha_yr, alt,
@@ -1057,6 +1148,28 @@ mod number_tests {
         assert!(!verify_numbers_in_text(&s, "Venitul mediu este 1.534,5 $/ha.").0);
         // the old implicit 1, 2, 3 no longer pass unless the sheet has them (it has no 3)
         assert!(!verify_numbers_in_text(&s, "Plant 3 crops.").0);
+    }
+
+    #[test]
+    fn season_and_next_season_reach_the_template_and_verify() {
+        let mut v = serde_json::to_value(sheet()).unwrap();
+        v["outlook"] = serde_json::json!({"crop": "winter wheat", "region": "Ialomita", "year": 2026,
+            "seasonTHa": 5.42, "normalTHa": 4.9, "poorHarvestChance": 0.13});
+        v["nextSeason"] = serde_json::json!({"year": 2027, "crop": "sunflower", "rotationCrop": "sunflower",
+            "warnings": [], "planTHa": 2.1, "planLowTHa": 1.4, "planHighTHa": 2.8, "netUsdHa": 437.0});
+        let s: FactSheet = serde_json::from_value(v).unwrap();
+        let text = render_template_explanation(&s, "en", "short", None);
+        assert!(text.contains("Next season (2027): sunflower on this field, 2.1 t/ha (1.4-2.8), about 437 $/ha after costs."), "{text}");
+        assert!(text.contains("5.4 t/ha"), "{text}");
+        assert!(verify_numbers_in_text(&s, &text).0, "{text}");
+        let g = Grounding::new(&s);
+        assert_eq!(g.number_problem("Plan with 2.1 t/ha next year."), None);
+        assert_eq!(g.number_problem("It leaves 437 $/ha after costs."), None);
+        assert_eq!(g.number_problem("A poor harvest has a 13% chance."), None);
+        // sheets without the new blocks still serialise without them
+        assert!(!serde_json::to_string(&sheet())
+            .unwrap()
+            .contains("nextSeason"));
     }
 
     #[test]

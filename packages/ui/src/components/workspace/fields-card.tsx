@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useLocale, useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useFarm } from "@/lib/store/farm";
+import { RotationChain } from "@/components/crops/crop-kit";
 import { useRisk } from "./risk";
 
 const DOT = { safe: "bg-ok", tight: "bg-warn", over: "bg-heat" } as const;
@@ -61,8 +62,9 @@ export function FieldsCard({ onAdd }: { onAdd(): void }) {
                   <span className="truncate text-sm font-medium">{f.name}</span>
                   <RiskBadge id={f.id} />
                 </span>
-                <span className="truncate pr-6 text-xs text-fg-muted">
-                  <span className="num">{nf(f.areaHa)} ha</span> · {f.rotation.map((c) => t(`crops.${c}`)).join(" → ")}
+                <span className="flex items-center gap-2 pr-6 text-xs text-fg-muted">
+                  <span className="num shrink-0">{nf(f.areaHa)} ha</span>
+                  <RotationChain rotation={f.rotation.map((crop, i) => ({ crop, cover: !!f.covers?.[i] }))} size={20} />
                 </span>
               </button>
               <button type="button" aria-label={t("workspace.deleteField")} title={t("workspace.deleteField")}

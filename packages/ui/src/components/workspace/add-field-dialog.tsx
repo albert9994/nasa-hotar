@@ -10,6 +10,7 @@ import { LandPicker } from "@/components/landpick/land-picker";
 import { landPolygon, polygonRing, type Land } from "@/lib/geo/land";
 import { FARM_CROPS, newField, useFarm } from "@/lib/store/farm";
 import type { CropId } from "@/lib/engine/types";
+import { CropTimeline } from "@/components/crops/crop-kit";
 
 export const fieldInputCls = "h-10 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 text-sm text-fg outline-none transition-colors hover:border-fg-subtle focus:border-primary focus:ring-3 focus:ring-primary/15";
 
@@ -57,7 +58,7 @@ export function AddFieldDialog({ onClose }: { onClose: () => void }) {
         <div className="relative min-w-0 flex-1">
           <LandPicker land={land} onLandChange={setLand} existing={existing} initialView={{ lat: first.lat, lon: first.lon, zoom: 14 }} />
         </div>
-        <div className="flex w-[340px] shrink-0 flex-col border-l border-line">
+        <div className="flex w-[400px] shrink-0 flex-col border-l border-line">
           <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
             <div>
               <h2 className="text-lg font-semibold tracking-tight">{t("workspace.addFieldTitle")}</h2>
@@ -75,18 +76,10 @@ export function AddFieldDialog({ onClose }: { onClose: () => void }) {
             <label className="flex flex-col gap-1.5 text-sm font-medium">{t("onboarding.fieldName")}
               <input className={cn(fieldInputCls, "font-normal")} value={name} onChange={(e) => setName(e.target.value)} />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium">{t("workspace.cropNow")}
-              <CropSelect className="font-normal" label={t("workspace.cropNow")} value={crop} onChange={(c) => setCrop(c ?? "maize")} />
-            </label>
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 text-sm font-medium">{t("onboarding.cropsTitle")}</legend>
-              {[2, 1, 0].map((i) => (
-                <label key={i} className="grid grid-cols-[96px_1fr] items-center gap-2 text-xs text-fg-muted">
-                  {i === 2 ? t("onboarding.lastYear") : t("onboarding.yearsAgo", { n: 3 - i })}
-                  <CropSelect allowUnknown label={i === 2 ? t("onboarding.lastYear") : t("onboarding.yearsAgo", { n: 3 - i })} value={history[i]}
-                    onChange={(c) => setHistory((h) => h.map((x, j) => (j === i ? c : x)))} />
-                </label>
-              ))}
+              <legend className="mb-1 text-sm font-medium">{t("onboarding.cropsTitle")}</legend>
+              <CropTimeline compact idPrefix="add" history={history} crop={crop}
+                onChange={(p) => { if (p.crop) setCrop(p.crop); if (p.history) setHistory(p.history); }} />
             </fieldset>
           </div>
           <div className="flex gap-2 border-t border-line p-4">

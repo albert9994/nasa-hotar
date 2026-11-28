@@ -19,7 +19,7 @@ export const useRisk = create<RiskStore>((set, get) => ({
   byId: {}, failed: {},
   refresh(fields, badYearsIn) {
     for (const f of fields) {
-      const sig = `${f.rotation.join(",")}|${f.centroid.lat},${f.centroid.lon}|${badYearsIn}`;
+      const sig = `${f.rotation.join(",")}|${(f.covers ?? []).join(",")}|${JSON.stringify(f.yieldFactor ?? {})}|${f.centroid.lat},${f.centroid.lon}|${badYearsIn}`;
       if (get().byId[f.id]?.sig === sig) continue;
       queue = queue.then(async () => {
         let engine: Engine | null = null, handle: string | null = null;
@@ -28,7 +28,7 @@ export const useRisk = create<RiskStore>((set, get) => ({
           const { pack } = await loadFieldPack(f);
           handle = await engine.prepareFarm(packForField(pack, f));
           const opts = { ...DEFAULT_OPTS, failShare: 1 / badYearsIn };
-          const rot = f.rotation.map((crop) => ({ crop, cover: false }));
+          const rot = f.rotation.map((crop, i) => ({ crop, cover: !!f.covers?.[i] }));
           const [base, margin] = await Promise.all([engine.simulateRotation(handle, rot, opts), engine.adaptationMargin(handle, rot, opts)]);
           // Same rule as the margin card: safe when the margin clears the 2050 projection by half a degree.
           const t2050 = pack.scenarios?.ssp245?.["2050"]?.dT ?? 2;

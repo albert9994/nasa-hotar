@@ -5,6 +5,15 @@ import type { Ssp } from "@/lib/engine/types";
 
 export const TABS = ["outlook", "overview", "risk", "stress", "futures", "rotations", "replay", "report", "satellite"] as const;
 export type TabId = (typeof TABS)[number];
+/** The tabs in four farmer questions: this season, my plan, the long run, and everything else. */
+export const TAB_GROUPS = [
+  { id: "season", tabs: ["overview", "outlook"] },
+  { id: "plan", tabs: ["rotations", "stress"] },
+  { id: "long", tabs: ["risk", "futures"] },
+  { id: "more", tabs: ["replay", "satellite", "report"] },
+] as const satisfies readonly { id: string; tabs: readonly TabId[] }[];
+export type GroupId = (typeof TAB_GROUPS)[number]["id"];
+export const groupOf = (tab: TabId): GroupId => TAB_GROUPS.find((g) => (g.tabs as readonly TabId[]).includes(tab))?.id ?? "season";
 export type { Ssp };
 
 /** Optional farm finance & policy inputs of the Futures tab, $/ha/year in today's money (USD, engine money). */
@@ -29,6 +38,8 @@ export const NO_FINANCE: Finance = {
 
 interface AnalysisState {
   tab: TabId;
+  /** the tab last open in each group, so switching groups comes back where the farmer was */
+  lastInGroup: Partial<Record<GroupId, TabId>>;
   /** cash reserve per hectare in USD (engine money) used by the probability of ruin */
   cashReserve: number;
   ssp: Ssp;
@@ -45,13 +56,14 @@ interface AnalysisState {
 }
 
 export const useAnalysis = create<AnalysisState>((set) => ({
-  tab: "outlook",
+  tab: "overview",
+  lastInGroup: {},
   cashReserve: 300,
   ssp: "ssp245",
   reportOpen: false,
   finance: NO_FINANCE,
   compare: true,
-  setTab: (tab) => set({ tab }),
+  setTab: (tab) => set((s) => ({ tab, lastInGroup: { ...s.lastInGroup, [groupOf(tab)]: tab } })),
   setFinance: (p) => set((s) => ({ finance: { ...s.finance, ...p } })),
   setCompare: (compare) => set({ compare }),
   setCashReserve: (cashReserve) => set({ cashReserve: Math.max(0, cashReserve) }),

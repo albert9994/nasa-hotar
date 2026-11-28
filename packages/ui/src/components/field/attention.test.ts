@@ -28,9 +28,23 @@ describe("buildAttention", () => {
 
   it("reports heat at flowering only when it hit at least half of the worst years", () => {
     expect(buildAttention(input({ heat: { hit: 3, of: 8 } })).some((i) => i.id === "heat")).toBe(false);
-    const hot = buildAttention(input({ heat: { hit: 6, of: 8 } })).find((i) => i.id === "heat");
+    const hot = buildAttention(input({ heat: { hit: 6, of: 8 }, base: res({ pFail: 0.3, fails: 7 }) })).find((i) => i.id === "heat");
     expect(hot?.vars).toEqual({ n: 6, of: 8 });
-    expect(hot?.level).toBe("danger"); // 6 of 8 is at least 75 %
+    expect(hot?.level).toBe("danger"); // 6 of 8 is at least 75 % and bad years pass the tolerance
+    // the same heat inside the farmer's tolerance explains the worst years but is no alarm
+    expect(buildAttention(input({ heat: { hit: 6, of: 8 } })).find((i) => i.id === "heat")?.level).toBe("warn");
+  });
+
+  it("brings in the harvest outlook and next season on this field", () => {
+    const items = buildAttention(input({
+      season: { crop: "wheat", year: 2026, diff: -0.18, below: true },
+      next: { crop: "sunflower", year: 2027, net: -40, issue: { code: "break_short", level: "danger", vars: { crop: "sunflower", years: 2, need: 4 } } },
+    }));
+    const ids = items.map((i) => i.id);
+    expect(ids.slice(0, 2)).toEqual(["next_break", "season_below"]);
+    expect(ids).toContain("next_loss");
+    expect(items.find((i) => i.id === "season_below")).toMatchObject({ level: "warn", go: "outlook", vars: { pct: 0.18 } });
+    expect(buildAttention(input({ season: { crop: "wheat", year: 2026, diff: 0.1, below: false } })).map((i) => i.id)).toEqual(["ok"]);
   });
 
   it("mentions the +2 °C test and the drought shield result", () => {

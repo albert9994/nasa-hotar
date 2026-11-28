@@ -79,6 +79,7 @@ export default function LandPickerInner({ land, onLandChange, initialView, onVie
   const [parcels, setParcels] = useState<Parcel[]>([]);
   const [status, setStatus] = useState<ParcelStatus>("zoom");
   const [missHint, setMissHint] = useState(false);
+  const [autoCircle, setAutoCircle] = useState(false);
   const [hover, setHover] = useState<Parcel | null>(null);
   const [map, setMap] = useState<MlMap | null>(null);
   const [center, setCenter] = useState<{ lat: number; lon: number } | null>(null);
@@ -146,6 +147,7 @@ export default function LandPickerInner({ land, onLandChange, initialView, onVie
 
   const onClick = (e: MapMouseEvent) => {
     const p: LngLat = [e.lngLat.lng, e.lngLat.lat];
+    const missedBefore = missHint;
     setMissHint(false);
     if (mode === "draw") {
       if (land && draft.length === 0) emit(null); // starting a new shape replaces the old selection
@@ -160,7 +162,13 @@ export default function LandPickerInner({ land, onLandChange, initialView, onVie
       emit(landFromCircle(p, circleHa));
     } else {
       const hit = parcelAt(parcels, p[0], p[1], pointInRing);
-      if (hit) { const l = landFromRing("parcel", hit.ring); if (l) emit(l); } else setMissHint(true);
+      if (hit) { const l = landFromRing("parcel", hit.ring); if (l) emit(l); }
+      else if (missedBefore || status === "none" || status === "error" || status === "zoom" || !parcels.length) {
+        // nothing mapped here (or a second miss): do not leave the farmer stuck, drop a field-sized circle where they clicked
+        setMode("circle");
+        setAutoCircle(true);
+        emit(landFromCircle(p, circleHa));
+      } else setMissHint(true);
     }
   };
   const onMouseMove = (e: MapMouseEvent) => {
@@ -169,7 +177,7 @@ export default function LandPickerInner({ land, onLandChange, initialView, onVie
     if ((h?.id ?? null) !== (hover?.id ?? null)) setHover(h);
   };
 
-  const changeMode = (m: PickMode) => { setMode(m); setDraft([]); setMissHint(false); setHover(null); };
+  const changeMode = (m: PickMode) => { setMode(m); setDraft([]); setMissHint(false); setHover(null); setAutoCircle(false); };
   const clearAll = () => { setDraft([]); emit(null); };
   const onCircleHa = (ha: number) => {
     setCircleHa(ha);
@@ -184,7 +192,7 @@ export default function LandPickerInner({ land, onLandChange, initialView, onVie
 
   const hint = useMemo(() => {
     if (mode === "draw") return draft.length ? t("mapTool.hintDrawMore", { n: draft.length }) : t("mapTool.hintDraw");
-    if (mode === "circle") return t("mapTool.hintCircle");
+    if (mode === "circle") return autoCircle ? t("mapTool.hintAutoCircle") : t("mapTool.hintCircle");
     if (missHint) return t("mapTool.hintParcelMiss");
     switch (status) {
       case "zoom": return t("mapTool.hintParcelZoom");
@@ -193,7 +201,7 @@ export default function LandPickerInner({ land, onLandChange, initialView, onVie
       case "error": return t("mapTool.hintParcelError");
       default: return t("mapTool.hintParcel");
     }
-  }, [mode, draft.length, missHint, status, t]);
+  }, [mode, draft.length, missHint, status, autoCircle, t]);
 
   const draftRing = draft.length >= 3 ? draft : null;
   const modes: [PickMode, string, typeof Hand][] = [["parcel", "mapTool.modeParcel", Sprout], ["draw", "mapTool.modeDraw", Pencil], ["circle", "mapTool.modeCircle", Circle]];

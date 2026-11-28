@@ -1,6 +1,7 @@
 "use client";
 // Hotar mobile app: onboarding funnel on first run, then a tab-bar app (Farm · Alerts · Settings) with a pushed
 // field-detail screen. Reuses the farm store, the per-field risk badges and the shared analysis panels.
+import { RotationChain } from "@/components/crops/crop-kit";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Bell, ChevronLeft, ChevronRight, Home, Moon, Plus, Settings, Share2, Sun, Trash2 } from "lucide-react";
@@ -178,7 +179,7 @@ function FarmTab({ onOpen, onAdd }: { onOpen: (id: string) => void; onAdd: () =>
                   <img src={`/icons/${f.crop}.svg`} alt="" className="size-9 shrink-0" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-semibold">{f.name}</span>
-                    <span className="num block truncate text-[13px] text-fg-muted">{f.areaHa} ha · {f.rotation.map((c) => t(`crops.${c}`)).join(" → ")}</span>
+                    <span className="num flex items-center gap-1.5 text-[13px] text-fg-muted">{f.areaHa} ha <RotationChain rotation={f.rotation.map((crop, i) => ({ crop, cover: !!f.covers?.[i] }))} size={20} /></span>
                   </span>
                   <RiskBadge id={f.id} />
                   <ChevronRight size={18} className="shrink-0 text-fg-subtle" />
@@ -213,7 +214,7 @@ function FieldDetail({ field, onBack }: { field: Field; onBack: () => void }) {
         <button type="button" aria-label={t("common.back")} onClick={onBack} className="grid size-11 place-items-center rounded-full active:bg-surface-2"><ChevronLeft size={28} /></button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-[17px] font-semibold">{field.name}</h1>
-          <p className="num truncate text-[12px] text-fg-muted">{field.areaHa} ha · {field.rotation.map((c) => t(`crops.${c}`)).join(" → ")}</p>
+          <p className="num flex items-center gap-1.5 text-[12px] text-fg-muted">{field.areaHa} ha <RotationChain rotation={field.rotation.map((crop, i) => ({ crop, cover: !!field.covers?.[i] }))} size={20} /></p>
         </div>
         <RiskBadge id={field.id} />
         <button type="button" aria-label={t("mobile.deleteField")} className="grid size-11 place-items-center rounded-full text-fg-muted active:bg-heat-soft active:text-heat"

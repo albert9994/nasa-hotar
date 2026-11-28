@@ -15,13 +15,18 @@ import { buildAttention, type AttentionItem, type Level } from "./attention";
 import { useF } from "./hooks";
 import { Panel, Skeleton } from "./ui";
 import { useHeatAtFlowering } from "./use-heat";
+import { useNextPlan, useIssueText } from "./next-season";
+import { useOutlook } from "@/lib/data/use-outlook";
+import { verdict } from "@/lib/data/outlook";
+import { useFieldContext } from "@/lib/store/field-context";
+import { useNames } from "./hooks";
 
 const TONE: Record<Level, string> = {
   danger: "bg-danger-soft text-danger",
   warn: "bg-warn-soft text-warn",
   ok: "bg-ok-soft text-ok",
 };
-const GO_LABEL: Partial<Record<TabId, string>> = { rotations: "att_go_rotations", stress: "att_go_stress", replay: "att_go_replay", risk: "att_go_risk" };
+const GO_LABEL: Partial<Record<TabId, string>> = { rotations: "att_go_rotations", stress: "att_go_stress", replay: "att_go_replay", risk: "att_go_risk", outlook: "att_go_outlook" };
 
 export function useAttention(): AttentionItem[] | null {
   const base = useApp((s) => s.base);
@@ -32,13 +37,37 @@ export function useAttention(): AttentionItem[] | null {
   const { dT: t2050 } = use2050();
   const wx = useFarmAlerts();
   const alert = wx.status === "ok" ? wx.items.find((a) => a.severity === "danger") ?? null : null;
-  return useMemo(() => (base && margin ? buildAttention({ base, margin, picks, failShare, t2050, heat, alert }) : null), [base, margin, picks, failShare, t2050, heat, alert]);
+  const rotation = useApp((s) => s.rotation);
+  const outlook = useOutlook();
+  const inGround = useFieldContext((s) => s.crop);
+  const np = useNextPlan(rotation);
+  const season = useMemo(() => {
+    if (outlook.state !== "ok") return null;
+    const c = inGround ?? rotation[0]?.crop;
+    const e = c ? outlook.data.crops[c]?.season : null;
+    if (!c || !e) return null;
+    const v = verdict(e);
+    return { crop: c, year: e.year, diff: v.diff, below: v.v === "below" };
+  }, [outlook, inGround, rotation]);
+  const next = useMemo(() => {
+    if (!np) return null;
+    const { ns } = np;
+    const crop = ns.instead ?? ns.planned;
+    const plan = ns.instead ? np.insteadPlan : np.plan;
+    // a rule problem of the rotation's own next crop is news even when another crop can stand in for it
+    const bad = ns.plannedIssues.find((x) => x.level === "danger") ?? (ns.instead ? null : ns.plannedIssues.find((x) => x.level === "warn"));
+    const issue = bad ? { code: bad.code, level: bad.level as "danger" | "warn", vars: { crop: bad.crop, prev: bad.prev ?? "", years: bad.years ?? "", need: bad.need ?? "", instead: ns.instead ?? "" } } : null;
+    return { crop, issue, net: plan?.net?.mid ?? null, year: plan?.year ?? new Date().getFullYear() + 1 };
+  }, [np]);
+  return useMemo(() => (base && margin ? buildAttention({ base, margin, picks, failShare, t2050, heat, alert, season, next }) : null), [base, margin, picks, failShare, t2050, heat, alert, season, next]);
 }
 
 /** `worstWhy`: localised reasons of the worst year (from the fact sheet); appended to the "worst year" item. */
 export function useAttentionText(worstWhy?: string[]) {
   const t = useT();
   const f = useF();
+  const names = useNames();
+  const issueText = useIssueText();
   return (it: AttentionItem) => {
     const v = { ...it.vars };
     if (it.id === "soil") v.pct = `${f.num(Number(it.vars.pct), 2)} %`;
@@ -48,6 +77,12 @@ export function useAttentionText(worstWhy?: string[]) {
       if (worstWhy?.length) return `${t("analysis.att_worst", v)} ${t("reasons.why_intro", { list: worstWhy.join("; ") })}`;
     }
     if (it.id === "margin_tight") { v.dT = f.warm(Number(it.vars.dT)); v.t2050 = f.warm(Number(it.vars.t2050)); }
+    if (it.id === "season_below") return t("analysis.att_season_below", { crop: names.crop(String(v.crop) as never).toLowerCase(), year: v.year, pct: f.pct(Number(v.pct)) });
+    if (it.id === "next_loss") return t("analysis.att_next_loss", { crop: names.crop(String(v.crop) as never).toLowerCase(), year: v.year, amount: f.money(Number(v.usd)) });
+    if (it.id === "next_break") {
+      const base = issueText({ code: String(v.code) as never, level: "danger", crop: String(v.crop) as never, prev: (v.prev || undefined) as never, years: v.years === "" ? undefined : Number(v.years), need: v.need === "" ? undefined : Number(v.need) });
+      return v.instead ? `${base} ${t("analysis.att_next_instead", { crop: names.crop(String(v.instead) as never).toLowerCase(), year: v.year })}` : `${t("analysis.att_next_intro", { year: v.year })} ${base}`;
+    }
     if (it.id === "weather") {
       const k = String(it.vars.kind);
       return `${t(`alerts.${k}.title`)}: ${t(`alerts.${k}.body`, v)}`;

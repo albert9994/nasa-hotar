@@ -9,7 +9,7 @@ import { ReportDialog } from "@/components/explain/report";
 import { PanelBoundary } from "@/components/ui/panel-boundary";
 import { useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store/app";
-import { TABS, useAnalysis, type TabId } from "@/lib/store/analysis";
+import { groupOf, TAB_GROUPS, TABS, useAnalysis, type GroupId, type TabId } from "@/lib/store/analysis";
 import { cn } from "@/lib/utils";
 import { FrontierPanel } from "./frontier";
 import { FuturesTab } from "./futures-tab";
@@ -27,6 +27,11 @@ const ICON: Record<TabId, ReactNode> = {
   report: <FileText className="size-4" aria-hidden />, satellite: <Satellite className="size-4" aria-hidden />,
 };
 
+const GROUP_ICON: Record<GroupId, ReactNode> = {
+  season: <Wheat className="size-4" aria-hidden />, plan: <Layers className="size-4" aria-hidden />,
+  long: <Activity className="size-4" aria-hidden />, more: <BarChart3 className="size-4" aria-hidden />,
+};
+
 export function FieldAnalysis({ className, tabs: only, tabsClassName }: { className?: string; /** subset of tabs to show (default all) */ tabs?: TabId[]; /** e.g. make the tab bar sticky inside a scrolling panel */ tabsClassName?: string }) {
   const t = useT();
   const prefix = useId();
@@ -38,8 +43,19 @@ export function FieldAnalysis({ className, tabs: only, tabsClassName }: { classN
   const computeError = useApp((s) => s.computeError);
   const recompute = useApp((s) => s.recompute);
   const ids = (only ?? [...TABS]).filter((x) => TABS.includes(x));
-  const defs: TabDef<TabId>[] = ids.map((id) => ({ id, label: t(`analysis.tab_${id}`), icon: ICON[id] }));
   const active = ids.includes(tab) ? tab : ids[0];
+  // two levels: four farmer questions, then the tabs inside the chosen one
+  const groups = TAB_GROUPS.map((g) => ({ ...g, tabs: (g.tabs as readonly TabId[]).filter((x) => ids.includes(x)) })).filter((g) => g.tabs.length);
+  const group = groupOf(active);
+  const groupDefs: TabDef<GroupId>[] = groups.map((g) => ({ id: g.id, label: t(`analysis.group_${g.id}`), icon: GROUP_ICON[g.id] }));
+  const inGroup = groups.find((g) => g.id === group)?.tabs ?? [active];
+  const defs: TabDef<TabId>[] = inGroup.map((id) => ({ id, label: t(`analysis.tab_${id}`), icon: ICON[id] }));
+  const lastIn = useAnalysis((s) => s.lastInGroup);
+  const pickGroup = (g: GroupId) => {
+    const tabs = groups.find((x) => x.id === g)?.tabs ?? [];
+    const remembered = lastIn[g];
+    setTab(remembered && tabs.includes(remembered) ? remembered : tabs[0]);
+  };
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", className)} data-tour="field-analysis">
@@ -49,7 +65,10 @@ export function FieldAnalysis({ className, tabs: only, tabsClassName }: { classN
           {computeError && !loadError && <button type="button" onClick={recompute} className="h-8 rounded-full border border-line-strong px-3 text-xs text-fg hover:bg-surface-2">{t("common.retry")}</button>}
         </div>
       )}
-      <div className={tabsClassName}><Tabs tabs={defs} value={active} onChange={setTab} label={t("analysis.tabs_label")} idPrefix={prefix} /></div>
+      <div className={cn("flex flex-col gap-2", tabsClassName)}>
+        <Tabs tabs={groupDefs} value={group} onChange={pickGroup} label={t("analysis.groups_label")} idPrefix={`${prefix}-g`} size="lg" />
+        {defs.length > 1 && <Tabs tabs={defs} value={active} onChange={setTab} label={t("analysis.tabs_label")} idPrefix={prefix} size="sm" />}
+      </div>
       <div role="tabpanel" id={`${prefix}-panel-${active}`} aria-labelledby={`${prefix}-tab-${active}`} tabIndex={0} className="@container min-w-0 focus-visible:outline-offset-4" aria-busy={loading}>
         {!pack && !loading ? (
           <p className="rounded-[var(--radius)] border border-dashed border-line-strong p-6 text-sm text-fg-muted">{t("analysis.empty")}</p>

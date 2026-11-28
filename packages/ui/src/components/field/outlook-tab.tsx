@@ -2,13 +2,13 @@
 // Harvest outlook: this season's estimate, next season's planning range, what it is worth, and how far to trust it,
 // in plain words. Numbers come from /data/outlook (hotar-outlook: the benchmarked models, docs/BACKTEST.md).
 import { CalendarRange, CircleDollarSign, ShieldCheck, Wheat } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { CropId } from "@/lib/engine/types";
-import { loadQuantParams } from "@/lib/engine/quant-params";
-import {
-  loadOutlook, loadOutlookIndex, MAX_DISTANCE_KM, pickRegion, priceView, trust, verdict,
-  type CropOutlook, type CropPrice, type Estimate, type RegionOutlook, type Trust,
-} from "@/lib/data/outlook";
+import { MAX_DISTANCE_KM, trust, verdict, type CropOutlook, type Estimate, type Trust } from "@/lib/data/outlook";
+import { useOutlook } from "@/lib/data/use-outlook";
+import { useFieldContext } from "@/lib/store/field-context";
+import { useCropPlan } from "./next-season";
+import { CropBadge } from "@/components/crops/crop-kit";
 import { localName, useLocale, useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store/app";
 import { cn } from "@/lib/utils";
@@ -16,47 +16,6 @@ import { baseAxis, EChart, tooltipStyle, type Tokens } from "./echart";
 import { useF, useNames } from "./hooks";
 import { Segmented } from "./segmented";
 import { Panel, Skeleton } from "./ui";
-
-type Loaded =
-  | { state: "loading" }
-  | { state: "error" }
-  | { state: "none" }
-  | { state: "ok"; data: RegionOutlook; km: number; own: boolean };
-
-function useOutlook(): Loaded {
-  const pack = useApp((s) => s.pack);
-  const [res, setRes] = useState<Loaded>({ state: "loading" });
-  const meta = pack?.meta;
-  useEffect(() => {
-    if (!meta) return;
-    let live = true;
-    setRes({ state: "loading" });
-    loadOutlookIndex()
-      .then(async (index) => {
-        const pick = pickRegion(index, meta);
-        if (!pick) return { state: "none" } as const;
-        const data = await loadOutlook(pick.entry.id);
-        return { state: "ok", data, km: pick.km, own: pick.own } as const;
-      })
-      .then((r) => { if (live) setRes(r); })
-      .catch(() => { if (live) setRes({ state: "error" }); });
-    return () => { live = false; };
-  }, [meta]);
-  return res;
-}
-
-function usePrices(): Record<string, CropPrice> | null {
-  const [p, setP] = useState<Record<string, CropPrice> | null>(null);
-  useEffect(() => {
-    let live = true;
-    loadQuantParams().then((q) => {
-      const crops = (q as { crops?: Record<string, CropPrice> } | undefined)?.crops;
-      if (live) setP(crops ?? {});
-    }).catch(() => { if (live) setP({}); });
-    return () => { live = false; };
-  }, []);
-  return p;
-}
 
 const TONE: Record<"above" | "normal" | "below", string> = {
   above: "border-ok/30 bg-ok-soft text-ok",
@@ -98,16 +57,17 @@ export function OutlookTab() {
   const locale = useLocale((s) => s.locale);
   const pack = useApp((s) => s.pack);
   const rotation = useApp((s) => s.rotation);
-  const opts = useApp((s) => s.opts);
   const res = useOutlook();
-  const prices = usePrices();
+  const planOf = useCropPlan();
+  const inGround = useFieldContext((s) => s.crop);
+  const fieldId = useFieldContext((s) => s.fieldId);
 
   const crops = useMemo(() => {
     if (res.state !== "ok") return [] as CropId[];
     const have = Object.keys(res.data.crops) as CropId[];
-    const mine = rotation.map((s) => s.crop).filter((c) => have.includes(c));
+    const mine = [inGround, ...rotation.map((s) => s.crop)].filter((c): c is CropId => !!c && have.includes(c));
     return [...new Set([...mine, ...have])];
-  }, [res, rotation]);
+  }, [res, rotation, inGround]);
   const [pick, setPick] = useState<CropId | null>(null);
   const crop = pick && crops.includes(pick) ? pick : crops[0];
 
@@ -127,10 +87,12 @@ export function OutlookTab() {
   const signed = (v: number) => `${v >= 0 ? "+" : "−"}${f.pct(Math.abs(v))}`;
   const cropName = names.crop(crop).toLowerCase();
 
-  const price = prices?.[crop];
-  const localMean = opts.prices[crop] ?? pack.meta.prices?.[crop];
-  const planYear = o.next?.year ?? (o.season ? o.season.year + 1 : o.lastOfficialYear + 1);
-  const pv = price ? priceView(price, planYear, localMean) : null;
+  const plan = planOf?.(crop) ?? null;
+  const pv = plan?.price ?? null;
+  const scale = plan?.scale ?? 1;
+  // the farmer's own level: every t/ha of this tab follows it (county when not given)
+  const scaled = (e: Estimate | null): Estimate | null => (e && scale !== 1 ? { ...e, p10: e.p10 * scale, p50: e.p50 * scale, p90: e.p90 * scale, point: e.point * scale, normal: e.normal * scale } : e);
+  const calib = pack.meta.calibFrom;
 
   return (
     <div className="flex min-w-0 flex-col gap-4" data-tour="outlook">
@@ -139,21 +101,26 @@ export function OutlookTab() {
         sub={t("outlook.sub")}
         aside={crops.length > 1 ? <Segmented<CropId> label={t("outlook.crop_pick")} value={crop} onChange={setPick} options={crops.map((c) => ({ value: c, label: names.crop(c) }))} className="flex-wrap" /> : undefined}
       >
-        <p className="text-xs text-fg-muted">
+        <div className="flex flex-wrap items-center gap-3">
+          <CropBadge crop={crop} size={44} />
+          <p className="min-w-0 flex-1 text-sm">{scale !== 1 ? t("outlook.field_scaled", { pct: f.pct(scale) }) : fieldId ? t("outlook.field_hint") : names.crop(crop)}</p>
+        </div>
+        <p className="mt-2 text-xs text-fg-muted">
           {res.own
             ? t("outlook.source_own", { region, last: o.lastOfficialYear, through })
             : t("outlook.source_near", { region, km: Math.round(res.km), last: o.lastOfficialYear, through })}
+          {calib && <> {t("outlook.calib_note", { from: calib.from, to: calib.to })}</>}
         </p>
       </Panel>
 
       <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-2">
-        <SeasonCard e={o.season} t={t} t1={t1} pct={pct} signed={signed} />
-        <NextCard e={o.next} t={t} t1={t1} />
-        {pv && o.next && (
+        <SeasonCard e={scaled(o.season)} t={t} t1={t1} pct={pct} signed={signed} />
+        <NextCard e={scaled(o.next)} t={t} t1={t1} />
+        {pv && plan?.net && (
           <Card icon={<CircleDollarSign />} title={t("outlook.money_title")}>
-            <p className="display text-3xl">{t("outlook.money_value", { v: f.money(o.next.point * pv.mid) })}</p>
-            <p>{t("outlook.money_range", { lo: f.money(o.next.p10 * pv.mid), hi: f.money(o.next.p90 * pv.mid), crop: cropName })}</p>
-            <p>{t("outlook.price_line", { crop: cropName, year: planYear, mid: f.money(pv.mid), lo: f.money(pv.lo), hi: f.money(pv.hi) })}</p>
+            <p className={cn("display text-3xl", plan.net.mid < 0 && "text-danger")}>{t("outlook.money_value", { v: f.money(plan.net.mid) })}</p>
+            <p>{t("outlook.money_range", { lo: f.money(plan.net.lo), hi: f.money(plan.net.hi), crop: cropName, cost: f.money(plan.cost) })}</p>
+            <p>{t("outlook.price_line", { crop: cropName, year: plan.year, mid: f.money(pv.mid), lo: f.money(pv.lo), hi: f.money(pv.hi) })}</p>
             {pv.now != null && pv.lastYear != null && (
               <p className="text-fg-muted">
                 {Math.abs(pv.now) < 0.03
@@ -192,7 +159,7 @@ function SeasonCard({ e, t, t1, pct, signed }: { e: Estimate | null; t: T; t1(v:
       <p className="display text-3xl">{t("outlook.season_value", { v: t1(e.point) })}</p>
       <p>{t("outlook.season_range", { lo: t1(e.p10), hi: t1(e.p90) })}</p>
       <p>{t("outlook.season_normal", { n: t1(e.normal) })} {t("outlook.p_bad", { p: pct(e.pBad) })}</p>
-      {e.stage === "endOfSeason" && <p className="text-xs text-fg-muted">{t("outlook.season_official", { year: e.year })}</p>}
+      {e.stage === "endOfSeason" && <p className="text-xs text-fg-muted">{t("outlook.season_done")} {t("outlook.season_official", { year: e.year })}</p>}
     </Card>
   );
 }

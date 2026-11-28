@@ -47,7 +47,22 @@ export function buildTemplate(f: FactSheet, lang: Lang, currency: Currency = "US
     out.push(en ? `The worst year was ${f.today.worstYear}.` : `Cel mai slab an a fost ${f.today.worstYear}.`);
   }
 
-  // 3. Two or three concrete steps
+  // 3. This season and next season on this field (benchmarked harvest outlook + the field's real crop history)
+  if (f.outlook) {
+    const o = f.outlook;
+    out.push(en
+      ? `This season (${o.year}), ${o.crop} around ${o.region} is heading for about ${n1(o.seasonTHa)} t/ha against ${n1(o.normalTHa)} t/ha in a normal year.`
+      : `În acest sezon (${o.year}), ${o.crop} în zona ${o.region} merge spre circa ${n1(o.seasonTHa)} t/ha, față de ${n1(o.normalTHa)} t/ha într-un an normal.`);
+  }
+  if (f.nextSeason) {
+    const x = f.nextSeason;
+    const plan = x.planTHa != null ? (en ? ` Plan with ${n1(x.planTHa)} t/ha (${n1(x.planLowTHa!)} to ${n1(x.planHighTHa!)} t/ha).` : ` Plănuiește cu ${n1(x.planTHa)} t/ha (între ${n1(x.planLowTHa!)} și ${n1(x.planHighTHa!)} t/ha).`) : "";
+    const net = x.netUsdHa != null ? (en ? ` At next year's expected price that leaves about ${money(x.netUsdHa)}/ha after costs.` : ` La prețul așteptat anul viitor rămân circa ${money(x.netUsdHa)}/ha după costuri.`) : "";
+    const swap = x.crop !== x.rotationCrop ? (en ? ` (the rotation says ${x.rotationCrop}, but this field is not ready for it)` : ` (rotația spune ${x.rotationCrop}, dar parcela nu e pregătită pentru ea)`) : "";
+    out.push((en ? `Next season (${x.year}): sow ${x.crop}${swap}.` : `Sezonul viitor (${x.year}): seamănă ${x.crop}${swap}.`) + plan + net + (x.warnings.length ? ` ${x.warnings.join(" ")}` : ""));
+  }
+
+  // 4. Two or three concrete steps
   const alts = f.alternatives.slice(0, 3);
   if (alts.length) {
     const steps = alts.map((a, i) => {
@@ -115,6 +130,19 @@ export function numberRegistry(f: FactSheet, currency: Currency = "USD"): { need
     num(f.quant.cvar95, "quant.cvar95", "Average loss in the worst 5 % of simulated outcomes.", "Pierderea medie în cele mai rele 5 % dintre rezultatele simulate.", true);
     num(f.quant.pRuin, "quant.pRuin", "Probability of running out of cash reserve in the simulation.", "Probabilitatea de a epuiza rezerva de numerar în simulare.");
     if (f.quant.marginYearP50 != null) num(f.quant.marginYearP50, "quant.marginYearP50", "Median year the margin is used up across simulated paths.", "Anul median în care marja se consumă pe traiectoriile simulate.");
+  }
+  if (f.outlook) {
+    num(f.outlook.seasonTHa, "outlook.seasonTHa", `This season's estimate for ${f.outlook.crop} in ${f.outlook.region}: the benchmarked harvest model on this year's weather.`, `Estimarea acestui sezon pentru ${f.outlook.crop} în ${f.outlook.region}: modelul de recoltă testat pe date istorice, pe vremea din acest an.`);
+    num(f.outlook.normalTHa, "outlook.normalTHa", "A normal year here: the trend of official yields.", "Un an normal aici: tendința producțiilor oficiale.");
+  }
+  if (f.nextSeason) {
+    const x = f.nextSeason;
+    if (x.planTHa != null) {
+      num(x.planTHa, "nextSeason.planTHa", "Planning yield for next season: the trend plus how past weather years would play out, scaled to your usual yield.", "Producția de plan pentru sezonul viitor: tendința plus felul în care s-ar desfășura anii meteo din trecut, ajustată la producția ta obișnuită.");
+      num(x.planLowTHa!, "nextSeason.planLowTHa", "Low end of next season's range (1 year in 10 is worse).", "Capătul de jos al intervalului de anul viitor (1 an din 10 e mai slab).");
+      num(x.planHighTHa!, "nextSeason.planHighTHa", "High end of next season's range (1 year in 10 is better).", "Capătul de sus al intervalului de anul viitor (1 an din 10 e mai bun).");
+    }
+    if (x.netUsdHa != null) num(x.netUsdHa, "nextSeason.netUsdHa", "Planning yield × next year's expected price − this crop's costs.", "Producția de plan × prețul așteptat anul viitor − costurile culturii.", true);
   }
   // longest needles first so "8/24" wins over "24"
   return out.sort((a, b) => b.needle.length - a.needle.length);

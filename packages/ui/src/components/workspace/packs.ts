@@ -1,5 +1,7 @@
 // Loads the data pack of a field and keeps a copy on disk (host cache) so the app works offline after the first load.
+import { applyUsualYields, calibrateLivePack } from "@/lib/data/calibrate";
 import { buildLivePack, cacheKey } from "@/lib/data/live";
+import { getEngine } from "@/lib/engine";
 import { loadPack } from "@/lib/data/packs";
 import type { FarmPack } from "@/lib/engine/types";
 import type { Field } from "@/lib/store/farm";
@@ -35,8 +37,13 @@ export function loadFieldPack(f: Field): Promise<LoadedPack> {
           throw e;
         }
       }
-      if (cached) return { pack: cached, fromCache: true };
-      const pack = await buildLivePack(f.centroid.lat, f.centroid.lon);
+      if (cached) {
+        if (cached.meta.calibFrom !== undefined) return { pack: cached, fromCache: true };
+        const cal = await calibrate(cached); // packs cached before the calibration existed
+        if (cal !== cached) toCache(key, cal);
+        return { pack: cal, fromCache: true };
+      }
+      const pack = await calibrate(await buildLivePack(f.centroid.lat, f.centroid.lon));
       toCache(key, pack);
       return { pack, fromCache: false };
     })();
@@ -46,7 +53,14 @@ export function loadFieldPack(f: Field): Promise<LoadedPack> {
   return inflight.get(key)!;
 }
 
+/** Scales a live pack's yields to the nearest official county record; on any failure the pack stays as it was. */
+async function calibrate(pack: FarmPack): Promise<FarmPack> {
+  try { return await calibrateLivePack(pack, getEngine()); }
+  catch (e) { console.warn("yield calibration skipped", e); return pack; }
+}
+
 /** The pack as the analysis should see it: this field's name and rotation on top of the shared weather/soil data. */
 export function packForField(pack: FarmPack, f: Field): FarmPack {
-  return { ...pack, meta: { ...pack.meta, name: f.name, lat: f.centroid.lat, lon: f.centroid.lon, rotation: f.rotation } };
+  const p = applyUsualYields(pack, f.yieldFactor);
+  return { ...p, meta: { ...p.meta, name: f.name, lat: f.centroid.lat, lon: f.centroid.lon, rotation: f.rotation } };
 }

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useApp } from "@/lib/store/app";
 import type { Field, Profile } from "@/lib/store/farm";
+import { useFieldContext } from "@/lib/store/field-context";
 import { FieldAnalysis } from "@/components/field";
 import { Skeleton } from "@/components/field/ui";
 import { loadFieldPack, packForField } from "./packs";
@@ -17,7 +18,10 @@ export function useFieldData(field: Field | null, profile: Profile) {
   const [status, setStatus] = useState<Status>("loading");
   const [cached, setCached] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const sig = field ? `${field.id}|${field.rotation.join(",")}|${field.name}` : "";
+  // a new pack only when the field or its yield scaling changes; rotation and history edits update the loaded analysis
+  const sig = field ? `${field.id}|${field.name}|${JSON.stringify(field.yieldFactor ?? {})}` : "";
+  const rotSig = field ? `${field.rotation.join(",")}|${(field.covers ?? []).join(",")}` : "";
+  const ctxSig = field ? `${field.crop}|${field.history.join(",")}|${JSON.stringify(field.myYields ?? {})}` : "";
 
   useEffect(() => {
     if (!field) return;
@@ -27,9 +31,11 @@ export function useFieldData(field: Field | null, profile: Profile) {
       try {
         const { pack, fromCache } = await loadFieldPack(field);
         if (!alive) return;
+        useFieldContext.getState().set({ fieldId: field.id, crop: field.crop, history: field.history, myYields: field.myYields ?? {} });
         await useApp.getState().usePack(packForField(pack, field));
-        // Farmer profile -> engine inputs (usePack resets them).
+        // Farmer profile -> engine inputs (usePack resets them); the rotation keeps the field's cover crops.
         useApp.setState({
+          rotation: field.rotation.map((crop, i) => ({ crop, cover: !!field.covers?.[i] })),
           opts: { ...useApp.getState().opts, failShare: 1 / profile.badYearsIn },
           constraints: { equipment: profile.equipment, sellable: profile.sellable, ...(profile.budgetPerHa != null ? { maxCostPerHa: profile.budgetPerHa } : {}) },
         });
@@ -43,6 +49,18 @@ export function useFieldData(field: Field | null, profile: Profile) {
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sig, profile.badYearsIn, profile.budgetPerHa, profile.equipment, profile.sellable, attempt]);
+
+  useEffect(() => {
+    if (field) useFieldContext.getState().set({ fieldId: field.id, crop: field.crop, history: field.history, myYields: field.myYields ?? {} });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [field?.id, ctxSig]);
+  useEffect(() => {
+    if (!field || status !== "ready") return;
+    const want = field.rotation.map((crop, i) => ({ crop, cover: !!field.covers?.[i] }));
+    const have = useApp.getState().rotation;
+    if (want.length !== have.length || want.some((w, i) => w.crop !== have[i].crop || w.cover !== have[i].cover)) useApp.getState().setRotation(want);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rotSig, status]);
 
   return { status, cached, retry: () => setAttempt((a) => a + 1) };
 }
